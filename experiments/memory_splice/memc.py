@@ -17,10 +17,11 @@ VTOK = model.config.video_token_id; VEND = proc.tokenizer.convert_tokens_to_ids(
 LET = {L: sorted({proc.tokenizer.encode(L, add_special_tokens=False)[0], proc.tokenizer.encode(' ' + L, add_special_tokens=False)[0]}) for L in LETTERS}
 # ---- Gated DeltaNet: continue recurrent + conv state across multi-token chunks (same patch as splice_stream.py)
 GDN = type(lm.layers[[i for i, t in enumerate(LT) if t == 'linear_attention'][0]].linear_attn); ORIG = GDN.forward
-def gdn_forward(self, hidden_states, cache_params=None, attention_mask=None):
+# transformers 5.17 forwards TransformersKwargs (including use_cache) into linear_attn
+def gdn_forward(self, hidden_states, cache_params=None, attention_mask=None, **kwargs):
     B, L, _ = hidden_states.shape
     if not (cache_params is not None and cache_params.has_previous_state(self.layer_idx) and L > 1):
-        return ORIG(self, hidden_states, cache_params=cache_params, attention_mask=attention_mask)
+        return ORIG(self, hidden_states, cache_params=cache_params, attention_mask=attention_mask, **kwargs)
     layer = cache_params.layers[self.layer_idx]; Kc = self.conv_kernel_size
     mixed = self.in_proj_qkv(hidden_states).transpose(1, 2)
     z = self.in_proj_z(hidden_states).reshape(B, L, -1, self.head_v_dim)
