@@ -20,6 +20,8 @@ GDN = type(lm.layers[[i for i, t in enumerate(LT) if t == 'linear_attention'][0]
 # transformers 5.17 forwards TransformersKwargs (including use_cache) into linear_attn
 def gdn_forward(self, hidden_states, cache_params=None, attention_mask=None, **kwargs):
     B, L, _ = hidden_states.shape
+    if L == 0:
+        return hidden_states
     if not (cache_params is not None and cache_params.has_previous_state(self.layer_idx) and L > 1):
         return ORIG(self, hidden_states, cache_params=cache_params, attention_mask=attention_mask, **kwargs)
     layer = cache_params.layers[self.layer_idx]; Kc = self.conv_kernel_size
@@ -90,6 +92,9 @@ def vis(S, k):
     return S['VC'][k]
 @torch.no_grad()
 def fwd(S, a, b, cache, ks=()):
+    # transformers 5.17 chat templates can leave no text prefix (P=0); official GDN cannot reshape an empty sequence
+    if a >= b:
+        return cache
     ids = S['ids'][a:b]; e = model.get_input_embeddings()(ids[None]); m = ids == VTOK
     if m.any(): e[0, m] = torch.cat([vis(S, k) for k in ks], 0)
     return lm(inputs_embeds=e, position_ids=S['pos'][:, :, a:b], past_key_values=cache, use_cache=True).past_key_values
