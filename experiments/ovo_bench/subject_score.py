@@ -666,6 +666,9 @@ def self_check():
         RETS.update(saved)
 
     _fake_stream_check(cases, check)
+    from yolo_subject import self_check_yolo, self_check_yolo_ocr
+    self_check_yolo(check)
+    self_check_yolo_ocr(check)
     measured = dict(
         cases=len(cases),
         bonus_example=dict(u=[10.0, 3.0, 2.9, 0.0], member=[0, 0, 1, 1], alpha=0.5, mu=mu, scores=s[0].tolist(),
