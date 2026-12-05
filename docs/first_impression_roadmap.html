@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First-impression memory roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research roadmap for collaborators and outside readers, newspaper-graphics calm
+   IDEA a transit map: one token rides a line through six stations; each intervention is a stop on it
+   PICTURE the attention curve with the first-impression window shaded (top), then the life-cycle line with ticket stops
+   COLOUR stone ground, night ink, brick for the window and must-do, slate for the recent window and structure
+   TYPE Schibsted Grotesk 800 for titles, Schibsted Grotesk for text
+   LAYOUT title and key figures across the top, wide curve beneath; sections as full-width bands; tables scroll on phones */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#171513,#ece8e2);--mute:light-dark(#5d5853,#a39d96);--card:light-dark(#f4f2ee,#211e1b);--line:light-dark(#c9c4bc,#3a3530);--brick:light-dark(#c8371e,#ef6a4f);--slate:light-dark(#3d5a73,#8fb0cc);--ok:light-dark(#2f6b3a,#86c493);--wait:light-dark(#8a6a12,#e0c060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:64px}
+a{color:var(--slate)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.alt{background:color-mix(in srgb,var(--slate) 9%,var(--bg))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:18px;margin:0 0 4px;line-height:1.25}
+p{margin:0 0 10px;max-width:72ch}
+.lede{font-size:17px;max-width:68ch}
+.lede b{color:var(--brick)}
+.kick{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brick);margin:0 0 6px}
+.box b{color:var(--brick)}
+.note{font-size:13px;color:var(--mute)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;font-size:14px;padding:6px 12px;border-radius:16px;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin:18px 0 6px}
+.fg{border-top:2px solid var(--ink);padding-top:6px}
+.fg b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;white-space:nowrap}
+.fg span{font-size:14px;color:var(--mute)}
+.fg.hi{border-color:var(--brick)}.fg.hi b{color:var(--brick)}
+.fig{position:relative;height:clamp(270px,32vw,370px);margin-top:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.picks button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.picks button:hover{border-color:var(--ink)}
+.picks button:focus-visible,.chips button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.picks button[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff}
+.picks .ref{border-style:dashed}
+.picks .pg{flex-basis:100%;font-size:13px;font-weight:600;color:var(--mute);margin-top:4px}
+.say{margin-top:10px;min-height:3.2em;max-width:84ch}
+.say b{color:var(--brick)}
+.line{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:22px;position:relative}
+.st{position:relative;padding:44px 12px 14px;border-left:1px solid var(--line)}
+.st:first-child{border-left:0}
+.st::before{content:"";position:absolute;top:14px;left:0;right:0;height:8px;background:var(--slate)}
+.st::after{content:"";position:absolute;top:6px;left:12px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
+.st.x::before{background:var(--brick)}
+.st h3{font-size:16px}
+.st .what{font-size:14px;color:var(--mute);margin-bottom:8px}
+.stop{display:block;font-size:14px;line-height:1.35;padding:6px 8px;margin-top:6px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.stop i{font-style:normal;font-weight:600}
+.stop.run{border-left:4px solid var(--ok)}.stop.plan{border-left:4px solid var(--brick)}.stop.hold{border-left:4px solid var(--wait)}.stop.out{border-left:4px solid var(--mute);color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:12px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+@media(max-width:900px){.line{grid-template-columns:repeat(3,minmax(0,1fr))}.st:nth-child(4){border-left:0}}
+@media(max-width:600px){.line{grid-template-columns:minmax(0,1fr)}.st{border-left:0;padding:10px 0 14px 44px}.st::before{top:0;bottom:0;left:13px;right:auto;width:8px;height:auto}.st::after{top:10px;left:5px}}
+.lanes{margin-top:18px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;align-items:center}
+.lanes .lab{font-size:14px}.lanes .lab small{display:block;color:var(--mute);font-size:13px}
+.track{position:relative;height:26px;border-radius:5px;background:color-mix(in srgb,var(--line) 35%,transparent)}
+.seg{position:absolute;top:0;bottom:0;border-radius:5px;display:flex;align-items:center;padding:0 6px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;color:#fff}
+.s-rec{background:var(--slate)}.s-sto{background:color-mix(in srgb,var(--slate) 45%,var(--bg));color:var(--ink)}.s-cnt{background:var(--brick)}
+.mk{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px}
+.axis{position:relative;height:18px;font-size:13px;color:var(--mute)}.axis span{position:absolute;transform:translateX(-50%)}
+@media(max-width:600px){.lanes{grid-template-columns:minmax(0,1fr);gap:3px}.lanes .lab{margin-top:6px}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.box ul{margin:6px 0 0;padding-left:20px}.box li{margin:5px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+tr.grp td{background:color-mix(in srgb,var(--slate) 14%,transparent);font-weight:700}
+td.num{white-space:nowrap}
+.res td{min-width:9.5em}.res td:first-child{min-width:15em}
+.res .v{font-weight:700}.res .src{display:block;font-size:13px;color:var(--mute)}
+.res .tk{font-weight:600}.res .why{font-size:13px;color:var(--mute)}
+.pri{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:11px;white-space:nowrap}
+.p-must{background:color-mix(in srgb,var(--brick) 18%,transparent);color:var(--brick)}
+.p-high{background:color-mix(in srgb,var(--slate) 18%,transparent);color:var(--slate)}
+.p-med{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.p-hold{background:color-mix(in srgb,var(--wait) 20%,transparent);color:var(--wait)}
+.p-del{background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute)}
+.tk-row:target td{background:color-mix(in srgb,var(--brick) 10%,transparent)}
+ol.steps{margin:10px 0 0;padding-left:22px}ol.steps li{margin:8px 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band" id="intro"><div class="wrap">
+<p class="kick">1 · Introduction</p>
+<h1>First-impression memory: what we know, what runs next</h1>
+<p class="lede">A streaming video model keeps a fixed memory. We keep the tokens that later frames attend to, counted over a short <b>first-impression window</b> after each token arrives. The open question is how long that window should be, and whether it should depend on the token. This page explains the idea, the rules every experiment keeps, the plan of work, and the tickets. Nothing new has run yet.</p>
+<div class="figs">
+<div class="fg hi"><b>690 / 1,549</b><span>Later-Use Memory, 2B, LVBench (44.5%)</span></div>
+<div class="fg"><b>612</b><span>Random keep, same memory (39.5%)</span></div>
+<div class="fg"><b>600</b><span>DeltaS, our implementation (38.7%)</span></div>
+<div class="fg"><b>583</b><span>2B keeping every token (37.6%)</span></div>
+<div class="fg"><b>874 / 1,549</b><span>Later-Use Memory, 9B (56.4%)</span></div>
+</div>
+<div class="two">
+<div class="box"><h3>The human intuition</h3><p>Nobody remembers every second of a two-hour film. What stays is what caught our eye <b>soon after it appeared</b>: the face we kept watching, the sign we looked back at a moment later. We decide what matters from that first impression, long before anyone asks us a question about the film.</p></div>
+<div class="box"><h3>The same idea in the model</h3><p>Each 1-s chunk of video becomes about 100 tokens. The frames that follow attend back to earlier tokens; a token they keep attending to mattered for understanding what came next. Its <b>score</b> is that attention, counted over a <b>first-impression window</b> that starts when it arrives and ends at a point set by a rule X. When memory is full, the tokens with the lowest scores are dropped. X cannot wait for the question (streaming), and it cannot run forever (old tokens would always win).</p></div>
+</div>
+<h3 style="margin-top:22px">Try the window rules on one token</h3>
+<div class="fig"><svg id="sv" role="img" aria-label="Attention one token receives over 40 seconds, with the stretch each window rule counts shaded"></svg></div>
+<div class="picks" id="picks"></div>
+<p class="say" id="say"></p>
+<p class="note">Illustrative curve for one token, not measured. Dashed: even share (attention if spread evenly over memory). Dotted: a scene change at 7 s. A window of N s counts the token’s own second plus the next N seconds.</p>
+</div></section>
+<nav class="scroll" aria-label="Sections"><a href="#intro">1 Introduction</a><a href="#cycle">Token life cycle</a><a href="#rules">2 Rules</a><a href="#roadmap">3 Roadmap</a><a href="#results">Results table</a><a href="#tickets">4 Tickets</a><a href="#explore">Small analyses</a><a href="#agents">5 For agents</a></nav>
+
+<section class="band alt" id="cycle"><div class="wrap">
+<h2>Every token rides the same line; each idea is a stop on it</h2>
+<p>A 1-second chunk (2 frames, about 100–112 tokens) enters, is scored, competes for a slot, may be stored, and is read when a question arrives. Interventions differ by the stop where they act. Colours: <b>run</b> (green), <b>planned</b> (brick), <b>on hold</b> (gold), <b>dropped</b> (grey).</p>
+<div class="line" id="line"></div>
+<div class="legend"><span style="--c:var(--ok)">already run</span><span style="--c:var(--brick)">planned ticket</span><span style="--c:var(--wait)">hold: runs only if a screening rule passes</span><span style="--c:var(--mute)">dropped</span></div>
+<h3 style="margin-top:26px">One token on the timeline</h3>
+<div class="lanes" role="img" aria-label="One token arrives at 0 s, stays in the recent window until 10 s, is stored until it is dropped at 24 s; a question comes at 36 s. Red bars show which seconds each rule counts">
+<div class="lab">Where the token is<small>example</small></div><div class="track"><div class="seg s-rec" style="left:0;width:25%">recent window</div><div class="seg s-sto" style="left:25%;width:35%">store</div><div class="mk" style="left:60%;background:var(--ink)"></div><div class="mk" style="left:90%;background:var(--brick)"></div></div>
+<div class="lab">Current X<small>until it leaves the recent window</small></div><div class="track"><div class="seg s-cnt" style="left:2.5%;width:22.5%">counted</div></div>
+<div class="lab">Attention fade, token A<small>a face the model keeps watching</small></div><div class="track"><div class="seg s-cnt" style="left:2.5%;width:20%">until 9 s</div></div>
+<div class="lab">Attention fade, token B<small>same chunk, a patch of wall</small></div><div class="track"><div class="seg s-cnt" style="left:2.5%;width:5%">3 s</div></div>
+<div></div><div class="axis"><span style="left:0">0 s</span><span style="left:25%">10</span><span style="left:50%">20</span><span style="left:75%">30</span><span style="left:96%">40</span></div>
+</div>
+<p class="note">Black line: dropped from the store at 24 s. Red line: a question at 36 s, which can no longer read this token. A window rule only changes the red bars, never where the token is kept, so it never adds memory.</p>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+<p class="kick">2 · Experiment rules</p>
+<h2>The rules every idea must keep</h2>
+<p>These come from the streaming setting and from how we compare methods. A gain that breaks one of them does not count.</p>
+<div class="two">
+<div class="box"><h3>Streaming question answering</h3><ul>
+<li>Frames arrive in order and are seen once; the video cannot be re-read.</li>
+<li>What to keep is decided before any question is known.</li>
+<li>Fixed memory: 8,192 entries per full-attention layer, including a recent window of the newest 1,024 (about 10 s). It does not grow with video length.</li>
+<li>After a question arrives, only what is stored may be read, scored again or re-encoded.</li>
+<li>The model is used as released, with no training. The Gated DeltaNet layers keep their own fixed-size state.</li>
+<li>Questions of a video are read at the end of the stream (current protocol).</li>
+</ul></div>
+<div class="box"><h3>Fair comparison</h3><ul>
+<li>Same model, same memory size, same layout for every row of a comparison; extra parts (detectors, notes, adapters) count against the same memory.</li>
+<li>Comparisons that matter run in one job on the same stream; separate reruns differ by about 1 point.</li>
+<li>Main score: LVBench, all 1,549 questions, original option order; also the mean over 4 option orders.</li>
+<li>Differences with 95% intervals from a video-level bootstrap, and questions flipped each way.</li>
+<li>Every new idea needs a control: another video's memory, or a random choice of the same size or length.</li>
+<li>No routing by a benchmark's question types. Decision rules are fixed before a run.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band alt" id="roadmap"><div class="wrap">
+<p class="kick">3 · Ticket roadmap</p>
+<h2>Order of work, and what the recheck found</h2>
+<div class="two">
+<div class="box"><h3>Order</h3><ol class="steps">
+<li>Push tickets and scripts to <code>dev</code>; claim run ids; smoke T009; independent code review.</li>
+<li>T009 (1 GPU-h), with T007 (must finish before T003) and the T008 data check alongside (no GPU).</li>
+<li>T012 screens the window rules on the T009 log; up to 3 become T009b streams inside the T004 job.</li>
+<li>Smoke and review T003, T004, T006; run them (about 88–120 GPU-h).</li>
+<li>T010, T011 and T013 analyses on their outputs (no GPU).</li>
+<li>T005 (9B, 40 GPU-h) and T008 (MLVU, about 30) with the winning window.</li>
+</ol><p class="note">Total about 160–195 GPU-h. Plans above 50 GPU-h need a human's approval; each ticket was approved on its own.</p></div>
+<div class="box"><h3>Recheck findings</h3><ul>
+<li><b>T004 should wait for T009 and T012.</b> Window rules are only fairly compared inside one job, so T009b streams join T004; T004 may grow from 8 to up to 14 streams (about 75 GPU-h).</li>
+<li><b>Window grid changed to doubling steps: 1, 2, 4, 8, 16 s</b> (was 1, 3, 30 s and a running sum). Attention falls off roughly exponentially, so each step tests the same relative change; 30 s had no measured basis and the running sum already lost on 9B (ovo-06). T012 simulates 1–8 s on the T009 log; a point that ranks tokens almost like the current method (overlap ≥ 0.95) may be dropped before the GPU run.</li>
+<li>T005's stream list is now base, own chunk, and the T004 / T009b winner(s) (set after T004).</li>
+<li>T008 should add the winning window as a fourth stream (about +10 GPU-h).</li>
+<li>T006 times only the current score; add the winner later (minutes).</li>
+<li>Every ticket now states its claim, the expected result, and what each outcome means. T005 runs only if a better window is found (else −40 GPU-h); T008 stops if MLVU has fewer than ~500 long-video questions; T011 step 2 has a negative prior (read-time bias lost 55, ovo-150).</li>
+<li>T013's bonus sits in a stage the prior check blocks at level 1 (seven old 9B failures): it must be argued as a structural change, or that line closed first.</li>
+<li>Nothing is committed yet; all scripts still need smoke runs and an independent review.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="results"><div class="wrap">
+<h2>Results table: runs that need a GPU</h2>
+<p>Each cell is a correct count (share) with its run id, a planned ticket, or why it is not needed. LVBench compares window rules; MLVU (videos of 20 minutes or more) checks the winner on a second benchmark; Video-MME and OVO-Bench already show that with shorter videos every memory ties.</p>
+<div class="scroll"><table class="res"><thead><tr><th>Model and setup</th><th>Stage</th><th>LVBench (1,549 q)</th><th>MLVU, ≥ 20 min</th><th>Video-MME (2,700 q)</th><th>OVO-Bench (1,468 q)</th></tr></thead><tbody id="res"></tbody></table></div>
+<p class="note">2B rows come from several jobs (ovo-150 to ovo-160); the same setting reruns within about 1 point (Later-Use 688–691). 9B Full KV and the older 9B baselines come from an earlier pipeline (store in all layers). Ticket links open the ticket list below.</p>
+</div></section>
+
+<section class="band alt" id="tickets"><div class="wrap">
+<p class="kick">4 · Tickets</p>
+<h2>Tickets: what, why, and how urgent</h2>
+<p>Status is one of in progress (by whom), incomplete (not started or waiting), deleted, or done. Category is the stage of the token life cycle, as used by the project's prior-check tool.</p>
+<div class="chips" id="chips"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Ticket</th><th>What it answers</th><th>Category</th><th>Priority</th><th>Status</th><th>GPU-h</th><th>Waits for</th></tr></thead><tbody id="tk"></tbody></table></div>
+<p class="note">Ticket files: <code>tasks/</code> on the <code>dev</code> branch. Each ticket has a GitHub issue that tracks its progress. GPU-h are estimates from earlier runs of the same kind.</p>
+</div></section>
+
+<section class="band" id="explore"><div class="wrap">
+<h2>Small analyses that decide what runs at full scale</h2>
+<p>Each costs no GPU, or at most 2 GPU-h, and has a rule written before the run.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Ticket</th><th>Analysis</th><th>Decides</th><th>Rule (fixed in advance)</th></tr></thead><tbody id="ex"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="agents"><div class="wrap">
+<p class="kick">5 · How to use and update this page (for agents)</p>
+<h2>Keeping this page true</h2>
+<p>This page is a view of the ticket files, not a source of its own. When a ticket or a run changes, change the ticket file first, then this page, in the same session.</p>
+<div class="two">
+<div class="box"><h3>Where things are</h3><ul>
+<li>Tracking: one GitHub issue per ticket (labels: priority, life-cycle stage, <i>status: incomplete</i>); update the issue and the <code>ISS</code> map when a ticket is added or closed.</li>
+<li>Page source: <code>docs/first_impression_roadmap.html</code> in this repo (dev branch) (one file, no build step).</li>
+<li>Published copy: artifact slug <code>f041f1a7-0d7e-4659-a93b-6e0bbaf81415</code>, private to its owner until shared.</li>
+<li>Source of truth: <code>tasks/README.md</code> (status, priority, category) and each <code>tasks/T0xx_*.md</code> (section 0: claim, expected result, outcomes). Numbers: <code>experiments/ledger.csv</code> and the run's report.</li>
+<li>All page content lives in five arrays at the end of the script: <code>M</code> (curve buttons: <code>g:0</code> fixed length, <code>g:1</code> set per token; <code>span</code> in seconds since arrival), <code>ST</code> (life-cycle stops: <code>run</code> / <code>plan</code> / <code>hold</code> / <code>out</code>), <code>R</code> (results table; cells built with <code>v(count, share, run id)</code>, <code>T(ticket, note)</code>, <code>no(reason)</code>; a <code>'g'</code> row is a model heading), <code>TK</code> (tickets) and <code>EX</code> (small analyses). Sections 3 and 2 are plain HTML.</li>
+</ul></div>
+<div class="box"><h3>When something changes</h3><ol class="steps">
+<li><b>A run finishes:</b> replace its ticket link in <code>R</code> with <code>v(...)</code> and the ledger id; set its stop in <code>ST</code> from <code>plan</code> to <code>run</code>; set the ticket's status to <code>Done (ovo-NNN)</code> in <code>TK</code> and in <code>tasks/README.md</code>.</li>
+<li><b>A ticket changes:</b> status is one of <i>In progress by &lt;name&gt;</i>, <i>Incomplete</i> (with the reason), <i>Deleted</i> (with the reason), <i>Done</i>; priority is Must, High, Medium, Low or Hold.</li>
+<li><b>Check:</b> extract the last <code>&lt;script&gt;</code> and run <code>node --check</code>; look at the page at phone and desktop width.</li>
+<li><b>Publish:</b> copy the file into the session's working folder, call <code>publish_files</code> with the slug and the live version from <code>get_artifact</code>, then delete the copy.</li>
+</ol></div>
+</div>
+<div class="box" style="margin-top:18px"><h3>Writing rules</h3><ul>
+<li>Plain words (<code>latex/style_guide.md</code>); name settings by what they do, never by variable names; name versions instead of writing "ours".</li>
+<li>Numbers only from full benchmark runs, copied from the ledger or report, each with its run id; never a number from a pilot or a run in progress.</li>
+<li>Comparisons say whether they come from one job (paired) or from separate jobs.</li>
+</ul></div>
+</div></section>
+
+
+<script>
+{
+const NOW=40, MINW=2, MAXW=10, SCENE=7;
+const att=t=>{const base=0.95*Math.exp(-t/2.6)+0.04;const bump=0.32*Math.exp(-((t-27)**2)/5);const dip=t>SCENE?0.55:1;return Math.max(0.02,base*dip+bump)};
+const EVEN=0.12;
+const endWhen=f=>{for(let t=MINW;t<=MAXW;t+=0.1)if(f(t))return +t.toFixed(1);return MAXW};
+const fadeEnd=endWhen(t=>att(t)<EVEN), halfEnd=endWhen(t=>att(t)<0.5*att(0));
+const M=[
+ {id:'arrival',g:0,name:'Own second only',span:[0,1],say:'Only attention from the token’s <b>own 1-s chunk</b>: the timing of DeltaS and StreamMem, with our attention signal (T004).'},
+ {id:'w1',g:0,name:'1 s',span:[0,2],say:'Own second <b>plus the next 1 s</b>, the same for every token. T004 tests the doubling grid 1, 2, 4, 8, 16 s.'},
+ {id:'w2',g:0,name:'2 s',span:[0,3],say:'Own second <b>plus the next 2 s</b> (T004 grid).'},
+ {id:'w4',g:0,name:'4 s',span:[0,5],say:'Own second <b>plus the next 4 s</b> (T004 grid).'},
+ {id:'w8',g:0,name:'8 s',span:[0,9],say:'Own second <b>plus the next 8 s</b>, just short of the current window. If it ranks tokens almost like the current method, T004 may skip it (T012 checks).'},
+ {id:'cur',g:0,name:'Current (~10 s)',span:[0,MAXW],say:'The method in the paper: everything while the token is in the recent window, <b>about 10 s</b>; the score is fixed when it leaves. Not a grid point: its length is set by the window, not chosen.'},
+ {id:'w16',g:0,name:'16 s',span:[0,17],say:'Own second <b>plus the next 16 s</b>, past the recent window into the store: the one long window in T004. A token dropped at the 10-s cut-off never gets the rest.'},
+ {id:'resc',g:0,name:'Rescore by newest',span:[NOW-1,NOW],say:'Only the <b>newest chunk</b> counts, replacing the old score each second (LiveVLM-style timing; T004).'},
+ {id:'fade',g:1,name:'Attention fade',span:[0,fadeEnd],say:'Counts while later frames give the token <b>more than an even share</b>; here it fades at '+fadeEnd+' s. Each token gets its own length (T009, T012).'},
+ {id:'half',g:1,name:'Own half-life',span:[0,halfEnd],say:'Stops when attention falls to <b>half of the token’s own peak</b>; here at '+halfEnd+' s. Relative to the token, so near copies that split attention do not close it early (T012).'},
+ {id:'surp',g:1,name:'Surprise peak',span:[0,SCENE],say:'Ends at the first <b>frame-change peak</b> after 2 s, here the scene change at '+SCENE+' s. Kept only if peaks line up with fading attention (T009).'}
+];
+let sel='cur';
+const s=document.getElementById('sv'), say=document.getElementById('say'), picks=document.getElementById('picks');
+const btn=m=>`<button type="button" id="b-${m.id}" class="${m.g?'':'ref'}" aria-pressed="${m.id===sel}">${m.name}</button>`;
+picks.innerHTML=`<span class="pg">Fixed length (T004)</span>`+M.filter(m=>!m.g).map(btn).join('')+`<span class="pg">Set by each token (T009, T012)</span>`+M.filter(m=>m.g).map(btn).join('');
+picks.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.id.slice(2);for(const x of picks.querySelectorAll('button'))x.setAttribute('aria-pressed',x.id==='b-'+sel);draw()});
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,small=W<520;
+ const L=small?34:46,R=small?12:24,T=22,B=40;
+ const x=t=>L+(W-L-R)*t/NOW, y=a=>T+(H-T-B)*(1-a);
+ const m=M.find(q=>q.id===sel);
+ const pts=[];for(let t=0;t<=NOW+1e-9;t+=0.1)pts.push([t,att(t)]);
+ const line=pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('');
+ const [a0,a1]=m.span;const sp=pts.filter(p=>p[0]>=a0-1e-6&&p[0]<=a1+1e-6);
+ const area='M'+x(a0)+','+y(0)+sp.map(p=>'L'+x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('')+'L'+x(a1)+','+y(0)+'Z';
+ const ticks=(small?[0,10,20,30,40]:[0,5,10,15,20,25,30,35,40]).map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${y(0)}" y2="${y(0)+5}" stroke="var(--mute)"/><text x="${x(t)}" y="${y(0)+22}" text-anchor="middle">${t}${t===NOW?' s':''}</text>`).join('');
+ s.innerHTML=`<rect x="${x(0)}" y="${T}" width="${x(MAXW)-x(0)}" height="${y(0)-T}" fill="var(--slate)" opacity=".08"/><text x="${x(MAXW)-6}" y="${T+16}" text-anchor="end" fill="var(--slate)">${small?'recent window':'in the recent window (~10 s)'}</text>`+
+  `<path d="${area}" fill="var(--brick)" opacity=".28"/>`+
+  `<line x1="${x(0)}" x2="${x(NOW)}" y1="${y(EVEN)}" y2="${y(EVEN)}" stroke="var(--mute)" stroke-dasharray="6 5"/>`+
+  `<line x1="${x(SCENE)}" x2="${x(SCENE)}" y1="${T+24}" y2="${y(0)}" stroke="var(--ink)" stroke-dasharray="2 4" opacity=".6"/>`+
+  `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`+
+  `<line x1="${x(a0)}" x2="${x(a0)}" y1="${T}" y2="${y(0)}" stroke="var(--brick)" stroke-width="2"/><line x1="${x(a1)}" x2="${x(a1)}" y1="${T}" y2="${y(0)}" stroke="var(--brick)" stroke-width="2"/>`+
+  `<line x1="${L}" x2="${x(NOW)}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mute)"/>`+ticks+
+  `<text x="${x(SCENE)+6}" y="${T+40}">${small?'scene change':'scene change (7 s)'}</text>`+
+  `<text x="${x(small?22:31)}" y="${y(EVEN)-8}" fill="var(--mute)">even share</text>`+
+  (small?'':`<text x="${x(27)}" y="${y(att(27))-12}" text-anchor="middle" fill="var(--mute)">revisit</text>`)+
+  `<text x="${x(a0)+4}" y="${y(0)-8}" fill="var(--brick)" font-weight="600">${m.name}</text>`+
+  `<text x="${L-8}" y="${y(1)+4}" text-anchor="end" fill="var(--mute)">high</text><text x="${L-8}" y="${y(0)+4}" text-anchor="end" fill="var(--mute)">0</text>`+
+  `<text x="${x(NOW)}" y="${T-6}" text-anchor="end" fill="var(--mute)">${small?'attention to token':'attention the token receives'}</text>`;
+ say.innerHTML=m.say;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+const ST=[
+ {n:'Arrive and encode',w:'The chunk is encoded and enters the recent window.',stops:[['run','Encoding context 9 s to unlimited','ovo-80, 82, 84'],['out','Segment soft tokens','segment path, blocked']]},
+ {n:'Score',w:'Later frames attend to the token; that attention is its score.',stops:[['run','Later-use attention (current)','ovo-70, 150'],['run','DeltaS state-change score','ovo-156: −50'],['plan','REFOCUS-style focusing','T009 check'],['plan','Count only other content','T012 screen']]},
+ {n:'First-impression window X',w:'How long the score keeps adding. The main question of the paper.',x:1,stops:[['run','Age-divided / halved every 300 s','ovo-155: −192 / −88'],['plan','Fixed: own chunk, 1, 2, 4, 8, 16 s, rescore','T004'],['plan','Attention fade, half-life, rank settles, per head','T009 → T012 → T009b'],['plan','Best window on 9B','T005']]},
+ {n:'Ranking at the cut-off',w:'When a chunk leaves the recent window, tokens compete for store slots.',stops:[['run','Random / newest only','ovo-150: −79 / −182'],['hold','Rarity bonus for crowded moments','T013'],['out','Subject and band-rerank bonuses','PR #1, no reliable gain']]},
+ {n:'Stored memory',w:'Kept tokens compete again every second and can still be dropped.',stops:[['run','Per head vs shared; layer placement','ovo-157, 159'],['run','Smaller memory 4K / 2K','ovo-158: −2 / −39'],['plan','Is the evidence still stored?','T010']]},
+ {n:'Question-time read',w:'The question reads prefix, store and recent window; nothing is added.',stops:[['run','Read-time bias by score','ovo-150: −55'],['plan','How much memory a question uses','T011 step 1'],['hold','Read only the covering windows','T011 step 2']]}
+];
+const tid=t=>(t.match(/T0\d\d/g)||[]);
+document.getElementById('line').innerHTML=ST.map(st=>`<div class="st${st.x?' x':''}"><h3>${st.n}</h3><div class="what">${st.w}</div>${st.stops.map(([c,a,b])=>{const t=tid(b)[0];return t?`<a class="stop ${c}" href="#${t}"><i>${a}</i><br>${b}</a>`:`<span class="stop ${c}"><i>${a}</i><br>${b}</span>`}).join('')}</div>`).join('');
+
+const v=(n,p,src)=>`<span class="v">${n}</span> (${p})<span class="src">${src}</span>`;
+const T=(t,extra='')=>`<a class="tk" href="#${t}">${t}</a>${extra?` <span class="why">${extra}</span>`:''}`;
+const no=w=>`<span class="why">Not needed: ${w}</span>`;
+const R=[
+ ['g','Qwen3.5-2B'],
+ ['Full KV: every token kept, no memory limit','reference',v('583','37.6%','ovo-115'),no('reference only; below Later-Use on LVBench'),v('1,598','59.2%','ovo-153'),v('770','52.5%','ovo-152')],
+ ['Later-Use Memory, X = until the token leaves the recent window','LC3 (current)',v('690','44.5%','ovo-157; 688–691 in ovo-150–159'),T('T008'),v('1,659','61.4%','ovo-153'),v('765','52.1%','ovo-154')],
+ ['Random keep, same layout and memory','LC4 control',v('612','39.5%','ovo-150'),T('T008'),v('1,653','61.2%','ovo-153'),v('776','52.9%','ovo-154')],
+ ['Newest entries only','LC4 control',v('509','32.9%','ovo-150'),no('far below Random on LVBench'),v('1,516','56.1%','ovo-153'),v('771','52.5%','ovo-154')],
+ ['DeltaS, our implementation (its own layout)','baseline',v('600','38.7%','ovo-156'),T('T008'),v('60.1%','','ovo-160').replace(' ()',''),no('short questions; every memory ties with Full KV here')],
+ ['Another video’s memory in the same slots','content control',T('T004','2B; 9B: −21.8 pts, older store'),no('content control on the main benchmark'),no('as left'),no('as left')],
+ ['X = own chunk only / 1 / 2 / 4 / 8 s','LC3',T('T004'),no('only the winning X goes to MLVU'),no('X is compared on LVBench, then checked on MLVU'),no('as left')],
+ ['X = 16 s / rescore by newest','LC3',T('T004'),no('only the winning X'),no('as left'),no('as left')],
+ ['X = 30 s / running sum (dropped from T004)','LC3',no('30 s had no measured basis; the running sum already lost on 9B (ovo-06)'),'—','—','—'],
+ ['X = attention fade, own half-life, rank settles, per head (up to 3, each with a random-length control)','LC3',T('T009','→ T012 screen → T009b in the T004 job'),T('T008','winner only'),no('as left'),no('as left')],
+ ['Score keeps adding, divided by age','LC3',v('496','32.0%','ovo-155'),no('lost by 192'),no('lost on LVBench'),no('as left')],
+ ['Score halved every 300 s','LC3',v('600','38.7%','ovo-155'),no('lost by 88'),no('lost on LVBench'),no('as left')],
+ ['Later-Use Memory at M = 4,096 / 2,048','LC5',v('685 / 648','44.2 / 41.8%','ovo-158'),no('memory size is not a claim'),no('as left'),no('as left')],
+ ['Rarity bonus for crowded moments','LC4',T('T013','hold: screen first'),'—','—','—'],
+ ['Question reads only the windows covering 90% of its attention','LC6',T('T011','hold: step 2'),'—','—','—'],
+ ['g','Qwen3.5-9B'],
+ ['Full KV: every token kept','reference',v('59.6%','1,533 q','ovo-03, older pipeline'),no('needs 2 GPUs per long video'),no('2B shows the pattern'),no('as left')],
+ ['Later-Use Memory, X = current','LC3 (current)',v('874','56.4%','ovo-70; rerun in T003'),no('MLVU runs on 2B first'),no('2B shows the pattern'),no('as left')],
+ ['Random / newest only / DeltaS / another video, current layout','controls',T('T003','older store: DeltaS 47.8%, newest 38.3%'),no('2B first'),no('as left'),no('as left')],
+ ['Best X from T004 / T009b, with own chunk only','LC3',T('T005'),no('2B first'),no('as left'),no('as left')]
+];
+document.getElementById('res').innerHTML=R.map(r=>r[0]==='g'?`<tr class="grp"><td colspan="6">${r[1]}</td></tr>`:`<tr>${r.map((c,i)=>`<td${i>1?' class="num-ok"':''}>${c}</td>`).join('')}</tr>`).join('');
+
+const P={Must:'p-must',High:'p-high',Medium:'p-med',Low:'p-del',Hold:'p-hold',Deleted:'p-del',Done:'p-med'};
+const IP='In progress, Bryan (with Claude)';
+const TK=[
+ ['T009','How does attention to a token change over its first ~10 s? Smooth or jumpy, split among copies, different per token','LC3 window','Must','In progress, Bryan (with Claude): scripts ready, smoke next','1','—','T009_attention_course_check.md'],
+ ['T004','Window sweep on 2B LVBench: own chunk, 1, 2, 4, 8, 16 s, current (~10 s), rescore; plus another video’s memory','LC3 window','Must',IP+': scripts ready; should wait for T009 and T012','43 (≤ 75 with T009b)','T009, T012','T004_window_sweep_2b.md'],
+ ['T003','9B main table in one job: Later-Use, Random, newest only, DeltaS, another video’s memory','evaluation','Must',IP+': scripts ready, smoke next','43','T007','T003_9b_main_table_one_job.md'],
+ ['T010','Is the evidence still in memory when the question is read, compared with a random span?','LC6 question','Must',IP+': logging added to T003–T005 scripts','0','T003, T004','T010_evidence_kept_at_question.md'],
+ ['T007','Does our DeltaS match the authors’ public code?','evaluation','Must','Incomplete: not started','0','—','T007_deltas_code_check.md'],
+ ['T012','Screen new window rules (own half-life, rank settles, per head, other content) on the T009 log','LC3 window','High',IP+': analysis ready','0','T009','T012_x_candidates_screening.md'],
+ ['T005','Does the best window also win on 9B LVBench?','LC3 window','High','Incomplete: runs only if T004 / T009b find a better window; else deleted','40','T004','T005_window_confirm_9b.md'],
+ ['T008','MLVU, videos ≥ 20 min, 2B: Later-Use, Random, DeltaS (+ winning X)','evaluation','High','Incomplete: data check not started','≈ 30','—','T008_mlvu_long_2b.md'],
+ ['T006','Cost of scoring: seconds per chunk and peak memory, 2B and 9B','evaluation','High',IP+': script ready','2','—','T006_scoring_cost.md'],
+ ['T011','How much of the memory does a question use? (coverage bound on the memory that survives)','LC6 question','Medium',IP+': capture added to T004; step 2 on hold','0 (step 2 ≈ 3)','T004','T011_question_time_trick.md'],
+ ['T013','Does a small part of the video take over the store? Rarity bonus only if so','LC4 ranking','Medium',IP+': screen ready; step 2 on hold','0 (step 2 ≈ 5.5)','T004','T013_rarity_bonus_screening.md'],
+ ['T009b','Question-answering run of the screened window rules, each with a random-length control','LC3 window','Hold','Incomplete: written after T012','≈ 5.5 per stream','T012',''],
+ ['D1–D7','Memory sizes for X; separate 2B content control; 2B Random in all layers; SnapKV; Video-MME rerun; object or forget-gate windows; PR #1 bonuses','various','Deleted','Deleted 2026-12-04/05: not a claim, covered elsewhere, or no reliable gain','—','—','']
+];
+const GH='https://github.com/RenaGao/streaming_memory_training/blob/dev/tasks/';
+const ISS={"T009": 3, "T004": 4, "T003": 5, "T007": 6, "T010": 7, "T012": 8, "T005": 9, "T008": 10, "T006": 11, "T011": 12, "T013": 13};
+let fil='All';
+const chips=document.getElementById('chips'), tk=document.getElementById('tk');
+const cats=['All','Must','High','Medium','Low','Hold','Deleted'];
+chips.innerHTML=cats.map(c=>`<button type="button" id="c-${c}" aria-pressed="${c===fil}">${c}</button>`).join('');
+const rend=()=>{tk.innerHTML=TK.filter(r=>fil==='All'||r[3]===fil).map(r=>`<tr class="tk-row" id="${r[0]}"><td><b>${r[7]?`<a href="${GH}${r[7]}">${r[0]}</a>`:r[0]}</b>${ISS[r[0]]?`<br><a class="note" href="https://github.com/RenaGao/streaming_memory_training/issues/${ISS[r[0]]}">issue #${ISS[r[0]]}</a>`:''}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="pri ${P[r[3]]}">${r[3]}</span></td><td>${r[4]}</td><td class="num">${r[5]}</td><td>${r[6]}</td></tr>`).join('')};
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fil=b.id.slice(2);for(const x of chips.children)x.setAttribute('aria-pressed',x.id==='c-'+fil);rend()});
+rend();
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#T0"]');if(a&&fil!=='All'){fil='All';for(const x of chips.children)x.setAttribute('aria-pressed',x.id==='c-All');rend()}},true);
+
+const EX=[
+ ['T009','Log the attention each token gets per second, 10 videos, 2B (1 GPU-h)','how a window should close','closes after k s below even share, smallest k ∈ {1,2,3} with ≤ 30% recoveries; per-token only if lengths differ (IQR ≥ 2 s)'],
+ ['T012','Simulate five window rules and the 1–8 s grid on that log','which rules go to T009b; which grid points T004 can skip','ranking changes (top-half overlap < 0.9) and is not what shuffled lengths give (< 0.9), at most 3; a grid point with overlap ≥ 0.95 may be skipped'],
+ ['T010','Evidence seconds kept in memory vs a random span, per stream','whether the winning X keeps more evidence','reported for every stream with video-level intervals'],
+ ['T011','Seconds of memory that cover 90% of the question’s attention','whether a read-only-these-windows step is worth testing','90% within ≤ 25% of the memory'],
+ ['T013','Share of the store held by the busiest 10% of seconds','whether to build the rarity bonus','≥ 40%, and wrong answers keep less evidence'],
+ ['T007','Line-by-line comparison with the DeltaS authors’ code','whether DeltaS needs a rerun (≈ 5 GPU-h)','any difference that could change accuracy'],
+ ['T008','MLVU data check: videos ≥ 20 min, questions, options','final MLVU stream count and cost','report back before scripting'],
+ ['T006','Timing of scoring per chunk on 5 videos (2 GPU-h)','the cost sentence in Limitations','none: measurement only']
+];
+document.getElementById('ex').innerHTML=EX.map(r=>`<tr><td><b><a href="#${r[0]}">${r[0]}</a></b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
