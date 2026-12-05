@@ -1,5 +1,8 @@
 # Tasks
 
+**Roadmap (rendered page):** [raw.githack.com/RenaGao/streaming_memory…](https://raw.githack.com/RenaGao/streaming_memory_training/dev/docs/first_impression_roadmap.html) — the idea, rules, plan, results table and all tickets in one page.
+Source: [`docs/first_impression_roadmap.html`](../docs/first_impression_roadmap.html); GitHub shows only the code, so open the rendered link.
+
 Self-contained task descriptions that can be handed to another agent. Each task file states the goal, exact settings, data, commands,
 resources, deliverables and the questions the user must decide first. Background: [`docs/HANDOFF.md`](../docs/HANDOFF.md); rules:
 [`AGENTS.md`](../AGENTS.md). When you take a task, put your name under "owner", set status to `In progress by <name>`, and claim an experiment id in
