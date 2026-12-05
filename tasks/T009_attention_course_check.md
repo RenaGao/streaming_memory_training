@@ -1,6 +1,6 @@
 # T009 — How attention to a token behaves in its first ~10 s (measurement only, before designing X)
 
-Status: **In progress by Bryan (with Claude): ovo-166 claimed 2026-12-05, smoke next**  (one of: In progress by <name> · Incomplete · Deleted · Done)
+Status: **In progress by Bryan (with Claude): smoke job 36093970 submitted 2026-12-05 (punim0478)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **Must (run first)** · Category (token life cycle): **LC3 first-impression window**
 Stage: **approved by Bryan 2026-12-05 ("we should probably do this one as soon as possible"); scripts written, not yet smoke-tested.**
 Experiment id: **ovo-166** (claim it in `experiments/RUNNING.md` before submitting). Proposer: Bryan (with Claude). No training, no questions.
@@ -77,6 +77,10 @@ per-token X; no change to the method.
 - `an166.py` (CPU): prints the five tables and decisions, writes `summary.json` and four figures. Tested on synthetic logs.
 - `m166s.slurm` (smoke: shortest video, outputs `results/r166_smoke/`), `m166.slurm` (10 parts × 2 videos, 1.5 h each).
 - Before `sbatch`: `mkdir -p results/r166/logs`.
+- Runs under **punim0478** (Bryan's project; no punim2888 access): checkout `/data/gpfs/projects/punim0478/bryan/smt_dev` (dev),
+  model and Python env from `bryan/T001`. Submit from `experiments/ovo_bench` with `SMT_ROOT=<checkout> MEMC_MODEL=<model> SMT_PY=<python>
+  sbatch --export=ALL -A punim0478 -p gpu-a100-short,gpu-h100,gpu-l40s,gpu-a100 -o <checkout>/experiments/ovo_bench/results/r166/logs/<name>_%j.out <script>`
+  (for the array: `-o <checkout>/experiments/ovo_bench/results/r166/logs/m166_%a_%A.out`).
 
 ## 7. Checks before the full run
 1. Smoke `CHECK` line: `stream166_eq_stream100` true (stored keys and values bit for bit); `max_age_in_window` ≤ 16;
