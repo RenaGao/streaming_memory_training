@@ -2,7 +2,12 @@
 """Detect research going in circles, from ledger.csv + closed.md (stdlib only, read-only).
 
 Usage:
-  python3 check_loop.py EXPERIMENTS_DIR [--proposal FILE] [--streak 3] [--recent 10] [--sim 0.10]
+  python3 check_loop.py EXPERIMENTS_DIR [--proposal FILE] [--streak 3] [--recent 10] [--sim 0.10] [--groups [FILE]]
+
+--groups (added 2026-12-05): read direction groups from FILE (default EXPERIMENTS_DIR/direction_groups.csv; columns kind,key,group
+with kind = id | label | prefix; id overrides label, label overrides prefix) and run A, B and the proposal check on groups instead
+of free-text direction labels. The ledger is not changed. A proposal's direction may be a group or an old label (mapped too).
+Without --groups the output is the same as before.
 
 What it checks
   A. Run of failures. Attempts = ledger rows whose verdict is not diagnostic / infra / superseded.
@@ -37,10 +42,36 @@ def arg(name, default, cast=str):
 root = sys.argv[1]
 STREAK = arg("--streak", 3, int); RECENT = arg("--recent", 10, int); SIM = arg("--sim", 0.10, float)
 prop_path = arg("--proposal", None)
+GRP = None
+if "--groups" in sys.argv:
+    i_ = sys.argv.index("--groups"); nxt = sys.argv[i_ + 1] if i_ + 1 < len(sys.argv) else ""
+    GRP = nxt if nxt and not nxt.startswith("--") else os.path.join(root, "direction_groups.csv")
 NOT_ATTEMPT = {"diagnostic", "infra", "superseded"}
 rows = list(csv.DictReader(open(os.path.join(root, "ledger.csv"), encoding="utf-8")))
 has_dir = rows and "direction" in rows[0] and "level" in rows[0]
 has_bar = rows and "bar_met" in rows[0]
+def load_groups(path):
+    by = {"id": {}, "label": {}, "prefix": []}
+    for g in csv.DictReader(open(path, encoding="utf-8")):
+        k = (g.get("kind") or "").strip()
+        if k in ("id", "label"): by[k][g["key"].strip()] = g["group"].strip()
+        elif k == "prefix": by["prefix"].append((g["key"].strip(), g["group"].strip()))
+    return by
+def group_of(by, rid, label):
+    if rid in by["id"]: return by["id"][rid]
+    if label in by["label"]: return by["label"][label]
+    for pre, g in by["prefix"]:
+        if label.startswith(pre): return g
+    return None
+GBY = None
+if GRP and has_dir:
+    GBY = load_groups(GRP); miss = Counter()
+    for r in rows:
+        lab = (r.get("direction") or "").strip(); g = group_of(GBY, r["id"], lab)
+        if g is None: miss[lab] += 1
+        else: r["direction"] = g
+    print(f"groups: {GRP} ({len(set(GBY['label'].values()) | set(GBY['id'].values()) | set(g for _, g in GBY['prefix']))} groups); "
+          f"unmapped labels: {dict(miss) if miss else 'none'}")
 bad = 0
 
 def failed(r):
@@ -107,6 +138,7 @@ if prop_path:
             if m: return m.group(1).strip()
         return ""
     pdir = field(["方向", "direction"]); plev = field(["层级", "level"]); pnew = field(["新证据", "new evidence"])
+    if GBY and pdir: pdir = group_of(GBY, "", pdir) or pdir
     pl = int(re.match(r"\d", plev).group()) if re.match(r"\d", plev) else None
     print(f"proposal: direction '{pdir or '?'}', level {pl or '?'}, new evidence: {'given' if pnew else 'none'}")
     if pdir in blocked and (pl is None or pl <= blocked[pdir]):

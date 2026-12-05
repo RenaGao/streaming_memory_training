@@ -1,0 +1,70 @@
+kind,key,group,note
+#,groups,"LC1 arrival and encoding | LC2 scoring signal | LC3 first-impression window | LC4 ranking at the cut-off | LC5 stored memory | LC6 question-time read | segment path | trained memory and modules | text memory | evaluation, controls and diagnosis","LC = token life cycle stage (2026-12-05, Bryan + Claude); id rows override label rows, label rows override prefix rows"
+label,原生循环状态的训练与修复,trained memory and modules,
+label,学出来的整体记忆,trained memory and modules,
+label,有界真实 KV 细节存储,LC4 ranking at the cut-off,
+label,语义分段组织写入,LC5 stored memory,
+label,回答时定位的便宜索引,LC6 question-time read,
+label,造新向量做合并,LC5 stored memory,
+label,长视频失败来源诊断,"evaluation, controls and diagnosis",
+label,自写描述作可读记忆,text memory,
+label,只做计数 / 聚合,trained memory and modules,
+label,语义写进权重或快权重,trained memory and modules,
+label,LoCoMo 写入时重要性,text memory,
+label,已有测试时训练记忆的内容对照,"evaluation, controls and diagnosis",
+label,读取侧放大,LC6 question-time read,
+label,存储与循环状态的耦合,LC5 stored memory,
+label,自写描述作写入信号,LC2 scoring signal,
+label,写入时跨块聚合的语义记录,text memory,
+label,参照基线,"evaluation, controls and diagnosis",
+label,学出来的保留打分器,LC2 scoring signal,
+label,循环状态作为带时间戳的存储对象,LC5 stored memory,
+label,存储里的可读性与内容的分离,LC6 question-time read,
+label,别的视频冒充不了的记忆,LC2 scoring signal,
+label,以提问分布为先验的保留,LC2 scoring signal,
+label,问题到来后的二次读取,LC6 question-time read,
+label,按预期是否成真保留,LC2 scoring signal,
+label,计数题根因分离,"evaluation, controls and diagnosis",
+label,先验拉走的性质,"evaluation, controls and diagnosis",
+label,错题根因,"evaluation, controls and diagnosis",
+label,error analysis,"evaluation, controls and diagnosis",
+label,method (attention readout),LC6 question-time read,
+label,method (oracle re-read),LC6 question-time read,
+label,时间与记录,text memory,
+label,细节库保留策略,"evaluation, controls and diagnosis",
+label,困难 1 长上下文干扰机制,"evaluation, controls and diagnosis",
+label,写入侧：保留条目的表示（替身值）,LC5 stored memory,
+label,可学习记忆：视觉特征隐式表示,trained memory and modules,
+label,写入侧：存储单位（按层按头留存）,LC5 stored memory,
+label,读取侧：旧条目注意力偏置（按留存概率加权）,LC6 question-time read,
+label,有限记忆丢失证据机制,"evaluation, controls and diagnosis",
+label,写入侧：存储内容（新增粗条目）,LC5 stored memory,
+label,读取侧：问题段按层读取范围,LC6 question-time read,
+label,写入侧：按层分配存储名额,LC5 stored memory,
+label,读取侧：读存储门控（训练前可行性）,LC6 question-time read,
+label,read-side training feasibility,LC6 question-time read,
+label,training feasibility,"evaluation, controls and diagnosis",
+label,写入侧：存储内容（粗路的读法）,LC5 stored memory,
+label,写入侧：存储内容（预算变紧时粗路 vs 细节）,LC5 stored memory,
+label,写入侧：段路（整段压缩条目）前提,segment path,
+label,写入侧：段路上限（证据段全部 token 加回）,segment path,
+label,写入侧：段路前提（编码窗口长度）,LC1 arrival and encoding,
+label,写入侧：编码时上下文长度,LC1 arrival and encoding,
+label,写入侧：编码时上下文长度（有界底座里的近期均匀缓冲）,LC1 arrival and encoding,
+prefix,段路：,segment path,
+label,full KV vs bounded by size,"evaluation, controls and diagnosis",
+label,per-head detail retention with temporal grouping,LC5 stored memory,
+label,segment projector training,segment path,
+label,2B 细节库消融,LC5 stored memory,
+label,细节库留存方式,LC4 ranking at the cut-off,default for this label; ids above override
+label,细节库留存方式；段路,"evaluation, controls and diagnosis",
+id,ovo-83,segment path,no label; WeMM segment vectors
+id,ovo-153,"evaluation, controls and diagnosis",Video-MME baselines
+id,ovo-154,"evaluation, controls and diagnosis",OVO-Bench baselines
+id,ovo-160,"evaluation, controls and diagnosis",DeltaS on Video-MME
+id,ovo-155,LC3 first-impression window,score keeps adding / age / decay = window length
+id,ovo-156,LC2 scoring signal,DeltaS score
+id,ovo-157,LC5 stored memory,per head vs shared
+id,ovo-66b,LC5 stored memory,per head vs shared (9B)
+id,ovo-158,LC5 stored memory,memory sizes
+id,ovo-159,LC5 stored memory,layer allocation
