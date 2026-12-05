@@ -1,5 +1,5 @@
 #!/bin/bash
-# ovo-166 / T009: attention to each token over its first ~10 s (logging only, base stream), Qwen3.5-2B, 10 LVBench videos.
+# ovo-166 / T009: attention to each token over its first ~10 s (logging only, base stream), Qwen3.5-2B, 20 LVBench videos.
 #SBATCH -A punim2888
 #SBATCH -p gpu-a100-short,gpu-a100,gpu-h100,gpu-a100-preempt,gpu-l40s,gpu-l40s-preempt
 #SBATCH --requeue
@@ -12,10 +12,13 @@
 #SBATCH --array=0-9
 #SBATCH -o /data/gpfs/projects/punim2888/InteractionMEM-TTT/experiments/ovo_bench/results/r166/logs/m166_%a_%A.out
 export TRITON_CACHE_DIR=/tmp/$SLURM_JOB_ID/triton HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-export MEMC_MODEL=/data/gpfs/projects/punim2888/models/Qwen3.5-2B
-export PYTHONPATH=/data/gpfs/projects/punim2888/InteractionMEM-TTT/experiments/lvu_oracle_ecbench/pylib
-cd /data/gpfs/projects/punim2888/InteractionMEM-TTT/experiments/ovo_bench
-PY=/data/gpfs/projects/punim2888/anaconda3/envs/videoGen/bin/python
+# Paths can be overridden for another Spartan project (2026-12-05): SMT_ROOT (repo checkout), MEMC_MODEL, SMT_PY; also pass
+# -A <project> -p <partitions> -o <log path> to sbatch. With nothing set, everything is as before (punim2888).
+export SMT_ROOT=${SMT_ROOT:-/data/gpfs/projects/punim2888/InteractionMEM-TTT}
+export MEMC_MODEL=${MEMC_MODEL:-/data/gpfs/projects/punim2888/models/Qwen3.5-2B}
+export PYTHONPATH=$SMT_ROOT/experiments/lvu_oracle_ecbench/pylib
+cd $SMT_ROOT/experiments/ovo_bench
+PY=${SMT_PY:-/data/gpfs/projects/punim2888/anaconda3/envs/videoGen/bin/python}
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; hostname
 mkdir -p results/r166/logs
 echo "START $(date +%s)"
