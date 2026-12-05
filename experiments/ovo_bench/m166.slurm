@@ -9,7 +9,7 @@
 #SBATCH -c 8
 #SBATCH --mem=120G
 #SBATCH --time=01:30:00
-#SBATCH --array=0-4
+#SBATCH --array=0-9
 #SBATCH -o /data/gpfs/projects/punim2888/InteractionMEM-TTT/experiments/ovo_bench/results/r166/logs/m166_%a_%A.out
 export TRITON_CACHE_DIR=/tmp/$SLURM_JOB_ID/triton HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export MEMC_MODEL=/data/gpfs/projects/punim2888/models/Qwen3.5-2B
@@ -19,5 +19,5 @@ PY=/data/gpfs/projects/punim2888/anaconda3/envs/videoGen/bin/python
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; hostname
 mkdir -p results/r166/logs
 echo "START $(date +%s)"
-$PY m166.py --part $SLURM_ARRAY_TASK_ID --nparts 5
+$PY m166.py --part $SLURM_ARRAY_TASK_ID --nparts 10
 echo "END $(date +%s)"

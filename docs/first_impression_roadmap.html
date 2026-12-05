@@ -171,8 +171,8 @@ ol.steps{margin:10px 0 0;padding-left:22px}ol.steps li{margin:8px 0}
 <h2>Order of work, and what the recheck found</h2>
 <div class="two">
 <div class="box"><h3>Order</h3><ol class="steps">
-<li>Push tickets and scripts to <code>dev</code>; claim run ids; smoke T009; independent code review.</li>
-<li>T009 (1 GPU-h), with T007 (must finish before T003) and the T008 data check alongside (no GPU).</li>
+<li><s>Push tickets and scripts to <code>dev</code></s> (done 2026-12-05); claim run ids (T009: ovo-166 claimed); smoke T009; independent code review.</li>
+<li>T009 (≈ 2 GPU-h, 20 videos), with T007 (must finish before T003) and the T008 data check alongside (no GPU).</li>
 <li>T012 screens the window rules on the T009 log; up to 3 become T009b streams inside the T004 job.</li>
 <li>Smoke and review T003, T004, T006; run them (about 88–120 GPU-h).</li>
 <li>T010, T011 and T013 analyses on their outputs (no GPU).</li>
@@ -335,7 +335,7 @@ document.getElementById('res').innerHTML=R.map(r=>r[0]==='g'?`<tr class="grp"><t
 const P={Must:'p-must',High:'p-high',Medium:'p-med',Low:'p-del',Hold:'p-hold',Deleted:'p-del',Done:'p-med'};
 const IP='In progress, Bryan (with Claude)';
 const TK=[
- ['T009','How does attention to a token change over its first ~10 s? Smooth or jumpy, split among copies, different per token','LC3 window','Must','In progress, Bryan (with Claude): scripts ready, smoke next','1','—','T009_attention_course_check.md'],
+ ['T009','How does attention to a token change over its first ~10 s? Smooth or jumpy, split among copies, different per token','LC3 window','Must','In progress, Bryan (with Claude): ovo-166 claimed 2026-12-05; smoke run next, then independent review','≈ 2','—','T009_attention_course_check.md'],
  ['T004','Window sweep on 2B LVBench: own chunk, 1, 2, 4, 8, 16 s, current (~10 s), rescore; plus another video’s memory','LC3 window','Must',IP+': scripts ready; should wait for T009 and T012','43 (≤ 75 with T009b)','T009, T012','T004_window_sweep_2b.md'],
  ['T003','9B main table in one job: Later-Use, Random, newest only, DeltaS, another video’s memory','evaluation','Must',IP+': scripts ready, smoke next','43','T007','T003_9b_main_table_one_job.md'],
  ['T010','Is the evidence still in memory when the question is read, compared with a random span?','LC6 question','Must',IP+': logging added to T003–T005 scripts','0','T003, T004','T010_evidence_kept_at_question.md'],
@@ -361,7 +361,7 @@ rend();
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#T0"]');if(a&&fil!=='All'){fil='All';for(const x of chips.children)x.setAttribute('aria-pressed',x.id==='c-All');rend()}},true);
 
 const EX=[
- ['T009','Log the attention each token gets per second, 10 videos, 2B (1 GPU-h)','how a window should close','closes after k s below even share, smallest k ∈ {1,2,3} with ≤ 30% recoveries; per-token only if lengths differ (IQR ≥ 2 s)'],
+ ['T009','Log the attention each token gets per second, 20 videos, 2B (≈ 2 GPU-h)','how a window should close','closes after k s below even share, smallest k ∈ {1,2,3} with ≤ 30% recoveries; per-token only if lengths differ (IQR ≥ 2 s)'],
  ['T012','Simulate five window rules and the 1–8 s grid on that log','which rules go to T009b; which grid points T004 can skip','ranking changes (top-half overlap < 0.9) and is not what shuffled lengths give (< 0.9), at most 3; a grid point with overlap ≥ 0.95 may be skipped'],
  ['T010','Evidence seconds kept in memory vs a random span, per stream','whether the winning X keeps more evidence','reported for every stream with video-level intervals'],
  ['T011','Seconds of memory that cover 90% of the question’s attention','whether a read-only-these-windows step is worth testing','90% within ≤ 25% of the memory'],

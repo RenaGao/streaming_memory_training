@@ -1,5 +1,5 @@
 """ovo-166 / T009 (2026-12-05, no training, no questions): how attention to a token behaves during its first ~10 s, Qwen3.5-2B (MEMC_MODEL),
-10 LVBench videos spread over length (deciles). Diagnostic for designing X, the end of the first-impression (scoring) window.
+20 LVBench videos spread over length (20 evenly spaced length quantiles; was 10, doubled 2026-12-05). Diagnostic for designing X, the end of the first-impression (scoring) window.
 Code = m164.py stream150 restricted to the base stream (Later-Use Memory: store in layers 3/7/11 at 2x, 15/19/23 prefix + recent window,
 later-use score fixed when the token leaves the recent window, top-k per (layer, KV head)) with read-only logging added. The stored entries
 must equal m100lib.stream100 bit for bit (smoke check): the logging draws no random numbers and changes no tensor the stream uses.
@@ -140,7 +140,7 @@ def save(v, log, meta):
     np.savez_compressed(f'{OD}/{v}.tmp.npz', **out); os.replace(f'{OD}/{v}.tmp.npz', f'{OD}/{v}.npz')
     json.dump(meta, open(f'{OD}/{v}.json.tmp', 'w')); os.replace(f'{OD}/{v}.json.tmp', f'{OD}/{v}.json')
 
-srt = sorted(VALL, key=lambda v: need[v]); PICK = [srt[int(round(q * (len(srt) - 1)))] for q in np.linspace(0, 1, 10)]
+srt = sorted(VALL, key=lambda v: need[v]); PICK = [srt[int(round(q * (len(srt) - 1)))] for q in np.linspace(0, 1, 20)]
 if args.smoke: PICK = PICK[:1]
 PICK = PICK[args.part::args.nparts]
 print('videos', PICK, 'gpu', GPU, flush=True)

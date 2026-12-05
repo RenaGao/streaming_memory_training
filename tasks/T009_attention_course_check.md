@@ -1,6 +1,6 @@
 # T009 — How attention to a token behaves in its first ~10 s (measurement only, before designing X)
 
-Status: **In progress by Bryan (with Claude)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
+Status: **In progress by Bryan (with Claude): ovo-166 claimed 2026-12-05, smoke next**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **Must (run first)** · Category (token life cycle): **LC3 first-impression window**
 Stage: **approved by Bryan 2026-12-05 ("we should probably do this one as soon as possible"); scripts written, not yet smoke-tested.**
 Experiment id: **ovo-166** (claim it in `experiments/RUNNING.md` before submitting). Proposer: Bryan (with Claude). No training, no questions.
@@ -9,7 +9,7 @@ Experiment id: **ovo-166** (claim it in `experiments/RUNNING.md` before submitti
 ## 0. Claim, expected result, and what each outcome means (review 2026-12-05)
 **Claim.** Attention to a token after arrival has a course of its own: it fades at different times for different tokens (even within one
 chunk), smoothly enough to read, and is not mostly split among near copies.
-**Why run it.** Attention fade and every token-dependent X rest on these three guesses; 1 GPU-h decides whether ~30 GPU-h of T009b
+**Why run it.** Attention fade and every token-dependent X rest on these three guesses; about 2 GPU-h decide whether ~30 GPU-h of T009b
 is worth spending.
 **Expected.** Attention drops fast (most tokens below even share within 2–4 s), with some noise; lengths differ between tokens; copies
 take part of the attention in static scenes.
@@ -54,7 +54,9 @@ per-token X; no change to the method.
 ## 4. Settings
 - Qwen3.5-2B, frozen; 2 fps, 1-s chunks (~100–112 tokens); M = 8,192 per full-attention layer incl. recent window 1,024; Later-Use
   Memory layout (store in layers 3/7/11 at 2x; 15/19/23 prefix + recent window); same seeds as T004.
-- 10 LVBench videos at length deciles (shortest to longest); base stream only; nothing answered.
+- 20 LVBench videos at evenly spaced length quantiles (shortest to longest); base stream only; nothing answered. Doubled from 10
+  on 2026-12-05 (Bryan): tokens per video are plentiful, but the rules are read per (video, layer, KV head) unit and video content
+  varies (static vs busy scenes); 20 videos give 120 units instead of 60 for about 1 GPU-h more.
 - Logged per store layer, KV head and token: attention in each chunk at ages 1–16 s, even share per chunk, attention from the same
   frame cell, REFOCUS-style score (α = 0.5), score at exit, nearest earlier key (pre-RoPE cosine) and count of copies above 0.9 / 0.8,
   chunk of removal from the store; per chunk a frame-change value (1 − cosine of keys at the same cell, previous chunk).
@@ -73,7 +75,7 @@ per-token X; no change to the method.
 - `m166.py` = `m164.py` stream code, base stream only, + logging (draws no random numbers; the query sampler is copied verbatim to
   also return which tokens were sampled). Output `results/r166/<video>.npz` + `.json`.
 - `an166.py` (CPU): prints the five tables and decisions, writes `summary.json` and four figures. Tested on synthetic logs.
-- `m166s.slurm` (smoke: shortest video, outputs `results/r166_smoke/`), `m166.slurm` (5 parts × 2 videos, 1.5 h each).
+- `m166s.slurm` (smoke: shortest video, outputs `results/r166_smoke/`), `m166.slurm` (10 parts × 2 videos, 1.5 h each).
 - Before `sbatch`: `mkdir -p results/r166/logs`.
 
 ## 7. Checks before the full run
@@ -83,7 +85,7 @@ per-token X; no change to the method.
    (ret = 'score') and `memc3.queries`. Needs a human to start it.
 
 ## 8. Resources
-About 0.05 GPU-h per video per stream at the T004 rate, plus logging overhead: **≈ 1 GPU-h** in all (5 × ≤ 1.5 h limit). Disk: up to ~0.3 GB per hour of video before compression (float32 per-second attention), ≤ ~2 GB in all.
+About 0.05 GPU-h per video per stream at the T004 rate, plus logging overhead: **≈ 2 GPU-h** in all (10 × ≤ 1.5 h limit). Disk: up to ~0.3 GB per hour of video before compression (float32 per-second attention), ≤ ~4 GB in all.
 
 ## 9. Deliverables
 Report `reports/166_<date>_attention_course_first_impression.md` with the five tables, the four figures and the decisions; ledger row
