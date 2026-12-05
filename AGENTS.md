@@ -19,6 +19,9 @@ variant narrows the design, it does not turn the project into an analysis paper.
 1. `git pull --rebase`. Never start from a stale checkout: the records below are shared with another person.
 2. `experiments/RUNNING.md` — what is in flight. Add your own row now (see §3). If another session holds a file you need to
    edit, wait for its row to say done.
+2b. `tasks/README.md` — open tickets with status, priority and token life-cycle category, each linked to its GitHub issue. The
+   same plan, with the results table, is rendered at https://raw.githack.com/RenaGao/streaming_memory_training/dev/docs/first_impression_roadmap.html
+   (source `docs/first_impression_roadmap.html`).
 3. `experiments/STATE.md` (handoff: goal, current hypothesis, last few attempts, blocked directions, next steps)
    → `experiments/DESIGN.md` → `experiments/SYNTHESIS.md` (current conclusions, each with ledger ids) → `experiments/INDEX.md`.
 4. `experiments/ledger.csv` — query it with code (`csv` module; filter by tests / benchmark / verdict / keyword). Do not read it whole.
@@ -38,6 +41,9 @@ variant narrows the design, it does not turn the project into an analysis paper.
 | `experiments/<dir>/*.py, *.slurm` | archived experiment scripts exactly as run | **never edit** an archived script that a report cites; copy it to a new name |
 | `experiments/tools/` | `check_records.py`, `check_loop.py`, `evalkit.py`, `gpu_hours.py`, `split_report.py` | rarely; announce in RUNNING.md |
 | `docs/` | cluster notes, known pitfalls | anyone |
+| `tasks/` | one ticket per planned experiment (`T0NN_slug.md`) + `README.md` list (status, priority, category, issue link) | ticket owner; status changes by anyone working on it |
+| `docs/first_impression_roadmap.html` | rendered roadmap: idea, rules, plan, GPU results table, tickets; a view of `tasks/` and the ledger, never a source of its own | whoever changes a ticket or finishes a run (§4.9) |
+| `experiments/direction_groups.csv` | maps ledger direction labels onto token life-cycle groups for `check_loop.py --groups` | anyone; announce new groups in RUNNING.md |
 
 Data, result files, logs, checkpoints and model weights are **not in git** (see `.gitignore`). They live on Spartan under the
 same relative paths (`experiments/<dir>/results/...`, `experiments/<dir>/data/...`). Reports cite those paths.
@@ -59,11 +65,16 @@ same relative paths (`experiments/<dir>/results/...`, `experiments/<dir>/data/..
 
 ## 4. Experiment lifecycle (research-records)
 1. **Prior check.** Every proposal starts with one line naming the ledger ids / SYNTHESIS lines / closed.md entries that already
-   cover it and what they found. Paste the output of `python3 experiments/tools/check_loop.py experiments --proposal proposal.md`
-   (a proposal file may contain `direction:`, `level:`, `new evidence:` lines). A FAIL means: do not run it without the humans.
+   cover it and what they found. Paste the output of `python3 experiments/tools/check_loop.py experiments --groups --proposal proposal.md`
+   (a proposal file may contain `direction:`, `level:`, `new evidence:` lines; `--groups` checks streaks per token life-cycle group
+   from `experiments/direction_groups.csv`). A FAIL means: do not run it without the humans.
 2. **Hypothesis first.** One sentence: the claim, and the experiment whose result would confirm or falsify it, with the control
    that separates "content-specific" from "any extra input" (usually own video vs another video's memory / random span of same length).
    Say which component or premise of the method it tests. Do not build mechanisms that do not serve the stated claim.
+2b. **Ticket.** Planned work is a ticket in `tasks/` with Status (In progress by <name> · Incomplete · Deleted · Done), Priority
+   (Must · High · Medium · Low · Hold), Category (token life-cycle stage) and a **section 0**: claim, why run it, expected result, and a
+   table of possible outcomes with what each means and what is done next. If no outcome would change what we do, do not run it.
+   Each ticket has one GitHub issue (labels: priority, life-cycle stage, `status: incomplete`), closed with the ledger id.
 3. **Smoke run.** Before any full run: a short job on 1 video that checks the experiment itself — e.g. with the new option
    switched off the output is bit-for-bit identical to the reference script; identity replacements give identical logits.
 4. **Independent code review before GPU.** Someone who did not write the code (another agent call) compares it with the
@@ -78,7 +89,9 @@ same relative paths (`experiments/<dir>/results/...`, `experiments/<dir>/data/..
 8. **Records.** Change SYNTHESIS only if a conclusion changed (edit that line; 16,000-byte cap — adding a line means removing as much).
    Overturned → old line to `superseded.md` with the overturning id. Direction closed → `closed.md` entry: what was tried, why it
    stopped, ledger ids, condition for reopening. Rewrite STATE.md after every 3–5 experiments or a WARN/BLOCK from check_loop.
-9. Commit and push report + ledger row + record edits together; mark your RUNNING.md row done.
+9. Commit and push report + ledger row + record edits together; mark your RUNNING.md row done. In the same commit set the ticket's
+   status to `Done (<id>)` in `tasks/README.md` and in its file, fill its cells in the roadmap's results table (`R` array of
+   `docs/first_impression_roadmap.html`, numbers copied from the report), then close its issue with the ledger id.
 
 ## 5. What needs a human (stop and ask)
 Without asking: run experiments in an approved plan end to end, rerun after a bug fix, do representation analyses while jobs run.
