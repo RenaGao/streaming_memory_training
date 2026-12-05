@@ -13,10 +13,11 @@
 #SBATCH -o /data/gpfs/projects/punim2888/InteractionMEM-TTT/experiments/ovo_bench/results/r166/logs/m166_%a_%A.out
 export TRITON_CACHE_DIR=/tmp/$SLURM_JOB_ID/triton HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 # Paths can be overridden for another Spartan project (2026-12-05): SMT_ROOT (repo checkout), MEMC_MODEL, SMT_PY; also pass
-# -A <project> -p <partitions> -o <log path> to sbatch. With nothing set, everything is as before (punim2888).
+# SMT_PYTHONPATH (set it empty when the env has fla 0.5.2 installed: the bundled copy is identical but hides its version
+# from transformers 5.5.4); also pass -A <project> -p <partitions> -o <log path> to sbatch. With nothing set, everything is as before (punim2888).
 export SMT_ROOT=${SMT_ROOT:-/data/gpfs/projects/punim2888/InteractionMEM-TTT}
 export MEMC_MODEL=${MEMC_MODEL:-/data/gpfs/projects/punim2888/models/Qwen3.5-2B}
-export PYTHONPATH=$SMT_ROOT/experiments/lvu_oracle_ecbench/pylib
+export PYTHONPATH=${SMT_PYTHONPATH-$SMT_ROOT/experiments/lvu_oracle_ecbench/pylib}   # SMT_PYTHONPATH= (empty): use the env's own fla
 cd $SMT_ROOT/experiments/ovo_bench
 PY=${SMT_PY:-/data/gpfs/projects/punim2888/anaconda3/envs/videoGen/bin/python}
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; hostname
