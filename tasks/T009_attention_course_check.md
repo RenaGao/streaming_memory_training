@@ -1,6 +1,6 @@
 # T009 — How attention to a token behaves in its first ~10 s (measurement only, before designing X)
 
-Status: **In progress by Bryan (with Claude): smoke passed 2026-12-05 (job 36094007); waiting for independent review**  (one of: In progress by <name> · Incomplete · Deleted · Done)
+Status: **In progress by Bryan (with Claude): 20-video run 36210037 submitted 2026-12-07 (before the independent review, Bryan's choice); review pending**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **Must (run first)** · Category (token life cycle): **LC3 first-impression window**
 Stage: **approved by Bryan 2026-12-05 ("we should probably do this one as soon as possible"); scripts written, not yet smoke-tested.**
 Experiment id: **ovo-166** (claim it in `experiments/RUNNING.md` before submitting). Proposer: Bryan (with Claude). No training, no questions.
