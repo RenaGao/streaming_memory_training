@@ -85,8 +85,10 @@ the IQR across (layer, KV head) of their median length over videos is ≥ 2 s; "
 - Before `sbatch`: `mkdir -p results/r166/logs`.
 - Runs under **punim0478** (Bryan's project; no punim2888 access): checkout `/data/gpfs/projects/punim0478/bryan/smt_dev` (dev),
   model and Python env from `bryan/T001`. Submit from `experiments/ovo_bench` with `SMT_ROOT=<checkout> MEMC_MODEL=<model> SMT_PY=<python>
-  sbatch --export=ALL -A punim0478 -p gpu-a100-short,gpu-h100,gpu-l40s,gpu-a100 -o <checkout>/experiments/ovo_bench/results/r166/logs/<name>_%j.out <script>`
-  (for the array: `-o <checkout>/experiments/ovo_bench/results/r166/logs/m166_%a_%A.out`).
+  sbatch --export=ALL -A punim0478 --qos=publicgpu -p gpu-a100-short,gpu-h100,gpu-l40s,gpu-a100,gpu-l40s-preempt,gpu-a100-preempt -o <checkout>/experiments/ovo_bench/results/r166/logs/<name>_%j.out <script>`
+  (for the array: `-o <checkout>/experiments/ovo_bench/results/r166/logs/m166_%a_%A.out`). `--qos=publicgpu` is needed for the
+  preempt queues (the default `publicgpu-xshort` is refused there). Preempt queues start far sooner for punim0478 (fair-share 0.012);
+  a preempted part is requeued and skips finished videos. 2026-12-07: run 36210037 moved to these settings with `scontrol update`.
 
 ## 7. Checks before the full run
 1. Smoke `CHECK` line: `stream166_eq_stream100` true (stored keys and values bit for bit); `max_age_in_window` ≤ 16;
