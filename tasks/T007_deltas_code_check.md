@@ -1,6 +1,6 @@
 # T007 — Check our DeltaS implementation against the authors' code (no GPU)
 
-Status: **Incomplete (not started)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
+Status: **Incomplete (blocked: the authors' repository is empty, checked 2026-12-07)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **Must** · Category (token life cycle): **evaluation, controls and diagnosis**
 Stage: **approved by Bryan 2026-12-04; not started.** Proposer: Bryan (with Claude). No experiment id unless a rerun follows.
 
@@ -34,3 +34,8 @@ If all match, update Limitations (drop "not verified against the authors' code")
 
 ## 4. Rules
 Clone the repository into a scratch folder, read only (no code from it is run). Note the commit id read.
+
+## 5. Check 2026-12-07 (Yue, with Claude)
+`git clone https://github.com/MaumAI-Company/DeltaS` returns an empty repository (no commits). There is no code to compare yet.
+Next: check again when the authors publish; until then T003's DeltaS stream uses our implementation as is, and the paper keeps
+"our implementation of DeltaS" and the Limitations line ("not verified against the authors' code").

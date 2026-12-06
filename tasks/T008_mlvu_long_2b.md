@@ -1,6 +1,6 @@
 # T008 — MLVU, videos of 20 minutes or more, Qwen3.5-2B
 
-Status: **Incomplete (step 1 data check not started)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
+Status: **Incomplete (step 1 done 2026-12-07: below the stop line, decision needed)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **High** · Category (token life cycle): **evaluation, controls and diagnosis**
 Stage: **approved by Bryan 2026-12-04; step 1 (data check) not started.** Experiment id: claim at submit time (next free ovo id).
 Proposer: Bryan (with Claude). Evaluation only, no training; MLVU never enters any training data.
@@ -49,3 +49,20 @@ Estimate (to be confirmed in step 1): about 10 GPU-h per stream × 3 ≈ **30 GP
 ## 7. Deliverables
 Report, ledger row; table rows = streams, accuracy overall and per task type, base minus row [95% video-level bootstrap]; appendix table
 in the paper next to Video-MME and OVO-Bench.
+
+## 8. Step 1 result 2026-12-07 (Yue, with Claude; annotations only, no videos downloaded)
+Source: the MLVU dev multiple-choice annotations, `sy1998/MLVU_dev` `mlvu/test-00000-of-00001.parquet` (the `MLVU/MVLU` json files
+are gated). All questions have 4 options.
+
+| Subset | Questions | Videos | Video hours |
+|---|---|---|---|
+| all | 2,174 | 1,122 | 235.5 |
+| ≥ 10 min | 492 | 296 | 139.8 |
+| **≥ 20 min** | **138** | **81** | **96.7** |
+| ≥ 30 min | 48 | 44 | 82.2 |
+
+≥ 20 min by task: ego 51 (on only 4 videos), needle 32, order 25, count 17, anomaly_reco 13; plotQA and topic_reasoning have none.
+**Below the stop line in §0 (~500 questions or ~50 videos): 138 questions.** Even ≥ 10 min gives 492, mostly short videos that
+fit almost whole in 8,192 entries. Proposal: do not run MLVU; use LongVideoBench (15–60 min tier) as the second long benchmark
+instead, after the same annotation-only count. LongVideoBench is a gated dataset: the account used on Spartan has to accept its terms.
+Videos were not downloaded (MLVU_dev video zips total 285 GB; the project had 93 GB free).
