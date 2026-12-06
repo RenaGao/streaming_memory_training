@@ -5,6 +5,8 @@ window. Grace = ages 1-2 are never a closing point.
 Usage: python an166.py [results/r166]   (writes summary.json and, if matplotlib is present, four PNGs into the same folder)"""
 import sys, os, json, glob
 import numpy as np
+import scipy.sparse as sp
+from scipy.sparse.csgraph import connected_components
 D = sys.argv[1] if len(sys.argv) > 1 else 'results/r166'
 GRACE = 2; RNG = np.random.default_rng(0)
 
@@ -55,7 +57,8 @@ for fz in files:
             U = Z[f'L{li}_U'][h, t].astype(np.float64); RF = Z[f'L{li}_RF'][h, t].astype(np.float64); SC = Z[f'L{li}_SC'][h, t].astype(np.float64)
             r = dict(video=v, layer=li, head=h, n_tok=len(t), median_life=float(np.median(life)))
             # 1. fluctuation
-            for k in (1, 2, 3): r[f'recover_after_{k}'], r[f'runs_{k}'] = recovery(np.nan_to_num(ratio, nan=0.0), life, k)
+            for k in (1, 2, 3):
+                r[f'recover_after_{k}'], r[f'runs_{k}'] = recovery(np.nan_to_num(ratio, nan=0.0), life, k); r[f'recovered_{k}'] = r[f'recover_after_{k}'] * r[f'runs_{k}']
             # 2. fade lengths for k = 1, 2, 3; spread and within-chunk share; ranking change vs the current score
             below = np.nan_to_num(ratio, nan=0.0) < 1
             for k in (1, 2, 3):
@@ -69,11 +72,14 @@ for fz in files:
             # 3. copies: same-cell share and splitting among near-identical keys
             r['same_cell_share_med'] = float(np.median(SC / np.maximum(U, 1e-9)))
             MC = Z[f'L{li}_MC'][h].astype(np.float32); BM = Z[f'L{li}_BM'][h]; N9 = Z[f'L{li}_N9'][h].astype(int)
-            m9 = (MC > 0.9) & (BM >= 0); indeg = np.bincount(BM[m9], minlength=len(arr)) if m9.any() else np.zeros(len(arr), int)
-            dup = N9[t] + indeg[t]
-            Ufull = np.zeros(len(arr)); Ufull[t] = U; tl = np.nonzero(m9)[0]; gsum = Ufull.copy(); np.add.at(gsum, BM[tl], Ufull[tl]); G_ = gsum[t]
+            # review F1 (2026-12-07): a group = connected component of best-match links with cosine > 0.9 (symmetric: earlier and later
+            # copies alike). Approximation: only each token's best earlier match is logged, so chains are followed but not every pair.
+            m9 = (MC > 0.9) & (BM >= 0); tl = np.nonzero(m9)[0]; NA = len(arr)
+            g = sp.coo_matrix((np.ones(len(tl)), (tl, BM[tl])), shape=(NA, NA)); _, comp = connected_components(g, directed=False)
+            csize = np.bincount(comp, minlength=comp.max() + 1); dup = csize[comp[t]] - 1
+            Ufull = np.zeros(NA); Ufull[t] = U; G_ = np.bincount(comp, Ufull, minlength=comp.max() + 1)[comp[t]]
             med = np.median(U) or 1e-9; gmed = np.median(G_) or 1e-9
-            for name, lo, hi in (('d0', 0, 0), ('d1_2', 1, 2), ('d3_5', 3, 5), ('d6p', 6, 10 ** 9)):
+            for name, lo, hi in (('d0', 0, 0), ('d1_2', 1, 2), ('d3_5', 3, 5), ('d6p', 6, 10 ** 9), ('d3p', 3, 10 ** 9)):   # d3p: rule 3 (review F2)
                 sel = (dup >= lo) & (dup <= hi); r[f'n_{name}'] = int(sel.sum())
                 r[f'U_rel_{name}'] = float(np.median(U[sel]) / med) if sel.any() else np.nan; r[f'G_rel_{name}'] = float(np.median(G_[sel]) / gmed) if sel.any() else np.nan
             # 5. REFOCUS-style score and early-stream inflation
@@ -107,8 +113,8 @@ for fz in files:
             oc = np.maximum(U - SC, 0); r['X_other_content_len'] = float(np.mean(life)); r['X_other_content_top50'] = top_overlap(oc, U)
             oc_r = np.maximum(U - RNG.permutation(SC), 0); r['X_other_content_rand_top50'] = top_overlap(oc_r, U); r['X_other_content_vs_rand'] = top_overlap(oc, oc_r)
             rows.append(r)
-            # 4. surprise peaks vs window closings (k = 2), first head only
-            if h == 0:
+            # 4. surprise peaks vs window closings (k = 2), every KV head: a unit = (video, layer, KV head) as in the ticket (review F4)
+            if True:
                 ln = first_close(below, life, 2); closed = ln < life; cchunk = arr[t][closed] + ln[closed] + 1
                 alive = np.zeros(nC); np.add.at(alive, np.minimum(arr[t] + 1, nC - 1), 1); np.add.at(alive, np.minimum(ext[t] + 1, nC - 1), -1); alive = np.maximum(np.cumsum(alive), 1)
                 rate = np.bincount(np.minimum(cchunk, nC - 1), minlength=nC) / alive
@@ -117,14 +123,18 @@ for fz in files:
                     near = np.zeros(nC, bool); near[np.clip(p, 0, nC - 1)] = True; near[np.clip(p + 1, 0, nC - 1)] = True
                     return rate[near].mean() / max(rate[~near].mean(), 1e-12)
                 obs = ratio_at(pk); null = [ratio_at((pk + RNG.integers(30, max(31, nC - 30))) % nC) for _ in range(200)]
-                peaks_rows.append(dict(video=v, layer=li, n_peaks=len(pk), close_ratio=float(obs), null_p95=float(np.percentile(null, 95)), null_med=float(np.median(null))))
+                peaks_rows.append(dict(video=v, layer=li, head=h, n_peaks=len(pk), close_ratio=float(obs), null_p95=float(np.percentile(null, 95)), null_med=float(np.median(null))))
 
 def agg(key): return float(np.nanmedian([r[key] for r in rows]))
 P = print
+for fz in files:   # review F10: the smoke check repeats on the first video of part 0; report it
+    sm = json.load(open(fz[:-4] + '.json')).get('smoke')
+    if sm: P(f'run CHECK on {os.path.basename(fz)[:-4]}: {sm}')
 P(f'videos {len(files)}, (video, layer, KV head) units {len(rows)}, tokens {sum(r["n_tok"] for r in rows)}')
-P('\n1. Fluctuation: share of below-even-share runs followed by a recovery within 3 s (median over units)')
-for k in (1, 2, 3): P(f'  run of {k}: {agg(f"recover_after_{k}"):.3f}')
-rec = {k: agg(f'recover_after_{k}') for k in (1, 2, 3)}; K = next((k for k in (1, 2, 3) if rec[k] <= 0.30), None)
+P('\n1. Fluctuation: share of below-even-share runs followed by a recovery within 3 s (pooled over all runs = the rule; median over units shown too)')
+rec = {k: sum(r[f'recovered_{k}'] for r in rows) / max(sum(r[f'runs_{k}'] for r in rows), 1) for k in (1, 2, 3)}
+for k in (1, 2, 3): P(f'  run of {k}: pooled {rec[k]:.3f}  (median over units {agg(f"recover_after_{k}"):.3f}; runs {sum(r[f"runs_{k}"] for r in rows)})')
+K = next((k for k in (1, 2, 3) if rec[k] <= 0.30), None)
 P(f'  RULE (recovery <= 0.30): close after {K} age(s) in a row below the even share' if K else '  RULE: no k <= 3 has recovery <= 0.30 -> attention is too noisy for a fade rule; report and stop T009b')
 Kp = K or 3
 P(f'\n2. Window lengths with k = {Kp} (seconds counted; median over units)')
@@ -132,13 +142,13 @@ for nm in ('len_med', 'len_iqr', 'len_full', 'len_le3', 'within_chunk_share', 'r
 spread_ok = agg(f'len_iqr_{Kp}') >= 2 and agg(f'within_chunk_share_{Kp}') >= 0.2; diff_ok = agg(f'top50_fade_vs_U_{Kp}') < 0.9
 P(f'  RULE (IQR >= 2 s and within-chunk share >= 0.2): per-token windows {"worth it" if spread_ok else "NOT worth it (lengths too uniform)"}')
 P(f'  RULE (top-half overlap with the current score < 0.9): fade ranking {"differs enough to test" if diff_ok else "is almost the current ranking -> T009b unlikely to change answers"}')
-P('\n3. Copies')
+P('\n3. Copies (copies = other members of the token\'s group: chains of best matches with cosine > 0.9; same-chunk copies not searched)')
 P(f'  share of a token\'s attention from the same frame cell in later chunks: {agg("same_cell_share_med"):.3f}')
-for nm in ('d0', 'd1_2', 'd3_5', 'd6p'): P(f'  near copies {nm:5s}: n {int(np.nansum([r[f"n_{nm}"] for r in rows])):9d}  own score / median {agg(f"U_rel_{nm}"):.2f}  group score / median {agg(f"G_rel_{nm}"):.2f}')
-u3 = np.nanmedian([np.nanmedian([r['U_rel_d3_5'], r['U_rel_d6p']]) for r in rows]); u0 = agg('U_rel_d0'); g3 = np.nanmedian([np.nanmedian([r['G_rel_d3_5'], r['G_rel_d6p']]) for r in rows]); g0 = agg('G_rel_d0')
+for nm in ('d0', 'd1_2', 'd3_5', 'd6p', 'd3p'): P(f'  near copies {nm:5s}: n {int(np.nansum([r[f"n_{nm}"] for r in rows])):9d}  own score / median {agg(f"U_rel_{nm}"):.2f}  group score / median {agg(f"G_rel_{nm}"):.2f}')
+u3 = agg('U_rel_d3p'); u0 = agg('U_rel_d0'); g3 = agg('G_rel_d3p'); g0 = agg('G_rel_d0')   # review F2: median over tokens with 3+ copies
 split = (u3 / u0 < 0.5) and (g3 / g0 >= 0.8)
 P(f'  RULE (own score of 3+ copies < 0.5x no-copy and group score >= 0.8x): {"splitting is strong -> fade on groups of similar tokens" if split else "no strong splitting -> fade per token"}  (own {u3 / u0:.2f}, group {g3 / g0:.2f})')
-P('\n4. Frame-change peaks vs window closings (k = 2, first KV head)')
+P('\n4. Frame-change peaks vs window closings (k = 2; units = (video, layer, KV head))')
 cr = np.array([p['close_ratio'] for p in peaks_rows]); n95 = np.array([p['null_p95'] for p in peaks_rows])
 P(f'  closing rate at peaks / elsewhere: median {np.median(cr):.2f}; shifted-peak control 95th pct median {np.median(n95):.2f}; units above it {int((cr > n95).sum())}/{len(cr)}')
 surp = np.median(cr) >= 1.5 and (cr > n95).mean() >= 0.5
@@ -153,10 +163,12 @@ scr = {}
 for nm in ('fade', 'halflife', 'rank_settles', 'per_head', 'other_content'):
     ov, orc, vr, ln_ = agg(f'X_{nm}_top50'), agg(f'X_{nm}_rand_top50'), agg(f'X_{nm}_vs_rand'), agg(f'X_{nm}_len'); scr[nm] = dict(top50=ov, rand_top50=orc, vs_rand=vr, mean_len=ln_)
     if nm == 'per_head':   # same length for every token of a head: test instead that heads differ (IQR of X_h over units >= 2 s)
-        xs = [r_['per_head_X'] for r_ in rows]; q1_, q3_ = np.percentile(xs, [25, 75]); scr[nm]['X_h_iqr'] = float(q3_ - q1_); keep = ov < 0.9 and (q3_ - q1_) >= 2
+        lh = sorted({(r_['layer'], r_['head']) for r_ in rows}); xs = [np.median([r_['per_head_X'] for r_ in rows if (r_['layer'], r_['head']) == u]) for u in lh]   # review F3: per (layer, head), median over videos
+        q1_, q3_ = np.percentile(xs, [25, 75]); scr[nm]['X_h_iqr'] = float(q3_ - q1_); keep = ov < 0.9 and (q3_ - q1_) >= 2
     else: keep = ov < 0.9 and vr < 0.9
     scr[nm]['to_T009b'] = bool(keep)
-    P(f'  {nm:14s} mean window {ln_:5.2f} s  overlap with current {ov:.3f}  with its random-length control {vr:.3f}  (random vs current {orc:.3f})  -> {"candidate" if keep else "not selected"}')
+    lab = nm if nm != 'other_content' else 'other_content*'
+    P(f'  {lab:14s} mean window {ln_:5.2f} s  overlap with current {ov:.3f}  with its random-length control {vr:.3f}  (random vs current {orc:.3f})  -> {"candidate" if keep else "not selected"}')
 grid = {f'w{N}': agg(f'G_w{N}_top50') for N in (1, 2, 4, 8)}
 P('  T004 grid (fixed windows): top-half overlap with the current score ' + '  '.join(f'{k} {x:.3f}' for k, x in grid.items()))
 P('  RULE (fixed 2026-12-05): a grid point with overlap >= 0.95 ranks tokens almost like the current method -> may be dropped from T004;')
@@ -166,6 +178,7 @@ sel = sorted([n for n in scr if not n.startswith('_') and scr[n]['to_T009b']], k
 P('  RULE (fixed 2026-12-05): candidate if overlap with current < 0.9 (it changes the ranking) and overlap with its own random-length control')
 P('  < 0.9 (which token gets which length matters); per_head instead needs head windows to differ (IQR >= 2 s). At most the 3 lowest')
 P('  overlaps go to T009b. Overlap says nothing about accuracy: T009b decides.')
+P('  * other_content: same-cell attention removed, within the recent window only (logs stop at exit), not the full-life rule of T012 (review F6).')
 json.dump(dict(rows=rows, peaks=peaks_rows, decisions=dict(k=K, per_token=bool(spread_ok), differs=bool(diff_ok), group_fade=bool(split), surprise=bool(surp), refocus=bool(rf)), screening=scr),
           open(f'{D}/summary.json', 'w'), default=float)
 try:

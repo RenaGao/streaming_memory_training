@@ -71,6 +71,12 @@ per-token X; no change to the method.
 | Surprise peaks? | closing rate at peaks ≥ 1.5× elsewhere **and** above the shifted control's 95th percentile in ≥ half the units | keep as X candidate; else drop |
 | REFOCUS? | top-half overlap < 0.8, **or** early-stream inflation > 1.5 that REFOCUS brings below 1.2 | add as a scoring variant in T009b; else leave out |
 
+**Clarified 2026-12-07 after the independent review (`experiments/ovo_bench/reviews/166_review.md`), before reading the 20-video
+results:** recovery in rule 1 is pooled over all runs; a unit is (video, layer, KV head) for every rule incl. surprise peaks; "near
+copies" = the token's group, i.e. chains of best earlier matches with cosine > 0.9 (only the best match is logged, so groups are an
+approximation, and copies inside the same chunk are not searched); "3+ copies" is a median over tokens; per-head windows differ if
+the IQR across (layer, KV head) of their median length over videos is ≥ 2 s; "other content" is tested within the recent window only.
+
 ## 6. Code and commands (all in `experiments/ovo_bench/`)
 - `m166.py` = `m164.py` stream code, base stream only, + logging (draws no random numbers; the query sampler is copied verbatim to
   also return which tokens were sampled). Output `results/r166/<video>.npz` + `.json`.
