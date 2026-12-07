@@ -40,12 +40,26 @@ lowest overlap go to T009b, each with a random-length control. Overlap does not 
 
 **Surprise peak (added 2026-12-07, before its screening).** Same two tests and thresholds as above (< 0.9 vs current, < 0.9 vs its own random-length control). Its lengths are equal within a chunk (peaks are per chunk), so the random-length control shuffles them across tokens of all chunks. It goes to T009b only if it passes both; then it counts within the at-most-3 limit.
 
+**Screening cut changed to what memory keeps (decided by Bryan 2026-12-07, after the top-half screen; written before the rerun).**
+The top half (204,000 of a typical 408,000 tokens) mostly compares tokens that are dropped anyway: memory keeps 7,168 per layer
+(8,192 minus the 1,024-entry recent window), about 1.8% of a video's tokens (0.8-3.6%). The descriptive run `an166d.py` showed
+rankings differ much more at that cut (fixed 1 s: 0.84 at the top half, 0.56 at the keep cut). From now on the screen uses
+**the top 7,168 / (tokens of the unit)** of each score, per (video, layer, KV head), median over units (`an166t.py`):
+- test 1: overlap with the current score < 0.9 (it would replace at least 1 in 10 stored tokens);
+- test 2: overlap with its own shuffled-length copy < 0.9 (which token gets which length replaces at least 1 in 10 stored tokens);
+- per-head timescale: unchanged (head lengths IQR >= 2 s); T004 grid: a point with overlap >= 0.95 may be dropped;
+- at most the 3 lowest overlaps go to T009b, each with a random-length control there. Chance overlap at this cut is ~0.02, so test 2
+  is easier to pass than at the top half; T009b's random-length control on questions is what decides, not this screen.
+Printed alongside, for reading only: the fixed window with the rule's mean length (if a rule keeps nearly what that fixed window
+keeps, T004 already tests it). The top-half results above stay in report 166 as run.
+
 **T004 grid (added 2026-12-05).** The same log gives the fixed windows of T004's doubling grid (1, 2, 4, 8 s). A point whose top half
 overlaps ≥ 0.95 with the current score's ranks tokens almost like the current method and may be dropped from T004 before the GPU run.
 16 s cannot be simulated (tokens are not logged once they leave the recent window) and stays in T004.
 
 ## 3. Limits
-Top-half overlap within a video's leaving tokens is a proxy for "what the store keeps"; the real competition also includes stored
+Overlap at the keep cut (top 7,168 by final score over the whole video) is a proxy for "what the store keeps": the real store drops
+over time, so early tokens compete with fewer others; the real competition also includes stored
 entries. Rules are simulated on the fixed log, so a rule cannot change what later tokens attend to (the cache it simulates is the
 current method's).
 

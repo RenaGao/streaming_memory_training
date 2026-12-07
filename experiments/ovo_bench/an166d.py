@@ -80,7 +80,7 @@ try:
     for r_ in rows[::6]:
         fr = np.array([0.001, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]); m = [r_.get(f'mass_top{f}', np.nan) for f in fr]; m[-1] = 1.0
         ax[1].plot(fr[[0, 1, 2, 4, 6, 7]] * 100, np.array(m)[[0, 1, 2, 4, 6, 7]], alpha=.4)
-    ax[1].plot([0.1, 100], [0.001, 1], 'k--', label='equal scores'); ax[1].set_xscale('log'); ax[1].set_xlabel('top % of tokens')
+    fe = np.logspace(-3, 0, 60); ax[1].plot(fe * 100, fe, 'k--', label='equal scores')   # fixed 2026-12-07: was a straight line on the log axis; ax[1].set_xscale('log'); ax[1].set_xlabel('top % of tokens')
     ax[1].set_ylabel('share of total score'); ax[1].legend(); ax[1].set_title('How concentrated the score is (every 6th unit)')
     fig.tight_layout(); fig.savefig(f'{D}/fig5_score_dist.png', dpi=110)
 except ImportError:
