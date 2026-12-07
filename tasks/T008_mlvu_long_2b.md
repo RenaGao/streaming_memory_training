@@ -85,3 +85,4 @@ median length ~20 min, shorter than LVBench, so the 8,192 budget is ~15x over at
 Rough cost from the ovo-156 LVBench rate: ~4 GPU-h per stream, ~12 GPU-h for Later-Use / Random / DeltaS, plus vision features.
 Videos of this group are being downloaded to `experiments/ovo_bench/data/longvideobench/videos/` (no GPU), only these 188.
 Running it needs approval from Bryan for the benchmark change.
+Update 2026-12-07: Yue decided the main table reports the full validation set (1,337 questions, all four duration groups), with the 15-60 min group as a breakdown. All 753 validation videos are downloaded (28.7 GB, checked against lvb_val.json). Rough cost from the ovo-156 rate: ~5.5 GPU-h per stream.
