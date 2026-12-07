@@ -29,6 +29,7 @@ T009 shows, at no GPU cost, which ones change what the store keeps; only those g
 | own half-life | 2 s in a row below half of the token's own peak so far | relative to the token itself, so near copies that split attention do not close it early |
 | rank settles | the token's rank among its own chunk stops moving (< 5 percentile points) for 2 s | the score only exists to rank; stop once the rank is decided |
 | per-head timescale | a fixed length per (layer, KV head) = median fade length of tokens in the first 20% of the video | heads look back over different spans; set online from early tokens |
+| surprise peak (added 2026-12-07, after T009 rule 4 passed; screened by `an166s.py`) | at the first frame-change peak at least 3 s after arrival (peak = chunk whose frame change is in the video's top 10%, as in T009 rule 4); variant "surprise or fade": whichever comes first | a new scene takes over what the model looks at, so attention after it no longer reflects the token's first impression |
 | other content | never (full life), but attention from the same frame cell is left out | "do other moments look back at it?" rather than "is the scene static?" (approximation: same cell only, not all near copies) |
 
 ## 2. Screening rule (fixed before the run; `an166.py` prints it)
@@ -36,6 +37,8 @@ A rule is a candidate if its scores keep a top half that overlaps < 0.9 with the
 < 0.9 with its own random-length control (lengths shuffled across tokens, same distribution: which token gets which length matters).
 Per-head timescale instead needs the head lengths to differ (IQR ≥ 2 s across (layer, head) units). At most the 3 candidates with the
 lowest overlap go to T009b, each with a random-length control. Overlap does not measure accuracy: only T009b does.
+
+**Surprise peak (added 2026-12-07, before its screening).** Same two tests and thresholds as above (< 0.9 vs current, < 0.9 vs its own random-length control). Its lengths are equal within a chunk (peaks are per chunk), so the random-length control shuffles them across tokens of all chunks. It goes to T009b only if it passes both; then it counts within the at-most-3 limit.
 
 **T004 grid (added 2026-12-05).** The same log gives the fixed windows of T004's doubling grid (1, 2, 4, 8 s). A point whose top half
 overlaps ≥ 0.95 with the current score's ranks tokens almost like the current method and may be dropped from T004 before the GPU run.
