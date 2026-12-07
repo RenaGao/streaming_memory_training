@@ -53,6 +53,20 @@ rankings differ much more at that cut (fixed 1 s: 0.84 at the top half, 0.56 at 
 Printed alongside, for reading only: the fixed window with the rule's mean length (if a rule keeps nearly what that fixed window
 keeps, T004 already tests it). The top-half results above stay in report 166 as run.
 
+**Screen on the replayed memory (decided by Bryan 2026-12-07; written before the run; replaces the keep-cut screen above as the
+deciding screen).** The top-7,168-by-final-score cut ignores that memory fills over time, drops tokens chunk by chunk, and never takes
+a dropped token back. `an166r.py` replays that process for each rule, per (video, layer, KV head): each chunk, the tokens leaving
+the recent window compete with the stored ones and the top N stay, N = the number stored after that chunk in the logged run.
+- check first: replaying the current score must reproduce the logged removal chunk (`DROP`) for >= 99.9% of tokens in every unit
+  (ties may differ); otherwise the replay is wrong and nothing is decided;
+- **decides:** memory at the end of the video (LVBench questions are read from the final memory, `m164.py`): test 1 = share of
+  stored tokens the rule has in common with the current score < 0.9; test 2 = in common with its own shuffled-length replay < 0.9;
+  per-head: head lengths IQR >= 2 s; T004 grid point with >= 0.95 may be dropped; at most the 3 lowest go to T009b;
+- **reported alongside, not deciding:** the same shares averaged over checkpoints every 5 min (300 chunks), counting only
+  checkpoints after the current score has dropped its first token (before that every rule stores everything); this is what
+  mid-stream questions (OVO-Bench style) would see;
+- tokens: all tokens that left the recent window (the store's candidates), median over units.
+
 **T004 grid (added 2026-12-05).** The same log gives the fixed windows of T004's doubling grid (1, 2, 4, 8 s). A point whose top half
 overlaps ≥ 0.95 with the current score's ranks tokens almost like the current method and may be dropped from T004 before the GPU run.
 16 s cannot be simulated (tokens are not logged once they leave the recent window) and stays in T004.
