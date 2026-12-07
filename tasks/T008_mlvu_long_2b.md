@@ -66,3 +66,22 @@ are gated). All questions have 4 options.
 fit almost whole in 8,192 entries. Proposal: do not run MLVU; use LongVideoBench (15–60 min tier) as the second long benchmark
 instead, after the same annotation-only count. LongVideoBench is a gated dataset: the account used on Spartan has to accept its terms.
 Videos were not downloaded (MLVU_dev video zips total 285 GB; the project had 93 GB free).
+
+## 9. LongVideoBench count 2026-12-07 (Yue, with Claude; proposal, not yet approved by Bryan)
+LongVideoBench (Wu et al., NeurIPS 2024 D&B; a different benchmark from LVBench), validation split `lvb_val.json`
+(1,337 questions, 753 videos; gated on Hugging Face, accepted with the account used on Spartan):
+
+| Duration group | Questions | Videos | Video hours | Video length min / median / max |
+|---|---|---|---|---|
+| 8-15 s | 189 | 186 | 0.6 | 0.1 / 0.2 / 0.3 min |
+| 15-60 s | 172 | 172 | 1.8 | 0.1 / 0.6 / 1.0 min |
+| 3-10 min | 412 | 207 | 22.5 | 3.0 / 6.7 / 10.0 min |
+| **15-60 min** | **564** | **188** | **74.9** | **15.0 / 19.9 / 59.6 min** |
+
+The 15-60 min group passes the stop line in §0 (564 questions, 188 videos; exactly 3 questions per video).
+Notes: 472 questions have 5 options and 92 have 4, so letter scoring must use the option count of each question;
+the benchmark interleaves subtitles, which we would not use (vision only, as for LVBench and Video-MME);
+median length ~20 min, shorter than LVBench, so the 8,192 budget is ~15x over at the median.
+Rough cost from the ovo-156 LVBench rate: ~4 GPU-h per stream, ~12 GPU-h for Later-Use / Random / DeltaS, plus vision features.
+Videos of this group are being downloaded to `experiments/ovo_bench/data/longvideobench/videos/` (no GPU), only these 188.
+Running it needs approval from Bryan for the benchmark change.
