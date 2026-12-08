@@ -150,7 +150,7 @@ ol.steps{margin:10px 0 0;padding-left:22px}ol.steps li{margin:8px 0}
 <div class="box"><h3>Streaming question answering</h3><ul>
 <li>Frames arrive in order and are seen once; the video cannot be re-read.</li>
 <li>What to keep is decided before any question is known.</li>
-<li>Fixed memory: 8,192 entries per full-attention layer, including a recent window of the newest 1,024 (about 10 s). It does not grow with video length.</li>
+<li>Fixed memory: 8,192 entries per full-attention layer, including a recent window of the newest 1,024 (exactly 8 s on LVBench: ~122.7 tokens per second). It does not grow with video length.</li>
 <li>After a question arrives, only what is stored may be read, scored again or re-encoded.</li>
 <li>The model is used as released, with no training. The Gated DeltaNet layers keep their own fixed-size state.</li>
 <li>Questions of a video are read at the end of the stream (current protocol).</li>
@@ -180,7 +180,7 @@ ol.steps{margin:10px 0 0;padding-left:22px}ol.steps li{margin:8px 0}
 </ol><p class="note">Total about 160–195 GPU-h. Plans above 50 GPU-h need a human's approval; each ticket was approved on its own.</p></div>
 <div class="box"><h3>Recheck findings</h3><ul>
 <li><b>T004 should wait for T009 and T012.</b> Window rules are only fairly compared inside one job, so T009b streams join T004; T004 may grow from 8 to up to 14 streams (about 75 GPU-h).</li>
-<li><b>Window grid changed to doubling steps: 1, 2, 4, 8, 16 s</b> (was 1, 3, 30 s and a running sum). Attention falls off roughly exponentially, so each step tests the same relative change; 30 s had no measured basis and the running sum already lost on 9B (ovo-06). T012 simulates 1–8 s on the T009 log; a point that ranks tokens almost like the current method (overlap ≥ 0.95) may be dropped before the GPU run.</li>
+<li><b>Window grid changed to doubling steps: 1, 2, 4, 8, 16 s</b> (was 1, 3, 30 s and a running sum). Attention falls off roughly exponentially, so each step tests the same relative change; 30 s had no measured basis. (The running sum was dropped as "already lost on 9B"; corrected 2026-12-08: only normalised or decayed sums were run, so the raw H2O-style sum is back in T004.) T012 simulates 1–8 s on the T009 log; a point that ranks tokens almost like the current method (overlap ≥ 0.95) may be dropped before the GPU run.</li>
 <li>T005's stream list is now base, own chunk, and the T004 / T009b winner(s) (set after T004).</li>
 <li>T008 should add the winning window as a fourth stream (about +10 GPU-h).</li>
 <li>T006 times only the current score; add the winner later (minutes).</li>
@@ -254,7 +254,7 @@ const M=[
  {id:'w2',g:0,name:'2 s',span:[0,3],say:'Own second <b>plus the next 2 s</b> (T004 grid).'},
  {id:'w4',g:0,name:'4 s',span:[0,5],say:'Own second <b>plus the next 4 s</b> (T004 grid).'},
  {id:'w8',g:0,name:'8 s',span:[0,9],say:'Own second <b>plus the next 8 s</b>, just short of the current window. If it ranks tokens almost like the current method, T004 may skip it (T012 checks).'},
- {id:'cur',g:0,name:'Current (~10 s)',span:[0,MAXW],say:'The method in the paper: everything while the token is in the recent window, <b>about 10 s</b>; the score is fixed when it leaves. Not a grid point: its length is set by the window, not chosen.'},
+ {id:'cur',g:0,name:'Current (8 s)',span:[0,MAXW],say:'The method in the paper: everything while the token is in the recent window, <b>exactly 8 s</b> (ovo-166); the score is fixed when it leaves. Not a grid point: its length is set by the window, not chosen.'},
  {id:'w16',g:0,name:'16 s',span:[0,17],say:'Own second <b>plus the next 16 s</b>, past the recent window into the store: the one long window in T004. A token dropped at the 10-s cut-off never gets the rest.'},
  {id:'resc',g:0,name:'Rescore by newest',span:[NOW-1,NOW],say:'Only the <b>newest chunk</b> counts, replacing the old score each second (LiveVLM-style timing; T004).'},
  {id:'fade',g:1,name:'Attention fade',span:[0,fadeEnd],say:'Counts while later frames give the token <b>more than an even share</b>; here it fades at '+fadeEnd+' s. Each token gets its own length (T009, T012).'},
@@ -276,7 +276,7 @@ const draw=()=>{
  const [a0,a1]=m.span;const sp=pts.filter(p=>p[0]>=a0-1e-6&&p[0]<=a1+1e-6);
  const area='M'+x(a0)+','+y(0)+sp.map(p=>'L'+x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('')+'L'+x(a1)+','+y(0)+'Z';
  const ticks=(small?[0,10,20,30,40]:[0,5,10,15,20,25,30,35,40]).map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${y(0)}" y2="${y(0)+5}" stroke="var(--mute)"/><text x="${x(t)}" y="${y(0)+22}" text-anchor="middle">${t}${t===NOW?' s':''}</text>`).join('');
- s.innerHTML=`<rect x="${x(0)}" y="${T}" width="${x(MAXW)-x(0)}" height="${y(0)-T}" fill="var(--slate)" opacity=".08"/><text x="${x(MAXW)-6}" y="${T+16}" text-anchor="end" fill="var(--slate)">${small?'recent window':'in the recent window (~10 s)'}</text>`+
+ s.innerHTML=`<rect x="${x(0)}" y="${T}" width="${x(MAXW)-x(0)}" height="${y(0)-T}" fill="var(--slate)" opacity=".08"/><text x="${x(MAXW)-6}" y="${T+16}" text-anchor="end" fill="var(--slate)">${small?'recent window':'in the recent window (8 s)'}</text>`+
   `<path d="${area}" fill="var(--brick)" opacity=".28"/>`+
   `<line x1="${x(0)}" x2="${x(NOW)}" y1="${y(EVEN)}" y2="${y(EVEN)}" stroke="var(--mute)" stroke-dasharray="6 5"/>`+
   `<line x1="${x(SCENE)}" x2="${x(SCENE)}" y1="${T+24}" y2="${y(0)}" stroke="var(--ink)" stroke-dasharray="2 4" opacity=".6"/>`+
@@ -296,7 +296,7 @@ const ro=new ResizeObserver(draw);ro.observe(s);
 const ST=[
  {n:'Arrive and encode',w:'The chunk is encoded and enters the recent window.',stops:[['run','Encoding context 9 s to unlimited','ovo-80, 82, 84'],['out','Segment soft tokens','segment path, blocked']]},
  {n:'Score',w:'Later frames attend to the token; that attention is its score.',stops:[['run','Later-use attention (current)','ovo-70, 150'],['run','DeltaS state-change score','ovo-156: −50'],['plan','REFOCUS-style focusing','T009 check'],['plan','Count only other content','T012 screen']]},
- {n:'First-impression window X',w:'How long the score keeps adding. The main question of the paper.',x:1,stops:[['run','Age-divided / halved every 300 s','ovo-155: −192 / −88'],['plan','Fixed: own chunk, 1, 2, 4, 8, 16 s, rescore','T004'],['plan','Attention fade, half-life, rank settles, per head','T009 → T012 → T009b'],['plan','Best window on 9B','T005']]},
+ {n:'First-impression window X',w:'How long the score keeps adding. The main question of the paper.',x:1,stops:[['run','Age-divided / halved every 300 s','ovo-155: −192 / −88'],['plan','Fixed: own chunk, 1, 2, 4, 8, 16 s, rescore; H2O-style running sum','T004'],['plan','Attention fade, half-life, rank settles, per head','T009 → T012 → T009b'],['plan','Best window on 9B','T005']]},
  {n:'Ranking at the cut-off',w:'When a chunk leaves the recent window, tokens compete for store slots.',stops:[['run','Random / newest only','ovo-150: −79 / −182'],['hold','Rarity bonus for crowded moments','T013'],['out','Subject and band-rerank bonuses','PR #1, no reliable gain']]},
  {n:'Stored memory',w:'Kept tokens compete again every second and can still be dropped.',stops:[['run','Per head vs shared; layer placement','ovo-157, 159'],['run','Smaller memory 4K / 2K','ovo-158: −2 / −39'],['plan','Is the evidence still stored?','T010']]},
  {n:'Question-time read',w:'The question reads prefix, store and recent window; nothing is added.',stops:[['run','Read-time bias by score','ovo-150: −55'],['plan','How much memory a question uses','T011 step 1'],['hold','Read only the covering windows','T011 step 2']]}
@@ -317,7 +317,8 @@ const R=[
  ['Another video’s memory in the same slots','content control',T('T004','2B; 9B: −21.8 pts, older store'),no('content control on the main benchmark'),no('as left'),no('as left')],
  ['X = own chunk only / 1 / 2 / 4 / 8 s','LC3',T('T004'),no('only the winning X goes to MLVU'),no('X is compared on LVBench, then checked on MLVU'),no('as left')],
  ['X = 16 s / rescore by newest','LC3',T('T004'),no('only the winning X'),no('as left'),no('as left')],
- ['X = 30 s / running sum (dropped from T004)','LC3',no('30 s had no measured basis; the running sum already lost on 9B (ovo-06)'),'—','—','—'],
+ ['X = running sum, H2O-style (raw, never frozen)','LC3',T('T004'),no('only the winning X'),no('as left'),no('as left')],
+  ['X = 30 s (dropped from T004)','LC3',no('30 s had no measured basis'),'—','—','—'],
  ['X = attention fade, own half-life, rank settles, per head (up to 3, each with a random-length control)','LC3',T('T009','→ T012 screen → T009b in the T004 job'),T('T008','winner only'),no('as left'),no('as left')],
  ['Score keeps adding, divided by age','LC3',v('496','32.0%','ovo-155'),no('lost by 192'),no('lost on LVBench'),no('as left')],
  ['Score halved every 300 s','LC3',v('600','38.7%','ovo-155'),no('lost by 88'),no('lost on LVBench'),no('as left')],
@@ -336,7 +337,7 @@ const P={Must:'p-must',High:'p-high',Medium:'p-med',Low:'p-del',Hold:'p-hold',De
 const IP='In progress, Bryan (with Claude)';
 const TK=[
  ['T009','How does attention to a token change over its first ~10 s? Smooth or jumpy, split among copies, different per token','LC3 window','Must','In progress, Bryan (with Claude): 20-video run 36210037 submitted 2026-12-07; independent review running alongside','≈ 2','—','T009_attention_course_check.md'],
- ['T004','Window sweep on 2B LVBench: own chunk, 1, 2, 4, 8, 16 s, current (~10 s), rescore; plus another video’s memory','LC3 window','Must',IP+': scripts ready; should wait for T009 and T012','43 (≤ 75 with T009b)','T009, T012','T004_window_sweep_2b.md'],
+ ['T004','Window sweep on 2B LVBench: own chunk, 1, 2, 4, 8, 16 s, current (8 s), H2O-style running sum, rescore; plus another video’s memory','LC3 window','Must',IP+': scripts ready; should wait for T009 and T012','49 (43 without the 8-s copy of current)','T009, T012','T004_window_sweep_2b.md'],
  ['T003','9B main table in one job: Later-Use, Random, newest only, DeltaS, another video’s memory','evaluation','Must',IP+': scripts ready, smoke next','43','T007','T003_9b_main_table_one_job.md'],
  ['T010','Is the evidence still in memory when the question is read, compared with a random span?','LC6 question','Must',IP+': logging added to T003–T005 scripts','0','T003, T004','T010_evidence_kept_at_question.md'],
  ['T007','Does our DeltaS match the authors’ public code?','evaluation','Must','Incomplete: not started','0','—','T007_deltas_code_check.md'],
