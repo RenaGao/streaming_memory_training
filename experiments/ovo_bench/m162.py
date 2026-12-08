@@ -1,5 +1,5 @@
 """ovo-162 / T004 (2026-12-04, no training, no segments): scoring-window sweep on Qwen3.5-2B, full LVBench (103 videos, 1,549 q).
-Code = m161.py (ovo-161) with only: MEMC_MODEL = Qwen3.5-2B (m162.slurm), the variant list and the window modes below. Nine streams per
+Code = m161.py (ovo-161) with only: MEMC_MODEL = Qwen3.5-2B (m162.slurm), the variant list and the window modes below. Eleven streams per
 video, same job, same seed, all in the Later-Use Memory layout (store in layers 3/7/11 at 2x, 15/19/23 prefix + recent window) and top-k
 per (layer, KV head); only the attention that counts toward a token's score changes (age = chunks since the token's chunk arrived, 1 chunk = 1 s):
   arrival = only attention from the token's own chunk (the 128 sampled queries of that chunk), nothing later
@@ -11,6 +11,12 @@ per (layer, KV head); only the attention that counts toward a token's score chan
             back as a stream, Bryan: the unnormalised form was never run on questions; ovo-155 ran only sum / age and a half-life)
   rescore = each chunk replaces a token's score by the attention from that chunk alone (recent window and store): judged by the newest
             frames (LiveVLM-style timing, our signal)
+  rank_settles, halflife, per_head = per-token windows from T009/T012 (T009b folded into this job, option B, Bryan 2026-12-08): the
+            attention a token gets at ages 1..16 while in the recent window is kept; when it leaves, its window is set by the rule
+            (definitions in tokwin, as in an166r.py) and its score = attention summed over that window, then frozen as in base.
+  w8 dropped 2026-12-08 (identical to base on LVBench: tokens stay exactly 8 s in the recent window, ovo-166).
+Smoke checks added 2026-12-08: <rule>_hist_maxrel = the per-age log summed over the whole life equals the base score (<= 1e-5);
+sec.win_<rule> = mean window length per video (T012 replay medians: rank_settles 2.4, halflife 3.3, per_head 5.0 s).
 The other-video read (m161) runs on the base stream. Smoke adds (first video only): a w100000 stream == the sum stream bitwise (tests the window mask).
 m161 docstring follows."""
 """ovo-161 / T003 (2026-12-04, no training, no segments): Qwen3.5-9B main-table rows in one job, full LVBench (103 videos, 1,549 q).
@@ -76,8 +82,52 @@ for v in order: j = int(np.argmin(load_)); assign[j].append(v); load_[j] += need
 vids = [sorted(VALL, key=lambda v: need[v])[0]] if args.smoke else assign[args.part]
 qof = lambda v: sorted(i for i in QALL if QALL[i]['video_rel'] == v)
 NL = len(FULL); FBASE = list(m100lib.FACL)
-VARS = [('base', FBASE, 'score'), ('arrival', FBASE, 'arrival'), ('w1', FBASE, 'w1'), ('w2', FBASE, 'w2'), ('w4', FBASE, 'w4'), ('w8', FBASE, 'w8'), ('w16', FBASE, 'w16'), ('sum', FBASE, 'sum'), ('rescore', FBASE, 'rescore')]   # 'sum' (H2O-style) added back 2026-12-08
+VARS = [('base', FBASE, 'score'), ('arrival', FBASE, 'arrival'), ('w1', FBASE, 'w1'), ('w2', FBASE, 'w2'), ('w4', FBASE, 'w4'), ('w16', FBASE, 'w16'),
+        ('sum', FBASE, 'sum'), ('rescore', FBASE, 'rescore'), ('rank_settles', FBASE, 'rank_settles'), ('halflife', FBASE, 'halflife'),
+        ('per_head', FBASE, 'per_head')]
+# 2026-12-08 (Bryan): 'sum' (H2O-style) added back; 'w8' dropped (identical to base, ovo-166); T009b's three per-token rules added as
+# streams (option B) so each is compared with the fixed windows inside one run.
+TOKR = ('rank_settles', 'halflife', 'per_head'); AH = 16; GRACE = 2
 WIN = {'w1': 1, 'w2': 2, 'w4': 4, 'w8': 8, 'w16': 16, 'w100000': 100000}
+def first_close_t(below, life, k):
+    """an166.first_close in torch, per KV head. below (NKV, T, AH) bool for ages 1..AH; life (T,) ages logged at exit.
+    Returns the number of counted ages per (head, token): the window closes before the first age index >= GRACE that starts a run
+    of k ages that are below (ages past the token's life count as below); no such run -> its whole life."""
+    A = below.shape[-1]; ag = torch.arange(A, device=below.device)
+    b = below | (ag[None, None] >= life[None, :, None]); ok = torch.ones_like(b)
+    for s_ in range(k): ok[:, :, :A - s_] &= b[:, :, s_:]
+    ok[:, :, :GRACE] = False; ok &= (ag[None, None] < life[None, :, None])
+    has = ok.any(-1); first = ok.int().argmax(-1)
+    return torch.where(has, first, life[None].expand_as(first))
+def tokwin(ret, A_, life, ch, EVj, k, nC, PHj):
+    """per-token window lengths (NKV, T) for the T009b rules, from the attention logged at ages 1..AH while in the recent window.
+    Definitions as in an166r.py (the T012 screen that chose them): halflife = 2 ages in a row below half the token's own peak so far;
+    rank_settles = the token's percentile rank among the tokens of its own chunk (by score so far) moves < 0.05 for 2 ages in a row;
+    per_head = fixed X per (layer, KV head) = median fade length (2 ages below the even share) of tokens arriving in the first 20%
+    of the video, at least 3; tokens of the first 20% use their own fade length (X is not known yet when they leave)."""
+    ag = torch.arange(AH, device=A_.device); alive = (ag[None, None] < life[None, :, None]).float(); Af = A_ * alive
+    if ret == 'halflife':
+        return first_close_t(Af < 0.5 * torch.cummax(Af, -1).values, life, 2)
+    if ret == 'rank_settles':
+        cum = Af.cumsum(-1); pct = torch.zeros_like(cum)
+        for c_ in torch.unique(ch):
+            m_ = (ch == c_).nonzero().squeeze(1); g_ = len(m_)
+            rk = cum[:, m_].argsort(dim=1, stable=True).argsort(dim=1, stable=True).float()   # rank by score so far, ties by position (as lexsort)
+            pct[:, m_] = rk / max(g_ - 1, 1)
+        settle = torch.zeros_like(cum, dtype=torch.bool); settle[:, :, 1:] = (pct[:, :, 1:] - pct[:, :, :-1]).abs() < 0.05
+        return first_close_t(settle, life, 2)
+    if ret == 'per_head':
+        evc = EVj[(ch[:, None] + ag[None] + 1).clamp(max=nC - 1)]                  # even share of the chunk at each age
+        fade = first_close_t(torch.nan_to_num(A_ / evc[None], nan=0.0) < 1, life, 2)
+        early = ch < 0.2 * nC
+        if early.any(): PHj['early'].append(fade[:, early].cpu())
+        if PHj['X'] is None and (~early).any():
+            e_ = torch.cat(PHj['early'], 1).float().numpy() if PHj['early'] else fade.float().cpu().numpy()
+            PHj['X'] = torch.tensor([max(int(np.median(e_[h])), GRACE + 1) for h in range(e_.shape[0])], device=A_.device)
+        out = fade.clone()
+        if (~early).any(): out[:, ~early] = torch.minimum(PHj['X'][:, None], life[None, ~early])
+        return out
+    raise ValueError(ret)
 NBUCK = 4
 def bsel(sc, ch, cap):
     out = []
@@ -110,6 +160,8 @@ def stream150(S, seed, VCc, nsched, nsec, facl, ret):
     LIN = [i for i in range(len(cache.layers)) if getattr(cache.layers[i], 'recurrent_states', None) is not None]
     if ret == 'deltas': assert len(LIN) == len(cache.layers) - NL, ('LIN', len(LIN))
     dch = torch.zeros(nC, device=DEV)
+    TR = ret in TOKR   # T009b rules: attention per age while in the recent window (read only by tokwin at exit)
+    if TR: hist = [torch.zeros(NKV, 0, AH, device=DEV) for _ in FULL]; EVt = [torch.zeros(nC, device=DEV) for _ in FULL]; PH = [dict(early=[], X=None) for _ in FULL]; st['win_sum'] = 0.0; st['win_n'] = 0; st['hist_maxrel'] = 0.0
     for k in range(nC):
         a, b = S['spans'][k]; S['VC'][k] = VCc[k].to(DEV); CAP['on'] = True; CAP['H'] = {}
         if ret == 'deltas': Sb = {i: cache.layers[i].recurrent_states.clone() for i in LIN}
@@ -124,8 +176,10 @@ def stream150(S, seed, VCc, nsched, nsec, facl, ret):
             for j in range(NL): ruse[j] = ruse[j] * DEC; oscr[j] = oscr[j] * DEC
         for j, li in enumerate(FULL):
             ruse[j] = torch.cat([ruse[j], torch.zeros(NKV, L, device=DEV)], 1)
+            if TR: hist[j] = torch.cat([hist[j], torch.zeros(NKV, L, AH, device=DEV)], 1)
             if FACL_[j] == 0: continue
             a_ = att_(queries(H, li, S['pos'][:, :, a:b], n=128), cache.layers[li].keys)
+            if TR: EVt[j][k] = (a_.shape[0] // NKV) * a_.shape[1] / a_.shape[-1]   # even share of this chunk, as m166 EV
             if nprev:
                 o = P + otok[j].shape[1]; ix = o + mrec.nonzero().squeeze(1)
                 got = a_[:, :, ix].sum(1).view(NKV, -1, nprev).sum(1)
@@ -133,6 +187,9 @@ def stream150(S, seed, VCc, nsched, nsec, facl, ret):
                 elif ret == 'arrival': pass
                 elif ret in WIN: ruse[j][:, mrec] += got * ((k - rchk[:nprev]) <= WIN[ret]).float()[None]
                 else: ruse[j][:, mrec] += got
+                if TR:
+                    ag_ = k - rchk[:nprev]; okA = (ag_ >= 1) & (ag_ <= AH); ii = okA.nonzero().squeeze(1)
+                    hist[j][:, ii, ag_[ii] - 1] = got[:, ii]
             if ret == 'arrival':   # own chunk: columns of the L tokens just appended
                 o = P + otok[j].shape[1] + nprev; ruse[j][:, nprev:] += a_[:, :, o:o + L].sum(1).view(NKV, -1, L).sum(1)
             no_ = otok[j].shape[1]
@@ -153,7 +210,18 @@ def stream150(S, seed, VCc, nsched, nsec, facl, ret):
         if ret == 'rand': newsc = [torch.rand(NKV, nf, device=DEV) for _ in FULL]
         elif ret == 'recent': newsc = [lv[None].expand(NKV, -1).float() for _ in FULL]
         elif ret == 'deltas': newsc = [dch[rchk[:nf]][None].expand(NKV, -1).clone() for _ in FULL]
+        elif TR and nf:
+            newsc = []; life_ = (k - rchk[:nf]).clamp(max=AH)
+            for j in range(NL):
+                if FACL_[j] == 0: newsc.append(ruse[j][:, :nf]); continue
+                A_ = hist[j][:, :nf]; ln_ = tokwin(ret, A_, life_, rchk[:nf], EVt[j], k, nC, PH[j])
+                cum = (A_ * (torch.arange(AH, device=DEV)[None, None] < life_[None, :, None]).float()).cumsum(-1)
+                newsc.append(cum.gather(-1, (ln_ - 1).clamp(min=0)[..., None]).squeeze(-1) * (ln_ > 0).float())
+                full_ = cum.gather(-1, (life_ - 1).clamp(min=0)[None, :, None].expand(NKV, -1, 1)).squeeze(-1)   # whole life = base score
+                st['hist_maxrel'] = max(st['hist_maxrel'], float(((full_ - ruse[j][:, :nf]).abs() / ruse[j][:, :nf].abs().clamp_min(1e-12)).max()))
+                st['win_sum'] += float(ln_.float().sum()); st['win_n'] += ln_.numel()
         else: newsc = [ruse[j][:, :nf] for j in range(NL)]
+        if TR: hist = [h_[:, nf:] for h_ in hist]
         for j, li in enumerate(FULL):
             Lr = cache.layers[li]; no = otok[j].shape[1]; N_ = Lr.keys.shape[2]; assert N_ == P + no + len(rtok)
             r0 = P + no
@@ -275,7 +343,7 @@ def one(v):
         for i in qs:
             for k in range(4): LG[i][f'Q@o{k}'] = rd(cq, len(pq) - 1, SID[(i, k)])
         for name, facl, ret in VARS:
-            t1 = time.time(); cache, lay, st, oscr = stream150(S, int(SIDX[v]), VCc, nsched, nsec, facl, ret); tim[f'stream_{name}'] = round(time.time() - t1, 1); LAY[name] = [d['old'] for d in lay]; STK[name] = store_chunks(S, st)   # T010
+            t1 = time.time(); cache, lay, st, oscr = stream150(S, int(SIDX[v]), VCc, nsched, nsec, facl, ret); tim[f'stream_{name}'] = round(time.time() - t1, 1); (tim.__setitem__(f'win_{name}', round(st['win_sum'] / max(st['win_n'], 1), 3)) if ret in TOKR else None); (SM.__setitem__(f'{name}_hist_maxrel', st['hist_maxrel']) if (FIRST[0] and ret in TOKR) else None); LAY[name] = [d['old'] for d in lay]; STK[name] = store_chunks(S, st)   # T010
             if FIRST[0] and name == 'sum':   # window-mask check: an unlimited window must equal the raw running sum (2026-12-08: sum is now a stream)
                 ref, _, _, _ = stream150(S, int(SIDX[v]), VCc, nsched, nsec, facl, 'w100000')
                 SM['w_inf_eq_sum'] = bool(all(torch.equal(cache.layers[li].keys, ref.layers[li].keys) for li in FULL)); del ref
@@ -310,7 +378,7 @@ def one(v):
                             for k in range(4): LG[i][f'{tag}@o{k}'] = rd(cache, mp, SID[(i, k)])
                     finally: BIAS.clear()
             del cache, oscr; torch.cuda.empty_cache()
-        if FIRST[0]: SM['pass'] = bool(SM['stream150_base_eq_stream100'] and SM['C_zero_bias_eq_base'] == f'{len(qs)}/{len(qs)}' and SM['other_self_eq_base'] == f'{len(qs)}/{len(qs)}' and SM['w_inf_eq_sum']); print('CHECK', json.dumps(SM), flush=True); FIRST[0] = False
+        if FIRST[0]: SM['pass'] = bool(SM['stream150_base_eq_stream100'] and SM['C_zero_bias_eq_base'] == f'{len(qs)}/{len(qs)}' and SM['other_self_eq_base'] == f'{len(qs)}/{len(qs)}' and SM['w_inf_eq_sum'] and all(SM[f'{n_}_hist_maxrel'] <= 1e-5 for n_ in TOKR)); print('CHECK', json.dumps(SM), flush=True); FIRST[0] = False
     QZ = {}   # T011 step 1: per stream and question, per layer: attention per second (nC), and [prefix, question tokens, total]
     for n_, d_ in QA.items():
         for i, dl in d_.items():

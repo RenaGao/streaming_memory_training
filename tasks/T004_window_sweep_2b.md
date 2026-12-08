@@ -2,7 +2,7 @@
 
 Status: **In progress by Bryan (with Claude)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **Must** · Category (token life cycle): **LC3 first-impression window**
-Stage: **approved by Bryan 2026-12-04; scripts written, not yet smoke-tested.** Experiment id: **ovo-162** (claim it in
+Stage: **approved by Bryan 2026-12-04; streams changed 2026-12-08 (11 streams, ≈ 59 GPU-h, approved by Bryan); scripts written, not yet smoke-tested or reviewed.** Experiment id: **ovo-162** (claim it in
 `experiments/RUNNING.md` before submitting). Proposer: Bryan (with Claude). Evaluation only, no training. Follow-up on 9B: T005.
 
 
@@ -18,6 +18,8 @@ seconds); 2–8 s within ~1–2 points of the current method; 16 s slightly belo
 | 2–16 s all within the interval of the current one, own chunk clearly lower | later frames matter, but how long they count does not | the claim becomes "a short look-ahead suffices"; fixed-length X ends here; token-dependent X (T009b) must beat this plateau |
 | own chunk only ≈ current | attention from later frames adds nothing over arrival | the "later use" premise fails; humans decide |
 | accuracy rises up to 16 s | longer is better; the limit is the recent window | re-open store-time scoring with T009's caution; humans decide |
+| a per-token rule beats the fixed window nearest its mean length (rank settles vs `w2`, half-life vs `w2`/`w4`, per head vs `w4`), interval excludes 0 | which token gets which length matters | per-token X becomes the method's window; T005 on 9B with it |
+| per-token rules ≈ the fixed window of their length | only the average length matters | fixed X; T009/T012's per-token idea ends here |
 | `sum` (H2O-style) ≥ `base`, interval excludes 0 | a fixed first-impression window is not needed; never freezing the score is at least as good | the paper's window claim does not hold on 2B; humans decide |
 | `sum` < `base` (expected) | freezing after a short look beats H2O-style accumulation in streaming | the H2O comparison line for the paper |
 | other video ≈ own video | content not used | stop, as in T003 |
@@ -49,9 +51,10 @@ Qwen3.5-2B (`MEMC_MODEL`), frozen; 2 fps, 1-s chunks; M = 8,192 incl. recent win
 | Stream | Attention that counts toward a token's score |
 |---|---|
 | `arrival` | own 1-s chunk only |
-| `w1`, `w2`, `w4`, `w8` | later chunks up to 1 / 2 / 4 / 8 s after arrival (doubling grid, inside the recent window) |
+| `w1`, `w2`, `w4` | later chunks up to 1 / 2 / 4 s after arrival (doubling grid, inside the recent window; `w8` dropped 2026-12-08: identical to `base`, ovo-166) |
 | `base` (Later-Use Memory) | all of it while in the recent window (exactly 8 s, ovo-166) — the paper's method; carries the other-video read |
 | `w16` | as base, plus stored entries keep adding until 16 s (the only window past the recent window) |
+| `rank_settles`, `halflife`, `per_head` | per-token windows from T009/T012 (T009b folded in, 2026-12-08): attention at ages 1–8 s is kept while the token is in the recent window; when it leaves, the rule sets its window (rank among its own second settles / 2 s below half its own peak / a fixed length per layer and KV head from the first 20% of the video) and the score is the attention summed over it, then frozen |
 | `sum` | H2O-style raw running sum: everything the token gets while in the cache (recent window and store), never frozen or normalised (added back 2026-12-08) |
 | `rescore` | newest chunk only, replacing the old score each step (LiveVLM-style timing) |
 
@@ -72,7 +75,8 @@ first; points that rank tokens almost like `base` (top-half overlap ≥ 0.95) ma
 - Before `sbatch`: `mkdir -p results/r162/logs`. Depends on T003's other-video code: smoke T003 first or together.
 
 ## 6. Checks before the full run
-1. Smoke `CHECK`: `stream150_base_eq_stream100` true; `C_zero_bias_eq_base` 3/3; `other_self_eq_base` 3/3; **`w_inf_eq_sum`** true
+1. Smoke `CHECK`: `<rule>_hist_maxrel` ≤ 1e-5 for the three per-token rules (their per-age log summed over the whole life equals the
+   base score); `sec.win_<rule>` near the T012 replay (rank settles 2.4, half-life 3.3, per head 5.0 s); `stream150_base_eq_stream100` true; `C_zero_bias_eq_base` 3/3; `other_self_eq_base` 3/3; **`w_inf_eq_sum`** true
    (a window of 100,000 s reproduces the raw running sum bitwise; both run on the first video only, as a check of the window mask).
 2. Independent code review against `m156.py` / `m155.py` (needs a human to start it).
 3. `base` should land near ovo-155/156 base (688 / 1,549); a gap above ~2 points means something changed.
@@ -83,8 +87,9 @@ first; points that rank tokens almost like `base` (top-half overlap ≥ 0.95) ma
   analysis `an_qatt.py`. Extra smoke check `qcap_read_eq` = all smoke questions (same letter scores with and without the hook).
 
 ## 7. Resources
-About 5.4 GPU-h per stream (ovo-155: 26.81 GPU-h for 5 streams) × 9 ≈ **49 GPU-h** (was 7 streams, 38 GPU-h; grid changed 2026-12-05 to 8 streams, 43 GPU-h; `sum` added 2026-12-08). Dropping `w8`
-(identical to `base`, ovo-166) would bring it to 8 streams, ≈ 43 GPU-h. Above 20: approved by Bryan 2026-12-04; T009b streams (if any) add ≈ 5.4 each and need a new approval.
+About 5.4 GPU-h per stream (ovo-155: 26.81 GPU-h for 5 streams) × 11 ≈ **59 GPU-h** (history: 7 streams 38 GPU-h; 2026-12-05 grid change 8 streams 43; 2026-12-08 `sum` added, `w8` dropped, T009b's three
+rules added as streams = 11). **Above the 50-h plan limit: approved by Bryan 2026-12-08 (option B: rules inside this job so each is compared
+with the fixed windows in one run; T009b's separate random-length streams are replaced by the fixed windows of similar length, `w2`/`w4`).** Above 20: approved by Bryan 2026-12-04; (superseded 2026-12-08, see above) T009b streams (if any) add ≈ 5.4 each and need a new approval.
 
 ## 8. Deliverables
 Report `reports/162_<date>_window_sweep_2b.md`, ledger row; table rows = streams, accuracy, base minus row [95% video-level bootstrap],

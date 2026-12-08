@@ -78,4 +78,6 @@ entries. Rules are simulated on the fixed log, so a rule cannot change what late
 current method's).
 
 ## 4. Resources
-No GPU (CPU analysis of the T009 log). The follow-up QA run is costed in T009b (≈ 5.5 GPU-h per extra stream on 2B LVBench).
+**Outcome 2026-12-08:** the replayed-memory screen (`an166r.py`, job 36285082) sent rank settles, half-life and per head on. By Bryan's
+choice (option B) they run as streams inside T004 (ovo-162), not as a separate T009b; the fixed windows `w2`/`w4` of the same job replace
+the random-length streams as controls. No GPU (CPU analysis of the T009 log). The follow-up QA run was costed in T009b (≈ 5.5 GPU-h per extra stream on 2B LVBench).
