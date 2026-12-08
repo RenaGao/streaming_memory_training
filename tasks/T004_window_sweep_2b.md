@@ -18,6 +18,8 @@ seconds); 2–8 s within ~1–2 points of the current method; 16 s slightly belo
 | 2–16 s all within the interval of the current one, own chunk clearly lower | later frames matter, but how long they count does not | the claim becomes "a short look-ahead suffices"; fixed-length X ends here; token-dependent X (T009b) must beat this plateau |
 | own chunk only ≈ current | attention from later frames adds nothing over arrival | the "later use" premise fails; humans decide |
 | accuracy rises up to 16 s | longer is better; the limit is the recent window | re-open store-time scoring with T009's caution; humans decide |
+| `sum` (H2O-style) ≥ `base`, interval excludes 0 | a fixed first-impression window is not needed; never freezing the score is at least as good | the paper's window claim does not hold on 2B; humans decide |
+| `sum` < `base` (expected) | freezing after a short look beats H2O-style accumulation in streaming | the H2O comparison line for the paper |
 | other video ≈ own video | content not used | stop, as in T003 |
 **Not measurable.** If differences are within ~1 point, they are below rerun noise; report counts and intervals, do not pick a winner.
 
@@ -48,8 +50,9 @@ Qwen3.5-2B (`MEMC_MODEL`), frozen; 2 fps, 1-s chunks; M = 8,192 incl. recent win
 |---|---|
 | `arrival` | own 1-s chunk only |
 | `w1`, `w2`, `w4`, `w8` | later chunks up to 1 / 2 / 4 / 8 s after arrival (doubling grid, inside the recent window) |
-| `base` (Later-Use Memory) | all of it while in the recent window (about 10 s) — the paper's method; carries the other-video read |
+| `base` (Later-Use Memory) | all of it while in the recent window (exactly 8 s, ovo-166) — the paper's method; carries the other-video read |
 | `w16` | as base, plus stored entries keep adding until 16 s (the only window past the recent window) |
+| `sum` | H2O-style raw running sum: everything the token gets while in the cache (recent window and store), never frozen or normalised (added back 2026-12-08) |
 | `rescore` | newest chunk only, replacing the old score each step (LiveVLM-style timing) |
 
 Known limit: in `w16`, a token is ranked at the 10-s cut-off on part of its window and can be dropped before it ends; stored tokens
@@ -57,8 +60,11 @@ younger than 16 s compete with part of their score. `w16` vs `base` shows how mu
 
 Grid changed 2026-12-05 (Bryan): from 1, 3, 30 s + raw running sum to the doubling grid 1, 2, 4, 8, 16 s. Reasons: attention to a token
 falls off roughly exponentially, so doubling steps test equal relative changes; 30 s had no measured basis (taken from the paper's
-to-do list) and suffers most from early dropping; the running sum is already known to hurt (ovo-06, 9B: unlimited accumulation and its
-age-divided form both lost). The running-sum mode stays in the code for the smoke check only. T012 simulates the grid on the T009 log
+to-do list) and suffers most from early dropping; the running sum was thought to be known to hurt. The running-sum mode stayed in the code for the smoke check only.
+**Correction and change 2026-12-08 (Bryan):** that reason was wrong: ovo-06 (9B) and ovo-155 (2B: sum / age 496, half-life 600 vs
+688) ran only normalised or decayed sums; the raw, unnormalised running sum that H2O uses was never run on questions. It is added
+back as the stream `sum` (the H2O-style baseline reviewers will name). Expected: below `base` (a dropped token cannot keep adding, so
+older stored tokens lead), but less than sum / age. The smoke check `w_inf_eq_sum` now compares a w100000 stream with this stream. T012 simulates the grid on the T009 log
 first; points that rank tokens almost like `base` (top-half overlap ≥ 0.95) may be dropped before the GPU run.
 
 ## 5. Code and commands (`experiments/ovo_bench/`)
@@ -77,7 +83,8 @@ first; points that rank tokens almost like `base` (top-half overlap ≥ 0.95) ma
   analysis `an_qatt.py`. Extra smoke check `qcap_read_eq` = all smoke questions (same letter scores with and without the hook).
 
 ## 7. Resources
-About 5.4 GPU-h per stream (ovo-155: 26.81 GPU-h for 5 streams) × 8 ≈ **43 GPU-h** (was 7 streams, 38 GPU-h; grid changed 2026-12-05). Above 20: approved by Bryan 2026-12-04; T009b streams (if any) add ≈ 5.4 each and need a new approval.
+About 5.4 GPU-h per stream (ovo-155: 26.81 GPU-h for 5 streams) × 9 ≈ **49 GPU-h** (was 7 streams, 38 GPU-h; grid changed 2026-12-05 to 8 streams, 43 GPU-h; `sum` added 2026-12-08). Dropping `w8`
+(identical to `base`, ovo-166) would bring it to 8 streams, ≈ 43 GPU-h. Above 20: approved by Bryan 2026-12-04; T009b streams (if any) add ≈ 5.4 each and need a new approval.
 
 ## 8. Deliverables
 Report `reports/162_<date>_window_sweep_2b.md`, ledger row; table rows = streams, accuracy, base minus row [95% video-level bootstrap],

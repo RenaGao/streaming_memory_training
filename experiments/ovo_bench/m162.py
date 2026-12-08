@@ -1,16 +1,17 @@
 """ovo-162 / T004 (2026-12-04, no training, no segments): scoring-window sweep on Qwen3.5-2B, full LVBench (103 videos, 1,549 q).
-Code = m161.py (ovo-161) with only: MEMC_MODEL = Qwen3.5-2B (m162.slurm), the variant list and the window modes below. Eight streams per
+Code = m161.py (ovo-161) with only: MEMC_MODEL = Qwen3.5-2B (m162.slurm), the variant list and the window modes below. Nine streams per
 video, same job, same seed, all in the Later-Use Memory layout (store in layers 3/7/11 at 2x, 15/19/23 prefix + recent window) and top-k
 per (layer, KV head); only the attention that counts toward a token's score changes (age = chunks since the token's chunk arrived, 1 chunk = 1 s):
   arrival = only attention from the token's own chunk (the 128 sampled queries of that chunk), nothing later
   w1, w2, w4, w8 = attention from later chunks with age <= 1 / 2 / 4 / 8 (doubling grid, all inside the recent window), then fixed
-  base    = Later-Use Memory as in the paper: all attention while the token is in the recent window (about 10 s), frozen when it leaves
+  base    = Later-Use Memory as in the paper: all attention while the token is in the recent window (exactly 8 s on LVBench, ovo-166), frozen when it leaves
   w16     = as base, and stored entries keep adding attention until age 16 (the only window past the recent window), then fixed
-  (2026-12-05: grid changed from 1, 3, 30 s + raw running sum to 1, 2, 4, 8, 16 s; the running sum mode stays in the code for the
-  smoke check only)
+  sum     = H2O-style raw running sum: a token keeps adding all attention it gets for as long as it is in the cache (recent window
+            and store), never frozen, never normalised; ranking = the sum (2026-12-05: dropped with the grid change; 2026-12-08: added
+            back as a stream, Bryan: the unnormalised form was never run on questions; ovo-155 ran only sum / age and a half-life)
   rescore = each chunk replaces a token's score by the attention from that chunk alone (recent window and store): judged by the newest
             frames (LiveVLM-style timing, our signal)
-The other-video read (m161) runs on the base stream. Smoke adds (first video only): w100000 stream == sum stream bitwise (tests the window mask).
+The other-video read (m161) runs on the base stream. Smoke adds (first video only): a w100000 stream == the sum stream bitwise (tests the window mask).
 m161 docstring follows."""
 """ovo-161 / T003 (2026-12-04, no training, no segments): Qwen3.5-9B main-table rows in one job, full LVBench (103 videos, 1,549 q).
 Code = m156.py (ovo-156) with only: MEMC_MODEL = Qwen3.5-9B (set in m161.slurm), the variant list, stream150 also returning the kept
@@ -75,7 +76,7 @@ for v in order: j = int(np.argmin(load_)); assign[j].append(v); load_[j] += need
 vids = [sorted(VALL, key=lambda v: need[v])[0]] if args.smoke else assign[args.part]
 qof = lambda v: sorted(i for i in QALL if QALL[i]['video_rel'] == v)
 NL = len(FULL); FBASE = list(m100lib.FACL)
-VARS = [('base', FBASE, 'score'), ('arrival', FBASE, 'arrival'), ('w1', FBASE, 'w1'), ('w2', FBASE, 'w2'), ('w4', FBASE, 'w4'), ('w8', FBASE, 'w8'), ('w16', FBASE, 'w16'), ('rescore', FBASE, 'rescore')]
+VARS = [('base', FBASE, 'score'), ('arrival', FBASE, 'arrival'), ('w1', FBASE, 'w1'), ('w2', FBASE, 'w2'), ('w4', FBASE, 'w4'), ('w8', FBASE, 'w8'), ('w16', FBASE, 'w16'), ('sum', FBASE, 'sum'), ('rescore', FBASE, 'rescore')]   # 'sum' (H2O-style) added back 2026-12-08
 WIN = {'w1': 1, 'w2': 2, 'w4': 4, 'w8': 8, 'w16': 16, 'w100000': 100000}
 NBUCK = 4
 def bsel(sc, ch, cap):
@@ -275,9 +276,9 @@ def one(v):
             for k in range(4): LG[i][f'Q@o{k}'] = rd(cq, len(pq) - 1, SID[(i, k)])
         for name, facl, ret in VARS:
             t1 = time.time(); cache, lay, st, oscr = stream150(S, int(SIDX[v]), VCc, nsched, nsec, facl, ret); tim[f'stream_{name}'] = round(time.time() - t1, 1); LAY[name] = [d['old'] for d in lay]; STK[name] = store_chunks(S, st)   # T010
-            if FIRST[0] and name == 'w16':   # window-mask check: an unlimited window must equal the raw running sum (both streams only here)
-                ref, _, _, _ = stream150(S, int(SIDX[v]), VCc, nsched, nsec, facl, 'w100000'); rsum, _, _, _ = stream150(S, int(SIDX[v]), VCc, nsched, nsec, facl, 'sum')
-                SM['w_inf_eq_sum'] = bool(all(torch.equal(rsum.layers[li].keys, ref.layers[li].keys) for li in FULL)); del ref, rsum
+            if FIRST[0] and name == 'sum':   # window-mask check: an unlimited window must equal the raw running sum (2026-12-08: sum is now a stream)
+                ref, _, _, _ = stream150(S, int(SIDX[v]), VCc, nsched, nsec, facl, 'w100000')
+                SM['w_inf_eq_sum'] = bool(all(torch.equal(cache.layers[li].keys, ref.layers[li].keys) for li in FULL)); del ref
             if FIRST[0] and name == 'base':
                 ref, lay0, st0 = stream100(S, int(SIDX[v]), VCc, nsched, nsec)
                 SM['stream150_base_eq_stream100'] = bool(all(torch.equal(cache.layers[li].keys, ref.layers[li].keys) and torch.equal(cache.layers[li].values, ref.layers[li].values) for li in FULL)); del ref
