@@ -15,16 +15,19 @@ Errors: an out-of-memory video writes <video>.oom, any other error writes <video
 videos (<video>.jsonl) are always skipped, .oom videos are skipped on GPUs under 70 GB, so a later pass on 80 GB GPUs reruns them.
 Review fixes 2026-12-07 (independent review): catch all exceptions per video, reset CAP / m90lib.TRN after an error and free memory outside the
 except block; --videos for targeted smoke runs; rows also carry realtime and topic.
+Budget sweep (ovo-165b, 2026-12-08; user: test "the smaller the budget, the larger the lead" inside one benchmark): streams base4k / Brand4k
+(M = MBUD/2) and base2k / Brand2k (M = MBUD/4), same code with only the schedule min(MBUD // dv, tokens so far) as in m158.py (ovo-158);
+--track keeps one duration group. The first base-like stream of a part is checked against stream100 at the same schedule.
 Smoke (--smoke N): shortest video, N questions; CHECK = stream150(base) == stream100 bitwise (keys/values, 6 layers) and full has no eviction."""
 import os, sys, json, time, argparse, gc
 ap = argparse.ArgumentParser(); ap.add_argument('--part', type=int, default=0); ap.add_argument('--nparts', type=int, default=1)
-ap.add_argument('--outdir', default='results/r165/lvbv'); ap.add_argument('--smoke', type=int, default=0); ap.add_argument('--videos', default='')
+ap.add_argument('--outdir', default='results/r165/lvbv'); ap.add_argument('--smoke', type=int, default=0); ap.add_argument('--videos', default=''); ap.add_argument('--track', default='')
 ap.add_argument('--streams', default='full,base,Brand,Brec,DSorig')   # 2026-12-07: 8K streams run first (any GPU), full KV + base later on 80 GB
 args = ap.parse_args(); sys.argv = [sys.argv[0]]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from m104lib import *
 import m100lib, m90lib
-QALL.clear(); QALL.update({x['id']: x for x in map(json.loads, open(f'{B}/data/longvideobench/lvb_stream.jsonl'))})
+QALL.clear(); QALL.update({x['id']: x for x in map(json.loads, open(f'{B}/data/longvideobench/lvb_stream.jsonl')) if not args.track or x['track'] == args.track}); assert len(QALL) > 0
 OD = f'{B}/{args.outdir}'; os.makedirs(OD, exist_ok=True); GPU = torch.cuda.get_device_name(0); JOB = os.environ.get('SLURM_JOB_ID', ''); NODE = os.environ.get('SLURMD_NODENAME', '')
 VALL = sorted({QALL[i]['video_rel'] for i in QALL})
 need = {v: max(nvis(QALL[i]['realtime']) for i in QALL if QALL[i]['video_rel'] == v) for v in VALL}
@@ -33,7 +36,7 @@ for v in order: j = int(np.argmin(load_)); assign[j].append(v); load_[j] += need
 vids = args.videos.split(',') if args.videos else [sorted(VALL, key=lambda v: (need[v], v))[0]] if args.smoke else assign[args.part]
 assert all(v in need for v in vids), [v for v in vids if v not in need]
 GPU_GB = torch.cuda.get_device_properties(0).total_memory / 1e9
-SEL = [x for x in args.streams.split(',') if x]; assert set(SEL) <= {'full', 'base', 'Brand', 'Brec', 'DSorig'} and SEL, SEL
+SEL = [x for x in args.streams.split(',') if x]; assert set(SEL) <= {'full', 'base', 'Brand', 'Brec', 'DSorig', 'base4k', 'Brand4k', 'base2k', 'Brand2k'} and SEL, SEL
 qof = lambda v: sorted(i for i in QALL if QALL[i]['video_rel'] == v)
 NL = len(FULL); FBASE = list(m100lib.FACL)
 # ---- stream150 + bsel verbatim from m156.py (ovo-156), no other change
@@ -41,7 +44,9 @@ _s = open(f'{B}/m156.py').read(); _a = _s.index('NBUCK = 4\n'); _b = _s.index('#
 _blk = _s[_a:_b]; assert 'def stream150' in _blk and 'def bsel' in _blk and "ret == 'deltas'" in _blk and "ret == 'rand'" in _blk and "ret == 'recent'" in _blk
 _blk = _blk[:_blk.index('def rd(')] + _blk[_blk.index('@torch.no_grad()\ndef stream150'):]   # drop m156's LVBench rd / rot (4 letters)
 exec(_blk, globals())
-VARS = [('base', FBASE, 'score'), ('Brand', FBASE, 'rand'), ('Brec', FBASE, 'recent'), ('DSorig', [1] * NL, 'deltas')]
+VARS = [('base', FBASE, 'score'), ('Brand', FBASE, 'rand'), ('Brec', FBASE, 'recent'), ('DSorig', [1] * NL, 'deltas'),
+        ('base4k', FBASE, 'score'), ('Brand4k', FBASE, 'rand'), ('base2k', FBASE, 'score'), ('Brand2k', FBASE, 'rand')]
+DV = {'base4k': 2, 'Brand4k': 2, 'base2k': 4, 'Brand2k': 4}   # budget divisor, as m158.py
 # ---- prompt / scoring verbatim from m153.py (ovo-153, Video-MME)
 INSTR_ = "\nAnswer with the option's letter from the given choices directly."
 def sfx(x): return torch.tensor(proc.tokenizer.encode('\n' + x['question'] + '\n' + '\n'.join(f'{"ABCDE"[j]}. {o}' for j, o in enumerate(x['options'])) + INSTR_ + post_q, add_special_tokens=False), device=DEV)
@@ -59,13 +64,13 @@ def one(v):
     with torch.no_grad():
         for i in qs:
             for k in range(NO[i]): LG[i][f'Q@o{k}'] = rd(cq, len(pq) - 1, SID[(i, k)])
-        streams = [('full', [1] * NL, 'score', [10 ** 12] * nC)] + [(n_, f_, r_, nsched) for n_, f_, r_ in VARS]
+        streams = [('full', [1] * NL, 'score', [10 ** 12] * nC)] + [(n_, f_, r_, nsched if n_ not in DV else [min(MBUD // DV[n_], S['spans'][k_][1]) for k_ in range(nC)]) for n_, f_, r_ in VARS]
         streams = [x for x in streams if x[0] in SEL]
         for name, facl, ret, ns_ in streams:
             t1 = time.time(); cache, lay, st, oscr = stream150(S, 0, VCc, ns_, nsec, facl, ret); tim[f'stream_{name}'] = round(time.time() - t1, 1)
             LAY[name] = [d['old'] for d in lay]; EV[name] = st['n_evict']
-            if FIRST[0] and name == 'base':
-                ref, lay0, st0 = stream100(S, 0, VCc, nsched, nsec)
+            if FIRST[0] and name.startswith('base') and 'stream150_base_eq_stream100' not in SM:
+                ref, lay0, st0 = stream100(S, 0, VCc, ns_, nsec); SM['checked_stream'] = name
                 SM['stream150_base_eq_stream100'] = bool(all(torch.equal(cache.layers[li].keys, ref.layers[li].keys) and torch.equal(cache.layers[li].values, ref.layers[li].values) for li in FULL)); del ref
             if FIRST[0] and name == 'full': SM['full_no_eviction'] = bool(st['n_evict'] == 0); SM['full_entries_per_layer'] = [int(cache.layers[li].keys.shape[2]) for li in FULL]
             for i in qs:
