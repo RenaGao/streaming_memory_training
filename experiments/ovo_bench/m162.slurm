@@ -1,5 +1,5 @@
 #!/bin/bash
-# ovo-162 / T004: scoring-window sweep on Qwen3.5-2B (7 streams + other-video read), full LVBench.
+# ovo-162 / T004: scoring-window sweep on Qwen3.5-2B (11 streams + other-video read; 2026-12-08), full LVBench.
 #SBATCH -A punim2888
 #SBATCH -p gpu-a100-short,gpu-a100,gpu-h100,gpu-a100-preempt,gpu-l40s,gpu-l40s-preempt
 #SBATCH --requeue
@@ -8,14 +8,18 @@
 #SBATCH --exclude=spartan-gpgpu098,spartan-gpgpu177
 #SBATCH -c 8
 #SBATCH --mem=120G
-#SBATCH --time=02:30:00
+#SBATCH --time=03:00:00   # 11 streams (was 8 at 2.5 h)
 #SBATCH --array=0-35
 #SBATCH -o /data/gpfs/projects/punim2888/InteractionMEM-TTT/experiments/ovo_bench/results/r162/logs/m162_%a_%A.out
 export TRITON_CACHE_DIR=/tmp/$SLURM_JOB_ID/triton HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-export MEMC_MODEL=/data/gpfs/projects/punim2888/models/Qwen3.5-2B
-export PYTHONPATH=/data/gpfs/projects/punim2888/InteractionMEM-TTT/experiments/lvu_oracle_ecbench/pylib
-cd /data/gpfs/projects/punim2888/InteractionMEM-TTT/experiments/ovo_bench
-PY=/data/gpfs/projects/punim2888/anaconda3/envs/videoGen/bin/python
+# Paths can be overridden for another Spartan project (2026-12-08, as m166.slurm): SMT_ROOT (repo checkout), MEMC_MODEL, SMT_PY,
+# SMT_PYTHONPATH (set it empty when the env has fla 0.5.2 installed); also pass -A <project> -p <partitions> -o <log path> to sbatch.
+# With nothing set, everything is as before (punim2888).
+export SMT_ROOT=${SMT_ROOT:-/data/gpfs/projects/punim2888/InteractionMEM-TTT}
+export MEMC_MODEL=${MEMC_MODEL:-/data/gpfs/projects/punim2888/models/Qwen3.5-2B}
+export PYTHONPATH=${SMT_PYTHONPATH-$SMT_ROOT/experiments/lvu_oracle_ecbench/pylib}
+cd $SMT_ROOT/experiments/ovo_bench
+PY=${SMT_PY:-/data/gpfs/projects/punim2888/anaconda3/envs/videoGen/bin/python}
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; hostname
 mkdir -p results/r162/logs
 echo "START $(date +%s)"
