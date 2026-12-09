@@ -1,6 +1,6 @@
 # T015 — What are the highest-scoring tokens, and where does their attention come from? (T009 log, CPU)
 
-Status: **In progress by Bryan (with Claude)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
+Status: **Done (ovo-168, reports/168_2026-12-10_top_score_tokens.md)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **High** · Category (token life cycle): **LC2 scoring signal**
 Stage: **approved by Bryan 2026-12-09 ("please proceed"); rules below written before the run.** Experiment id: **ovo-168**.
 Proposer: Bryan (with Claude). No GPU, no training: CPU analysis of the T009 log (`results/r166`, 20 LVBench videos, 2B). Issue: #17.
