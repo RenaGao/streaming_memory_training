@@ -25,7 +25,7 @@ def auroc(s, y):
     if n1 == 0 or n0 == 0: return np.nan
     r = rankdata(s); return float((r[y].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
 GROUPS = [('top 1%', 0.99, 1.01), ('top 10%', 0.90, 1.01), ('10-50%', 0.50, 0.90), ('bottom 50%', -0.01, 0.50)]
-KEYS = ['text', 'text_before', 'text_after', 'top5_cells', 'border', 'age1', 'age1_2', 'age5p', 'same_spot', 'n9_med', 'chg_rel',
+KEYS = ['text', 'text_before', 'text_after', 'top5_cells', 'border', 'age1', 'age1_2', 'age5p', 'same_spot', 'n9_med', 'copies3', 'chg_rel',
         'first10', 'evid_enrich']
 rows = []; allunit = []; everywhere = []
 files = sorted(glob.glob(f'{D}/*.npz')); files = [f for f in files if 'smoke' not in f]
@@ -45,7 +45,7 @@ for f in files:
     for a, b in EV.get(v, []):
         ev |= (arr >= int(np.floor(a))) & (arr < int(np.ceil(b)) + (1 if np.ceil(b) == np.floor(a) else 0))
     has_ev = len(EV.get(v, [])) > 0
-    chg_rel = CHG / max(float(np.median(CHG)), 1e-12)
+    chg_rel = CHG / max(float(np.nanmedian(CHG)), 1e-12)   # chunk 0 has no previous frame (NaN)
     top1sets = []
     for L in m['store_layers']:
         U_, A_, SC_, N9_ = z[f'L{L}_U'], z[f'L{L}_A'], z[f'L{L}_SC'], z[f'L{L}_N9']
@@ -64,7 +64,7 @@ for f in files:
                          border=border[si].mean() if len(si) else np.nan,
                          age1=A[s, 0].sum() / us.sum(), age1_2=A[s, :2].sum() / us.sum(), age5p=A[s, 4:].sum() / us.sum(),
                          same_spot=SC_[h][s].sum() / us.sum(), n9_med=float(np.median(N9_[h][s])),
-                         chg_rel=float(np.median(chg_rel[arr[s]])), first10=(arr[s] < 0.1 * nC).mean(),
+                         chg_rel=float(np.nanmedian(chg_rel[arr[s]])), copies3=(N9_[h][s] >= 3).mean(), first10=(arr[s] < 0.1 * nC).mean(),
                          evid_enrich=(ev[s].mean() / base['evid']) if has_ev and base['evid'] > 0 else np.nan,
                          top5_cell_ids=np.argsort(cnt)[-5:][::-1].tolist())
                 rows.append(r)
