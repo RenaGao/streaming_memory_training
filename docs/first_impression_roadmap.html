@@ -172,7 +172,7 @@ ol.steps{margin:10px 0 0;padding-left:22px}ol.steps li{margin:8px 0}
 <div class="two">
 <div class="box"><h3>Order</h3><ol class="steps">
 <li><s>Push tickets and scripts to <code>dev</code></s> (done 2026-12-05); <s>smoke T009; independent code review</s> (done 2026-12-06, no bug in the logs).</li>
-<li><s>T009 (≈ 2 GPU-h, 20 videos)</s> (run done; report to write); T007 blocked (authors’ repo empty); <s>T008 data check</s> (below the stop line; the team ran LongVideoBench instead).</li>
+<li><s>T009 (≈ 2 GPU-h, 20 videos)</s> (done, ovo-166); T007 blocked (authors’ repo empty); <s>T008 data check</s> (below the stop line; the team ran LongVideoBench instead).</li>
 <li><s>T012 screens the window rules on the T009 log</s> (done 2026-12-08): rank settles, half-life and per head run as streams inside the T004 job.</li>
 <li><s>Smoke T004</s> (passed 2026-12-08); T004 full run queued 2026-12-09 (≈ 59 GPU-h). T014 first-option check queued (≈ 3 GPU-h). Smoke and review T003, T006 next.</li>
 <li>T010, T011 and T013 analyses on their outputs (no GPU).</li>
@@ -336,12 +336,12 @@ document.getElementById('res').innerHTML=R.map(r=>r[0]==='g'?`<tr class="grp"><t
 const P={Must:'p-must',High:'p-high',Medium:'p-med',Low:'p-del',Hold:'p-hold',Deleted:'p-del',Done:'p-med'};
 const IP='In progress, Bryan (with Claude)';
 const TK=[
- ['T009','How does attention to a token change over its first ~10 s? Smooth or jumpy, split among copies, different per token','LC3 window','Must','In progress, Bryan (with Claude): run 36210037 done, review done (no rerun); report to write','≈ 2','—','T009_attention_course_check.md'],
+ ['T009','How does attention to a token change over its first ~10 s? Smooth or jumpy, split among copies, different per token','LC3 window','Must','Done (ovo-166): report 166','≈ 2','—','T009_attention_course_check.md'],
  ['T004','Window sweep on 2B LVBench, 11 streams: own chunk, 1, 2, 4, 16 s, current (8 s), H2O-style running sum, rescore, and the per-token rules rank settles, half-life, per head; plus another video’s memory','LC3 window','Must',IP+': smoke passed; full run 36506538 queued 2026-12-09','59','T012','T004_window_sweep_2b.md'],
  ['T003','9B main table in one job: Later-Use, Random, newest only, DeltaS, another video’s memory','evaluation','Must',IP+': scripts ready, smoke next','43','T007','T003_9b_main_table_one_job.md'],
  ['T010','Is the evidence still in memory when the question is read, compared with a random span?','LC6 question','Must',IP+': logging added to T003–T005 scripts','0','T003, T004','T010_evidence_kept_at_question.md'],
  ['T007','Does our DeltaS match the authors’ public code?','evaluation','Must','Incomplete: blocked, authors’ repo empty (2026-12-07)','0','—','T007_deltas_code_check.md'],
- ['T012','Screen new window rules (own half-life, rank settles, per head, other content) on the T009 log','LC3 window','High',IP+': screen done 2026-12-08; 3 rules run in T004','0','T009','T012_x_candidates_screening.md'],
+ ['T012','Screen new window rules (own half-life, rank settles, per head, other content) on the T009 log','LC3 window','High','Done (ovo-166): 3 rules run in T004','0','T009','T012_x_candidates_screening.md'],
  ['T005','Does the best window also win on 9B LVBench?','LC3 window','High','Incomplete: runs only if T004 finds a better window; else deleted','40','T004','T005_window_confirm_9b.md'],
  ['T008','MLVU, videos ≥ 20 min, 2B: Later-Use, Random, DeltaS (+ winning X)','evaluation','High','Incomplete: data check done, below the stop line; LongVideoBench run by the team instead','≈ 30','—','T008_mlvu_long_2b.md'],
  ['T006','Cost of scoring: seconds per chunk and peak memory, 2B and 9B','evaluation','High',IP+': script ready','2','—','T006_scoring_cost.md'],

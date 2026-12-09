@@ -1,6 +1,6 @@
 # T009 — How attention to a token behaves in its first ~10 s (measurement only, before designing X)
 
-Status: **In progress by Bryan (with Claude): 20-video run 36210037 done; independent review done 2026-12-06 (`reviews/166_review.md`: no log bug, no rerun); screens run (T012); report 166 still to write**  (one of: In progress by <name> · Incomplete · Deleted · Done)
+Status: **Done (ovo-166, 2026-12-09): report `experiments/ovo_bench/reports/166_2026-12-09_attention_course_first_impression.md`; the three window rules run in T004**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **Must (run first)** · Category (token life cycle): **LC3 first-impression window**
 Stage: **approved by Bryan 2026-12-05 ("we should probably do this one as soon as possible"); scripts written, not yet smoke-tested.**
 Experiment id: **ovo-166** (claim it in `experiments/RUNNING.md` before submitting). Proposer: Bryan (with Claude). No training, no questions.

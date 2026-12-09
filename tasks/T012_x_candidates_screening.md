@@ -1,6 +1,6 @@
 # T012 — Exploratory: screen new first-impression window rules (X) on the T009 log before any full run
 
-Status: **In progress by Bryan (with Claude)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
+Status: **Done (ovo-166, 2026-12-09): report `experiments/ovo_bench/reports/166_2026-12-09_attention_course_first_impression.md`; rank settles, half-life, per head run in T004**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **High** · Category (token life cycle): **LC3 first-impression window**
 Stage: **exploratory, approved by Bryan 2026-12-05 ("keep this as explorative tickets, which need to run some analysis first before
 full scale run").** Analysis written into `an166.py` (section 6), tested on synthetic logs. No GPU of its own: runs on the T009 log.
