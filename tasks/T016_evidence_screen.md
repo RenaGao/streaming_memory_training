@@ -29,6 +29,8 @@ Memories compared (same size per unit, replayed with the code of an166r.py): cur
 (each second the same quota; random inside the second / by the current score inside the second), T012 rules (rank settles,
 half-life, per head) and fixed windows 1, 2, 4 s. Per video = mean over units and questions; mean over 20 videos; video-level bootstrap.
 Check: replaying the current score reproduces the logged drops (>= 0.999).
+Change after the one-video test (2026-12-10, before any full result; rules unchanged): seconds still in the recent window at the end
+are left out of every measure (always kept, they made random keep look 3.8x denser on evidence); text share of each memory added.
 
 ## 3. Rules (written 2026-12-10 before the run)
 | Question | Rule | Meaning |

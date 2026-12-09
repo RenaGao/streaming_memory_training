@@ -2,7 +2,7 @@
 seconds of the same age and frame change, with random keep, and with an even spread in time of the same size? Offline diagnostic (uses
 LVBench evidence annotations). Reads the T009 log (results/r166, m166.py) and data/lvb_full_stream.jsonl (spans <= 120 s, as ovo-29).
 Unit = (video, store layer, KV head). Questions are read at the end of the stream, so the memory is the one at the end of the video:
-stored tokens + the recent window (always kept). Only image tokens are counted. Rule code (first_close, replay, rule lengths) copied
+stored tokens + the recent window (always kept). Only image tokens are counted; seconds still in the recent window at the end are left out (kept by every rule). Rule code (first_close, replay, rule lengths) copied
 unchanged from an166r.py. Rules (decisions): tasks/T016_evidence_screen.md section 3, written before the run.
 Usage: python an169.py [results/r166] [--max_videos N]"""
 import sys, os, json, glob, collections
@@ -65,17 +65,20 @@ for fz in files:
     qs = QS.get(v, [])
     if not qs: print(f'{v}: no evidence span <= {EVMAX} s, skipped', flush=True); continue
     # evidence seconds per question, their union, and strata (age decile x frame-change tercile) for matching
+    recent = (arr >= 0) & (ext < 0)   # still in the recent window at the end: always kept, so its seconds are left out of every measure
+    inrec = np.zeros(nC, bool); inrec[arr[recent]] = True
     E = []
     for _, a, b in qs:
         s0, s1 = int(np.floor(a)), max(int(np.ceil(b)), int(np.floor(a)) + 1)
-        E.append(np.arange(max(s0, 0), min(s1, nC)))
+        e = np.arange(max(s0, 0), min(s1, nC)); E.append(e[~inrec[e]])
     E = [e for e in E if len(e)]; nq_total += len(E)
+    if not E: continue
     evu = np.zeros(nC, bool)
     for e in E: evu[e] = True
+    other = ~evu & ~inrec
     age = nC - 1 - np.arange(nC); abin = np.minimum((age * 10) // max(nC, 1), 9)
     c = CHG.astype(float).copy(); c[~np.isfinite(c)] = np.nanmedian(c)
     cbin = np.searchsorted(np.quantile(c, [1 / 3, 2 / 3]), c, side='right'); stratum = abin * 3 + cbin
-    recent = (arr >= 0) & (ext < 0) & img
     t = np.nonzero(ext >= 0)[0]; ex = ext[t].astype(np.int64); life = (ext[t] - arr[t]).astype(int); n = len(t); sec_t = arr[t].astype(np.int64)
     vals = {r: [] for r in RULES}
     for li in M['store_layers']:
@@ -108,34 +111,35 @@ for fz in files:
             for nm, s_ in scores.items(): mem[nm] = replay_end(s_, ex, cap, nC)[1]
             mem['spread_random'] = spread(sec_t, N, nC, RNG.random(n)); mem['spread_score'] = spread(sec_t, N, nC, U)
             for nm in RULES:
-                k = t[mem[nm]]; k = k[img[k]]
-                cnt = np.bincount(arr[k], minlength=nC)[:nC] + np.bincount(arr[recent], minlength=nC)[:nC]
+                k = t[mem[nm]]; txt_share = float((~img[k]).mean()); k = k[img[k]]
+                cnt = np.bincount(arr[k], minlength=nC)[:nC]
                 row = []
                 for thr in (1, 4):
                     kept = (cnt >= thr).astype(float)
                     sm = np.full(30, np.nan)
-                    for s_ in np.unique(stratum[~evu]): sm[s_] = kept[(~evu) & (stratum == s_)].mean()
+                    for s_ in np.unique(stratum[other]): sm[s_] = kept[other & (stratum == s_)].mean()
                     cov = np.mean([kept[e].mean() for e in E]); mat = np.nanmean([np.nanmean(sm[stratum[e]]) if np.isfinite(sm[stratum[e]]).any() else np.nan for e in E])
                     row += [cov, mat]
-                row.append(cnt[evu].mean() / max(cnt[~evu].mean(), 1e-9))   # tokens per evidence second / per other second
+                row.append(cnt[evu].mean() / max(cnt[other].mean(), 1e-9))   # tokens per evidence second / per other second
+                row.append(txt_share)
                 vals[nm].append(row)
                 cc = np.bincount(cell[k], minlength=int(cell.max()) + 1); corner[nm].append(np.sort(cc)[-5:].sum() / max(cc.sum(), 1))
     per_video[v] = {nm: np.mean(vals[nm], axis=0) for nm in RULES}
     print(f'{v}: done, {len(E)} questions, nC {nC}, evidence seconds {int(evu.sum())}', flush=True)
 
-V = sorted(per_video); X = {nm: np.array([per_video[v][nm] for v in V]) for nm in RULES}   # videos x [cov1, mat1, cov4, mat4, density]
+V = sorted(per_video); X = {nm: np.array([per_video[v][nm] for v in V]) for nm in RULES}   # videos x [cov1, mat1, cov4, mat4, density, text share]
 def boot(d):
     i = RNG.integers(0, len(d), (NBOOT, len(d))); m = d[i].mean(1); return float(d.mean()), float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
 P = print
 dm = [c_['drop_match'] for c_ in checks]; ok = min(dm) >= 0.999
 P(f'\nvideos {len(V)}, questions with a span <= {EVMAX} s: {nq_total}, units {len(checks)}; mean over videos (each video = mean over its units and questions)')
 P(f'CHECK replay of the current score vs logged drops: min {min(dm):.5f} -> {"pass" if ok else "FAIL: nothing below is decided"}; memory size per unit median {np.median([c_["N"] for c_ in checks]):.0f}')
-P(f'  {"rule":14s} {"kept>=1":>8s} {"matched":>8s} {"gain [95% CI]":>24s} {"kept>=4":>8s} {"matched":>8s} {"gain":>7s} {"density ev/other":>16s} {"top-5 cells":>11s}')
+P(f'  {"rule":14s} {"kept>=1":>8s} {"matched":>8s} {"gain [95% CI]":>24s} {"kept>=4":>8s} {"matched":>8s} {"gain":>7s} {"density ev/other":>16s} {"top-5 cells":>11s} {"text share":>10s}')
 G = {}
 for nm in RULES:
     x = X[nm]; g1 = boot(x[:, 0] - x[:, 1]); G[nm] = g1
     P(f'  {nm:14s} {x[:, 0].mean():8.3f} {x[:, 1].mean():8.3f} {g1[0]:+8.3f} [{g1[1]:+.3f}, {g1[2]:+.3f}] {x[:, 2].mean():8.3f} {x[:, 3].mean():8.3f} '
-      f'{(x[:, 2] - x[:, 3]).mean():+7.3f} {x[:, 4].mean():16.3f} {np.mean(corner[nm]):11.3f}')
+      f'{(x[:, 2] - x[:, 3]).mean():+7.3f} {x[:, 4].mean():16.3f} {np.mean(corner[nm]):11.3f} {x[:, 5].mean():10.3f}')
 P('differences in evidence seconds kept (>= 1 token), video-level bootstrap:')
 D_ = {}
 for a_, b_ in [('current', 'spread_random'), ('current', 'random'), ('spread_score', 'spread_random'), ('spread_score', 'current')] + \
