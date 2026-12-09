@@ -171,22 +171,22 @@ ol.steps{margin:10px 0 0;padding-left:22px}ol.steps li{margin:8px 0}
 <h2>Order of work, and what the recheck found</h2>
 <div class="two">
 <div class="box"><h3>Order</h3><ol class="steps">
-<li><s>Push tickets and scripts to <code>dev</code></s> (done 2026-12-05); claim run ids (T009: ovo-166 claimed); smoke T009; independent code review.</li>
-<li>T009 (≈ 2 GPU-h, 20 videos), with T007 (must finish before T003) and the T008 data check alongside (no GPU).</li>
-<li>T012 screens the window rules on the T009 log; up to 3 become T009b streams inside the T004 job.</li>
-<li>Smoke and review T003, T004, T006; run them (about 88–120 GPU-h).</li>
+<li><s>Push tickets and scripts to <code>dev</code></s> (done 2026-12-05); <s>smoke T009; independent code review</s> (done 2026-12-06, no bug in the logs).</li>
+<li><s>T009 (≈ 2 GPU-h, 20 videos)</s> (run done; report to write); T007 blocked (authors’ repo empty); <s>T008 data check</s> (below the stop line; the team ran LongVideoBench instead).</li>
+<li><s>T012 screens the window rules on the T009 log</s> (done 2026-12-08): rank settles, half-life and per head run as streams inside the T004 job.</li>
+<li><s>Smoke T004</s> (passed 2026-12-08); T004 full run queued 2026-12-09 (≈ 59 GPU-h). T014 first-option check queued (≈ 3 GPU-h). Smoke and review T003, T006 next.</li>
 <li>T010, T011 and T013 analyses on their outputs (no GPU).</li>
 <li>T005 (9B, 40 GPU-h) and T008 (MLVU, about 30) with the winning window.</li>
 </ol><p class="note">Total about 160–195 GPU-h. Plans above 50 GPU-h need a human's approval; each ticket was approved on its own.</p></div>
 <div class="box"><h3>Recheck findings</h3><ul>
-<li><b>T004 should wait for T009 and T012.</b> Window rules are only fairly compared inside one job, so T009b streams join T004; T004 may grow from 8 to up to 14 streams (about 75 GPU-h).</li>
+<li><b>T004 should wait for T009 and T012.</b> Window rules are only fairly compared inside one job, so T009b streams join T004. <i>Done 2026-12-08: 11 streams, ≈ 59 GPU-h (approved).</i></li>
 <li><b>Window grid changed to doubling steps: 1, 2, 4, 8, 16 s</b> (was 1, 3, 30 s and a running sum). Attention falls off roughly exponentially, so each step tests the same relative change; 30 s had no measured basis. (The running sum was dropped as "already lost on 9B"; corrected 2026-12-08: only normalised or decayed sums were run, so the raw H2O-style sum is back in T004.) T012 simulates 1–8 s on the T009 log; a point that ranks tokens almost like the current method (overlap ≥ 0.95) may be dropped before the GPU run.</li>
 <li>T005's stream list is now base, own chunk, and the T004 / T009b winner(s) (set after T004).</li>
 <li>T008 should add the winning window as a fourth stream (about +10 GPU-h).</li>
 <li>T006 times only the current score; add the winner later (minutes).</li>
 <li>Every ticket now states its claim, the expected result, and what each outcome means. T005 runs only if a better window is found (else −40 GPU-h); T008 stops if MLVU has fewer than ~500 long-video questions; T011 step 2 has a negative prior (read-time bias lost 55, ovo-150).</li>
 <li>T013's bonus sits in a stage the prior check blocks at level 1 (seven old 9B failures): it must be argued as a structural change, or that line closed first.</li>
-<li>Nothing is committed yet; all scripts still need smoke runs and an independent review.</li>
+<li><b>New 2026-12-09:</b> 2B picks option A far more often than the truth on long videos (the team’s LongVideoBench runs, #10). T014 checks whether it is the 2B model or the read code, on 2B and 9B; T004 started without waiting (its answers are redone if T014 finds a read-code bug).</li>
 </ul></div>
 </div>
 </div></section>
@@ -253,7 +253,7 @@ const M=[
  {id:'w1',g:0,name:'1 s',span:[0,2],say:'Own second <b>plus the next 1 s</b>, the same for every token. T004 tests the doubling grid 1, 2, 4, 8, 16 s.'},
  {id:'w2',g:0,name:'2 s',span:[0,3],say:'Own second <b>plus the next 2 s</b> (T004 grid).'},
  {id:'w4',g:0,name:'4 s',span:[0,5],say:'Own second <b>plus the next 4 s</b> (T004 grid).'},
- {id:'w8',g:0,name:'8 s',span:[0,9],say:'Own second <b>plus the next 8 s</b>, just short of the current window. If it ranks tokens almost like the current method, T004 may skip it (T012 checks).'},
+ {id:'w8',g:0,name:'8 s',span:[0,9],say:'Own second <b>plus the next 8 s</b>, just short of the current window. T012 found it keeps exactly the same memory as the current method (the recent window is 8 s), so T004 dropped it.'},
  {id:'cur',g:0,name:'Current (8 s)',span:[0,MAXW],say:'The method in the paper: everything while the token is in the recent window, <b>exactly 8 s</b> (ovo-166); the score is fixed when it leaves. Not a grid point: its length is set by the window, not chosen.'},
  {id:'w16',g:0,name:'16 s',span:[0,17],say:'Own second <b>plus the next 16 s</b>, past the recent window into the store: the one long window in T004. A token dropped at the 10-s cut-off never gets the rest.'},
  {id:'resc',g:0,name:'Rescore by newest',span:[NOW-1,NOW],say:'Only the <b>newest chunk</b> counts, replacing the old score each second (LiveVLM-style timing; T004).'},
@@ -296,7 +296,7 @@ const ro=new ResizeObserver(draw);ro.observe(s);
 const ST=[
  {n:'Arrive and encode',w:'The chunk is encoded and enters the recent window.',stops:[['run','Encoding context 9 s to unlimited','ovo-80, 82, 84'],['out','Segment soft tokens','segment path, blocked']]},
  {n:'Score',w:'Later frames attend to the token; that attention is its score.',stops:[['run','Later-use attention (current)','ovo-70, 150'],['run','DeltaS state-change score','ovo-156: −50'],['plan','REFOCUS-style focusing','T009 check'],['plan','Count only other content','T012 screen']]},
- {n:'First-impression window X',w:'How long the score keeps adding. The main question of the paper.',x:1,stops:[['run','Age-divided / halved every 300 s','ovo-155: −192 / −88'],['plan','Fixed: own chunk, 1, 2, 4, 8, 16 s, rescore; H2O-style running sum','T004'],['plan','Attention fade, half-life, rank settles, per head','T009 → T012 → T009b'],['plan','Best window on 9B','T005']]},
+ {n:'First-impression window X',w:'How long the score keeps adding. The main question of the paper.',x:1,stops:[['run','Age-divided / halved every 300 s','ovo-155: −192 / −88'],['plan','Fixed: own chunk, 1, 2, 4, 8, 16 s, rescore; H2O-style running sum','T004'],['plan','Half-life, rank settles, per head (fade dropped at the screen)','T012 screen → T004'],['plan','Best window on 9B','T005']]},
  {n:'Ranking at the cut-off',w:'When a chunk leaves the recent window, tokens compete for store slots.',stops:[['run','Random / newest only','ovo-150: −79 / −182'],['hold','Rarity bonus for crowded moments','T013'],['out','Subject and band-rerank bonuses','PR #1, no reliable gain']]},
  {n:'Stored memory',w:'Kept tokens compete again every second and can still be dropped.',stops:[['run','Per head vs shared; layer placement','ovo-157, 159'],['run','Smaller memory 4K / 2K','ovo-158: −2 / −39'],['plan','Is the evidence still stored?','T010']]},
  {n:'Question-time read',w:'The question reads prefix, store and recent window; nothing is added.',stops:[['run','Read-time bias by score','ovo-150: −55'],['plan','How much memory a question uses','T011 step 1'],['hold','Read only the covering windows','T011 step 2']]}
@@ -319,7 +319,7 @@ const R=[
  ['X = 16 s / rescore by newest','LC3',T('T004'),no('only the winning X'),no('as left'),no('as left')],
  ['X = running sum, H2O-style (raw, never frozen)','LC3',T('T004'),no('only the winning X'),no('as left'),no('as left')],
   ['X = 30 s (dropped from T004)','LC3',no('30 s had no measured basis'),'—','—','—'],
- ['X = attention fade, own half-life, rank settles, per head (up to 3, each with a random-length control)','LC3',T('T009','→ T012 screen → T009b in the T004 job'),T('T008','winner only'),no('as left'),no('as left')],
+ ['X = own half-life, rank settles, per head (passed the T012 screen; fade did not)','LC3',T('T004','in the same job as the fixed windows'),T('T008','winner only'),no('as left'),no('as left')],
  ['Score keeps adding, divided by age','LC3',v('496','32.0%','ovo-155'),no('lost by 192'),no('lost on LVBench'),no('as left')],
  ['Score halved every 300 s','LC3',v('600','38.7%','ovo-155'),no('lost by 88'),no('lost on LVBench'),no('as left')],
  ['Later-Use Memory at M = 4,096 / 2,048','LC5',v('685 / 648','44.2 / 41.8%','ovo-158'),no('memory size is not a claim'),no('as left'),no('as left')],
@@ -336,22 +336,23 @@ document.getElementById('res').innerHTML=R.map(r=>r[0]==='g'?`<tr class="grp"><t
 const P={Must:'p-must',High:'p-high',Medium:'p-med',Low:'p-del',Hold:'p-hold',Deleted:'p-del',Done:'p-med'};
 const IP='In progress, Bryan (with Claude)';
 const TK=[
- ['T009','How does attention to a token change over its first ~10 s? Smooth or jumpy, split among copies, different per token','LC3 window','Must','In progress, Bryan (with Claude): 20-video run 36210037 submitted 2026-12-07; independent review running alongside','≈ 2','—','T009_attention_course_check.md'],
- ['T004','Window sweep on 2B LVBench: own chunk, 1, 2, 4, 8, 16 s, current (8 s), H2O-style running sum, rescore; plus another video’s memory','LC3 window','Must',IP+': scripts ready; should wait for T009 and T012','49 (43 without the 8-s copy of current)','T009, T012','T004_window_sweep_2b.md'],
+ ['T009','How does attention to a token change over its first ~10 s? Smooth or jumpy, split among copies, different per token','LC3 window','Must','In progress, Bryan (with Claude): run 36210037 done, review done (no rerun); report to write','≈ 2','—','T009_attention_course_check.md'],
+ ['T004','Window sweep on 2B LVBench, 11 streams: own chunk, 1, 2, 4, 16 s, current (8 s), H2O-style running sum, rescore, and the per-token rules rank settles, half-life, per head; plus another video’s memory','LC3 window','Must',IP+': smoke passed; full run 36506538 queued 2026-12-09','59','T012','T004_window_sweep_2b.md'],
  ['T003','9B main table in one job: Later-Use, Random, newest only, DeltaS, another video’s memory','evaluation','Must',IP+': scripts ready, smoke next','43','T007','T003_9b_main_table_one_job.md'],
  ['T010','Is the evidence still in memory when the question is read, compared with a random span?','LC6 question','Must',IP+': logging added to T003–T005 scripts','0','T003, T004','T010_evidence_kept_at_question.md'],
- ['T007','Does our DeltaS match the authors’ public code?','evaluation','Must','Incomplete: not started','0','—','T007_deltas_code_check.md'],
- ['T012','Screen new window rules (own half-life, rank settles, per head, other content) on the T009 log','LC3 window','High',IP+': analysis ready','0','T009','T012_x_candidates_screening.md'],
- ['T005','Does the best window also win on 9B LVBench?','LC3 window','High','Incomplete: runs only if T004 / T009b find a better window; else deleted','40','T004','T005_window_confirm_9b.md'],
- ['T008','MLVU, videos ≥ 20 min, 2B: Later-Use, Random, DeltaS (+ winning X)','evaluation','High','Incomplete: data check not started','≈ 30','—','T008_mlvu_long_2b.md'],
+ ['T007','Does our DeltaS match the authors’ public code?','evaluation','Must','Incomplete: blocked, authors’ repo empty (2026-12-07)','0','—','T007_deltas_code_check.md'],
+ ['T012','Screen new window rules (own half-life, rank settles, per head, other content) on the T009 log','LC3 window','High',IP+': screen done 2026-12-08; 3 rules run in T004','0','T009','T012_x_candidates_screening.md'],
+ ['T005','Does the best window also win on 9B LVBench?','LC3 window','High','Incomplete: runs only if T004 finds a better window; else deleted','40','T004','T005_window_confirm_9b.md'],
+ ['T008','MLVU, videos ≥ 20 min, 2B: Later-Use, Random, DeltaS (+ winning X)','evaluation','High','Incomplete: data check done, below the stop line; LongVideoBench run by the team instead','≈ 30','—','T008_mlvu_long_2b.md'],
  ['T006','Cost of scoring: seconds per chunk and peak memory, 2B and 9B','evaluation','High',IP+': script ready','2','—','T006_scoring_cost.md'],
  ['T011','How much of the memory does a question use? (coverage bound on the memory that survives)','LC6 question','Medium',IP+': capture added to T004; step 2 on hold','0 (step 2 ≈ 3)','T004','T011_question_time_trick.md'],
  ['T013','Does a small part of the video take over the store? Rarity bonus only if so','LC4 ranking','Medium',IP+': screen ready; step 2 on hold','0 (step 2 ≈ 5.5)','T004','T013_rarity_bonus_screening.md'],
- ['T009b','Question-answering run of the screened window rules, each with a random-length control','LC3 window','Hold','Incomplete: written after T012','≈ 5.5 per stream','T012',''],
+ ['T014','Why do 2B reads pick the first option on long videos? 2B vs 9B, the 2B tables’ read vs the older read, 10 long LVBench videos','evaluation','Must',IP+': smoke passed; full run queued 2026-12-09','≈ 3','—','T014_first_option_check.md'],
+ ['T009b','Question-answering run of the screened window rules','LC3 window','Deleted','Deleted 2026-12-08: folded into T004 (fixed windows 2 / 4 s serve as controls)','—','T012',''],
  ['D1–D7','Memory sizes for X; separate 2B content control; 2B Random in all layers; SnapKV; Video-MME rerun; object or forget-gate windows; PR #1 bonuses','various','Deleted','Deleted 2026-12-04/05: not a claim, covered elsewhere, or no reliable gain','—','—','']
 ];
 const GH='https://github.com/RenaGao/streaming_memory_training/blob/dev/tasks/';
-const ISS={"T009": 3, "T004": 4, "T003": 5, "T007": 6, "T010": 7, "T012": 8, "T005": 9, "T008": 10, "T006": 11, "T011": 12, "T013": 13};
+const ISS={"T009": 3, "T004": 4, "T003": 5, "T007": 6, "T010": 7, "T012": 8, "T005": 9, "T008": 10, "T006": 11, "T011": 12, "T013": 13, "T014": 15};
 let fil='All';
 const chips=document.getElementById('chips'), tk=document.getElementById('tk');
 const cats=['All','Must','High','Medium','Low','Hold','Deleted'];

@@ -2,7 +2,7 @@
 
 Status: **In progress by Bryan (with Claude)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **Must** · Category (token life cycle): **LC3 first-impression window**
-Stage: **approved by Bryan 2026-12-04; streams changed 2026-12-08 (11 streams, ≈ 59 GPU-h, approved by Bryan); scripts written, not yet smoke-tested or reviewed.** Experiment id: **ovo-162** (claim it in
+Stage: **approved by Bryan 2026-12-04; streams changed 2026-12-08 (11 streams, ≈ 59 GPU-h, approved by Bryan); smoke 36468125 passed 2026-12-08 (all checks; per-token windows 2.4 / 3.3 / 5.3 s); independent review not done; full run 36506538 (array 0-35) queued 2026-12-09, at Bryan's request before T014 (ovo-167) reports. If T014 finds a bug in the read code, the answers are redone.** Experiment id: **ovo-162** (claim it in
 `experiments/RUNNING.md` before submitting). Proposer: Bryan (with Claude). Evaluation only, no training. Follow-up on 9B: T005.
 
 
