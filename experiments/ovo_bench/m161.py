@@ -12,7 +12,11 @@ Extra read on the base stream:
            score (n = own count, or all if the donor has fewer, own targets then thinned evenly), kept in time order, keys re-rotated from
            the donor's positions to the own stored positions (m78lib.rot_keys); prefix, recent window and Gated DeltaNet state stay own.
 Q (question only) read as before. Smoke checks (first video of each job): stream150(base) == stream100 bitwise; other read with the own store
-as donor == base read (all questions, original order). Original m156 docstring follows."""
+as donor == base read (all questions, original order).
+Added 2026-12-11 after the independent review (reviews/161_review.md), before any run: a shifted self read (own store as donor, its positions
+moved by 500 and its keys pre-rotated by 500, so the swap must rotate them back): same answer on all smoke questions and letter scores within
+0.1; a failed smoke check exits with an error. Also written per video: <video>.store.npz (T010: the second of every entry in memory at
+question time). The m156 docstring below describes the 2B layout; on 9B the layer list comes from the model config (store in 3/7/11/15). Original m156 docstring follows."""
 """ovo-156 (2026-11-21, no training, no segments): DeltaS (arXiv 2609.27470) ported to the 2B stream framework, full LVBench (103 videos,
 1,549 q). Code = m155.py with only: the variant list, a 'deltas' retention mode and no extra masked reads. Four streams per video, same job:
   base   = B1 (frozen later-use score, top-k per (layer, KV head), store in layers 3/7/11 at 2x, 15/19/23 prefix + window)
@@ -239,6 +243,16 @@ def one(v):
                 if FIRST[0]:
                     dself = torch.load(f'{DD}/{v}.pt'); o_, _ = read_other(cache, lay, st, S, dself, qs, mp, SID, tag='self'); del dself
                     SM['other_self_eq_base'] = f"{sum(int(o_[(i, 'self@o0')] == LG[i]['base@o0']) for i in qs)}/{len(qs)}"
+                    # review 161: a zero-shift self read cannot catch a wrong re-rotation; shifted self read: donor positions + SHIFT and
+                    # keys pre-rotated by + SHIFT, so other_kv must rotate them back by - SHIFT (same answer, letter scores within bf16 rounding)
+                    dsh = torch.load(f'{DD}/{v}.pt'); SHIFT = 500
+                    for j_ in list(dsh['K']):
+                        Kj = dsh['K'][j_].to(DEV); dl = torch.full((3, Kj.shape[2]), SHIFT, device=DEV, dtype=torch.long)
+                        dsh['K'][j_] = torch.cat([m90lib.m78lib.rot_keys(Kj[:, h:h + 1], dl) for h in range(Kj.shape[1])], 1).cpu(); dsh['pos'][j_] = dsh['pos'][j_] + SHIFT
+                    o_, _ = read_other(cache, lay, st, S, dsh, qs, mp, SID, tag='shift'); del dsh
+                    SM['other_shift_eq_base'] = f"{sum(int(np.argmax(o_[(i, 'shift@o0')]) == np.argmax(LG[i]['base@o0'])) for i in qs)}/{len(qs)}"
+                    SM['other_shift_maxdiff'] = float(max(np.max(np.abs(np.asarray(o_[(i, 'shift@o0')], float) - np.asarray(LG[i]['base@o0'], float))) for i in qs))
+                if dpr is not None and not os.path.exists(f'{DD}/{dpr}.pt'): print('WARNING: donor file missing, no other read for', v, flush=True)   # review 161
                 if dpr is not None and os.path.exists(f'{DD}/{dpr}.pt'):
                     o_, info = read_other(cache, lay, st, S, torch.load(f'{DD}/{dpr}.pt'), qs, mp, SID); SM['other_donor'] = dpr; SM['other_n'] = info
                     for (i, key), val in o_.items(): LG[i][key] = val
@@ -254,7 +268,9 @@ def one(v):
                             for k in range(4): LG[i][f'{tag}@o{k}'] = rd(cache, mp, SID[(i, k)])
                     finally: BIAS.clear()
             del cache, oscr; torch.cuda.empty_cache()
-        if FIRST[0]: SM['pass'] = bool(SM['stream150_base_eq_stream100'] and SM['C_zero_bias_eq_base'] == f'{len(qs)}/{len(qs)}' and SM['other_self_eq_base'] == f'{len(qs)}/{len(qs)}'); print('CHECK', json.dumps(SM), flush=True); FIRST[0] = False
+        if FIRST[0]: SM['pass'] = bool(SM['stream150_base_eq_stream100'] and SM['C_zero_bias_eq_base'] == f'{len(qs)}/{len(qs)}' and SM['other_self_eq_base'] == f'{len(qs)}/{len(qs)}'
+                                     and SM['other_shift_eq_base'] == f'{len(qs)}/{len(qs)}' and SM['other_shift_maxdiff'] < 0.1); print('CHECK', json.dumps(SM), flush=True); FIRST[0] = False
+        if not SM.get('pass', True): sys.exit(3)   # a failed check ends the job with an error: the full run waits on afterok of the smoke job
     np.savez_compressed(f'{OD}/{v}.store.tmp.npz', **{f'{n_}__{k_}': a_ for n_, d_ in STK.items() for k_, a_ in d_.items()}); os.replace(f'{OD}/{v}.store.tmp.npz', f'{OD}/{v}.store.npz')   # T010
     rows = [dict(kind='q', id=i, video=v, task=QALL[i]['task'], gt=QALL[i]['gt'], nC=nC, lg=LG[i]) for i in qs]
     vrow = dict(kind='video', video=v, nC=nC, P=P, mp=mp, sec=tim, old_per_layer=LAY, smoke=SM, gb_peak=round(torch.cuda.max_memory_allocated() / 1e9, 1), gpu=GPU, job=JOB, node=NODE, total=round(time.time() - t0, 1))
