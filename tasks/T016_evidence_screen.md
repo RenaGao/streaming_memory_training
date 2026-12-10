@@ -63,6 +63,7 @@ Analysis `an170.py` (CPU), per question and unit, video tokens only (prefix and 
 | is the per-token target meaningful? | median evidence enrichment of question attention >= 2 | below 2: the full-cache 2B question does not look at its evidence; step 2 numbers are descriptive only |
 | score vs even spread, on what the question reads | CI of current - even spread (random inside) on attention kept: above 0 / below 0 / across 0 | above 0: the score keeps what the question reads better than spreading, even if it covers fewer seconds |
 | does it go with answers? | attention kept, questions the full cache answers right vs wrong (descriptive) | — |
+| is there room for a better score? (added 2026-12-10, before the full run; Bryan: "please do") | current attention kept <= 0.50 (mean over videos) | <= 0.50: room; open a CPU-only ticket (T017) replaying 4 variants on the T009 log against this target: fewer votes from ages 1-2 s, each cell's usual attention subtracted, a rarity bonus in time at 2 strengths; one accuracy run only if a variant keeps >= 0.03 more attention than current with CI above 0, and only after asking the humans. > 0.50: little room; no new scoring ticket, one sentence in report 170 |
 ≈ 2-3 GPU-h (20 videos, full cache, 4 reads per question).
 
 ## 5. Deliverables

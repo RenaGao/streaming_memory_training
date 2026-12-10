@@ -148,6 +148,9 @@ dec = dict(target_meaningful=bool(evm >= 2), score_vs_spread=('score keeps more'
 P('RULES (T016 section 4b, written 2026-12-10 before the run):')
 P(f'  per-token target meaningful (median evidence enrichment >= 2): {dec["target_meaningful"]}{"" if dec["target_meaningful"] else " -> numbers below are descriptive only"}')
 P(f'  current score vs even spread on attention kept: {dec["score_vs_spread"]}')
+cur_k = float(X['current'][:, 0].mean()); dec['room_for_better_score'] = bool(cur_k <= 0.50)
+P(f'  room for a better score (current attention kept {cur_k:.3f} <= 0.50, added 2026-12-10 before the full run): {dec["room_for_better_score"]}'
+  f'{" -> CPU-only scoring ticket (T017)" if dec["room_for_better_score"] else " -> no new scoring ticket"}')
 out = 'smoke_question_reads.json' if MAXV else 'question_reads.json'
 json.dump(dict(per_video={v: {nm: per_video[v][nm].tolist() for nm in RULES} for v in V}, checks=checks, diffs=D_, enrichment=[(a, float(b)) for a, b in enr],
                decisions=dec), open(f'{DQ}/{out}', 'w'), indent=1)
