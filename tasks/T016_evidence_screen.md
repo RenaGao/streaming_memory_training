@@ -49,8 +49,11 @@ independent review before the run; rules written before it.
 ## 4b. Step 2 code, checks and rules (written 2026-12-10 before the run; experiment id **ovo-170**)
 Code `ovo_bench/m170.py` + `m170.slurm`: full-KV stream (m100lib.stream100, facl 1, no limit, as m152 'full'); reads rd at 4 orders;
 at the original order a read-only hook records per store layer (3/7/11) and KV head the question's attention on every token
-(`results/r170/<video>.qatt.npz`). Smoke (shortest video, 2 questions): no removals; cache length = tokens = T009 log tokens; read with
-the hook equals the read without; captured rows sum to query heads x suffix tokens (rel. err < 1e-3). Independent review before the run.
+(`results/r170/<video>.qatt.npz`). Smoke (shortest video, 2 questions): cache length = tokens; every token's chunk and type equal the T009 log; read with
+the hook equals the read without; captured rows sum to query heads x suffix tokens (rel. err < 1e-3). Independent review before the run. Review 2026-12-10 (`reviews/170_review.md`): blocking: the streamed full cache recomputes the score attention over the whole
+cache every chunk (far too slow on 2-h videos) -> cache built with m90lib.full_encode (as ovo-115); should fix: the row-sum check cannot
+fail -> added a check that captured weights x values equal the read's attention output; the T009 check passed when the log was missing
+-> now fails, and compares every token's chunk and image/text type. All fixed before the smoke run.
 Analysis `an170.py` (CPU), per question and unit, video tokens only (prefix and question tokens left out):
 - read tokens = the top 1% of image tokens by the question's attention; attention kept = share of the question's attention on image
   tokens that falls on tokens a memory keeps; read tokens kept = share of read tokens kept. Memories as step 1 (same replay).
