@@ -56,7 +56,7 @@ for l in open('data/lvb_full_stream.jsonl'):
     q = json.loads(l); Q[q['id']] = q
 RULES = ['current', 'random', 'spread_random', 'spread_score', 'rank_settles', 'halflife', 'per_head', 'w1', 'w2', 'w4']
 per_video = {}; checks = []; enr = []; byok = collections.defaultdict(list); nq_total = 0
-files = sorted(f for f in glob.glob(f'{DQ}/*.qatt.npz') if 'smoke' not in f)
+files = sorted(f for f in glob.glob(f'{DQ}/*.qatt.npz') if 'smoke' not in os.path.basename(f))
 if MAXV: files = files[:MAXV]
 for fq in files:
     v = os.path.basename(fq)[:-len('.qatt.npz')]
