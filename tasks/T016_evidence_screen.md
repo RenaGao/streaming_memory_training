@@ -46,5 +46,21 @@ from the question tokens onto every video token at the storing layers. Gives a p
 within and outside the evidence seconds); step 1's memories are then scored on how many of those tokens they keep. Smoke check and
 independent review before the run; rules written before it.
 
+## 4b. Step 2 code, checks and rules (written 2026-12-10 before the run; experiment id **ovo-170**)
+Code `ovo_bench/m170.py` + `m170.slurm`: full-KV stream (m100lib.stream100, facl 1, no limit, as m152 'full'); reads rd at 4 orders;
+at the original order a read-only hook records per store layer (3/7/11) and KV head the question's attention on every token
+(`results/r170/<video>.qatt.npz`). Smoke (shortest video, 2 questions): no removals; cache length = tokens = T009 log tokens; read with
+the hook equals the read without; captured rows sum to query heads x suffix tokens (rel. err < 1e-3). Independent review before the run.
+Analysis `an170.py` (CPU), per question and unit, video tokens only (prefix and question tokens left out):
+- read tokens = the top 1% of image tokens by the question's attention; attention kept = share of the question's attention on image
+  tokens that falls on tokens a memory keeps; read tokens kept = share of read tokens kept. Memories as step 1 (same replay).
+- target check: share of the question's attention on its evidence seconds / their share of image tokens (enrichment).
+| Question | Rule | Meaning |
+|---|---|---|
+| is the per-token target meaningful? | median evidence enrichment of question attention >= 2 | below 2: the full-cache 2B question does not look at its evidence; step 2 numbers are descriptive only |
+| score vs even spread, on what the question reads | CI of current - even spread (random inside) on attention kept: above 0 / below 0 / across 0 | above 0: the score keeps what the question reads better than spreading, even if it covers fewer seconds |
+| does it go with answers? | attention kept, questions the full cache answers right vs wrong (descriptive) | — |
+≈ 2-3 GPU-h (20 videos, full cache, 4 reads per question).
+
 ## 5. Deliverables
 Report `reports/169_<date>_evidence_screen.md`, ledger row (diagnostic), comment on #18.
