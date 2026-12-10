@@ -70,3 +70,5 @@ id,ovo-158,LC5 stored memory,memory sizes
 id,ovo-159,LC5 stored memory,layer allocation
 id,ovo-166,LC3 first-impression window,T009 attention log + T012 window-rule screen
 id,ovo-168,LC2 scoring signal,T015 highest-scoring tokens of the later-use score
+id,ovo-167,evaluation and controls,T014 first-option check
+id,ovo-169,LC5 stored memory,T016 evidence screen step 1

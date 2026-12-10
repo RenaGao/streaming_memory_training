@@ -1,6 +1,6 @@
 # T014 — Why do 2B reads pick the first option so often on long videos? (2B vs 9B, new vs older read)
 
-Status: **In progress by Bryan (with Claude): full run queued 2026-12-09**  (one of: In progress by <name> · Incomplete · Deleted · Done)
+Status: **Done (ovo-167, reports/167_2026-12-10_first_option_check.md): 2B model limit, not a read-code bug**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **Must** · Category (token life cycle): **evaluation, controls and diagnosis**
 Stage: **approved by Bryan 2026-12-09 ("please do"); smoke passed on 2B and 9B; independent review skipped (Bryan: "the smoke test is
 enough"); full run 2B 36500799, 9B 36500800 (arrays 0-1) queued under punim0478.** Experiment id: **ovo-167**. Proposer: Bryan (with Claude).
@@ -35,8 +35,8 @@ ties, letter probability, top token not a letter, new-vs-older agreement, slot-A
 |---|---|---|
 | smoke 2B (shortest pick, 2 q) | 36468571 | CHECK pass; L40S, ≈ 2 min per stream |
 | smoke 9B | 36468572 | CHECK pass; A100 80 GB, ≈ 4.5 min per stream |
-| full 2B | 36500799 (0-1) | queued |
-| full 9B | 36500800 (0-1) | queued |
+| full 2B | 36500799 (0-1) | done; slot A 59.7% over 4 orders |
+| full 9B | 36500800 (0-1) | done; slot A 17.9%; reads agree 98-99% |
 Note: a 60-min video is 441,704 tokens, above the 262,144 the model was trained on (tokenizer warning). Recorded as a possible factor.
 
 ## 4. Resources
