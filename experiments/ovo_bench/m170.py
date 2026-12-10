@@ -91,6 +91,7 @@ def one(v):
         SM['qcap_read_eq'] = f"{SM['qcap_read_eq']}/{len(qs)}"
         SM['pass'] = bool(SM['cache_len_eq_T'] and SM['arr_eq_t009_log'] and SM['qcap_read_eq'] == f'{len(qs)}/{len(qs)}' and rs_err < 1e-3 and SM['out_maxrel'] < 2e-2)
         print('CHECK', json.dumps(SM), flush=True); FIRST[0] = False
+        if not SM['pass']: sys.exit(3)   # a failed check ends the job with an error: the full run waits on afterok of the smoke job
     stem = os.path.basename(v).split('.')[0]
     np.savez_compressed(f'{OD}/{stem}.qatt.tmp.npz', **QZ); os.replace(f'{OD}/{stem}.qatt.tmp.npz', f'{OD}/{stem}.qatt.npz')
     rows = [dict(kind='q', id=i, video=v, task=QALL[i].get('task'), gt=QALL[i]['gt'], realtime=QALL[i]['realtime'], nC=nC, lg=LG[i]) for i in qs]
