@@ -66,6 +66,7 @@ from "any stored entries in those slots". Tests: the main claim's 9B rows; no ch
 2. Independent code review (AGENTS.md §4.4): someone who did not write `m161.py` compares it with `m156.py` and `ovo_stream4.py`
    (`other_store`). Needs a human to start it.
 3. The 9B Later-Use Memory count should be close to ovo-70 B1 (874 / 1,549); a gap above ~2 points means the pipelines differ.
+4. Added 2026-12-11 after the review (before any run): shifted self read `other_shift_eq_base` 3/3 and `other_shift_maxdiff` < 0.1 (own store as donor with positions moved by 500 and keys pre-rotated by 500: the swap must undo a real shift). Review: `reviews/161_review.md` (ready after fixes; nothing blocking). Smoke 36627571; full run 36629070 queued with afterok on the smoke job.
 
 ## 7. Resources
 - Estimate: ovo-66b rate (0.096 GPU-h per video per stream) × 4 streams × 103 videos ≈ **40 GPU-h**, plus 32 base re-streams
