@@ -2,7 +2,7 @@
 
 Status: **In progress by Bryan (with Claude)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **Must** · Category (token life cycle): **evaluation, controls and diagnosis**
-Stage: **approved by Bryan 2026-12-04; scripts written, not yet smoke-tested.** Experiment id: **ovo-161** (claim it in
+Stage: **approved by Bryan 2026-12-04; started 2026-12-11 (Bryan: "this is important, we should start asap"): T007 no longer blocks it, DeltaS runs from the team's re-implementation (ovo-156 `DSorig`) and the paper notes that the authors' code is not public (their repository was empty on 2026-12-07); smoke and independent review before the full run.** Experiment id: **ovo-161** (claim it in
 `experiments/RUNNING.md` before submitting). Proposer: Bryan (with Claude). Evaluation only, no training.
 
 
@@ -18,7 +18,7 @@ content (another video's memory in the same slots loses accuracy).
 | Later-Use ≈ Random (interval includes 0) | the score's advantage is small at 9B; the claim becomes size-dependent | report as is; ask both humans before changing the claim |
 | DeltaS ≥ Later-Use | either DeltaS is stronger at 9B or our DeltaS differs from the authors' | check T007's note first; then report |
 | other video ≈ own video | the stored entries are not what answers the questions | stop: the method's premise fails; humans decide |
-**Order.** T007 (DeltaS code check) must finish first, so the DeltaS stream in this job is the right one.
+**Order.** T007 (DeltaS code check) must finish first, so the DeltaS stream in this job is the right one. *Changed 2026-12-11 (Bryan): T007 is blocked (empty repository), so the job runs with the team's re-implementation; if the authors publish code, T007 compares it afterwards and only the DeltaS row would be rerun.*
 
 ## 1. Why (proposer's explanation)
 The 9B column of the paper's main LVBench table (Table 1) combines several jobs from an older pipeline (a store in all layers, one
@@ -77,4 +77,5 @@ Report `reports/161_<date>_9b_main_table_one_job.md`; ledger row; table: rows = 
 [95% video-level bootstrap], questions flipped each way; paper Table 1 9B column and the content-control sentence updated.
 
 ## 9. Decisions still open
-- Who starts the independent code review.
+- Who starts the independent code review: Claude starts it 2026-12-11 (Bryan asked to start T003 asap), as for ovo-166 / ovo-170.
+- Runs under punim0478 (`smt_dev` checkout, `T001/models/Qwen3.5-9B`); job files take path overrides (2026-12-11, as m162.slurm), defaults unchanged.
