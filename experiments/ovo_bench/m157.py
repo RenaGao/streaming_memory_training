@@ -86,10 +86,25 @@ ap.add_argument('--kv-no-shared-all', action='store_true',
                 help='For visual_shared: disable cross-layer/head shared ranking (per-head ablation).')
 ap.add_argument('--kv-facl', default='',
                 help='For visual_shared: optional colon-separated layer budget factors summing to sum(FACL), e.g. 2:3:1:0:0:0.')
+ap.add_argument('--kv-gate-vnorm', action='store_true',
+                help='For visual_shared: shorthand for --kv-gate-pow 1.0 --kv-vnorm-pow 1.0 (gate_vn).')
+ap.add_argument('--kv-gate-pow', type=float, default=kv_algo.DEFAULT_GATE_POW,
+                help='For visual_shared: exponent on mean(sigmoid(q_gate)) query weight. Default 0.0 (off).')
+ap.add_argument('--kv-vnorm-pow', type=float, default=kv_algo.DEFAULT_VNORM_POW,
+                help='For visual_shared: exponent on leaving-token ||V||_2 weight. Default 0.0 (off).')
+ap.add_argument('--kv-snorm-pow', type=float, default=kv_algo.DEFAULT_SNORM_POW,
+                help='For visual_shared: exponent on soft recent-window attention renormalization (e.g. 0.5 for gvn_sn05). Default 0.0 (off).')
+ap.add_argument('--mcq-cal-log', action='store_true',
+                help='Optional inference-side MCQ calibration logging (orthogonal to KV retention): record per-question neutral-option prior logits (q_cal_na/opt/emp) without altering raw logits.')
 ap.add_argument('--kv-smoke-all', action='store_true', help='With --smoke, run base plus all kv methods in one process.')
 args = ap.parse_args()
 if args.alpha < 0:
     raise SystemExit('alpha must be >= 0; alpha 0 keeps the paper later-use score')
+KV_GATE_POW = 1.0 if args.kv_gate_vnorm and args.kv_gate_pow == 0.0 else float(args.kv_gate_pow)
+KV_VNORM_POW = 1.0 if args.kv_gate_vnorm and args.kv_vnorm_pow == 0.0 else float(args.kv_vnorm_pow)
+KV_SNORM_POW = float(args.kv_snorm_pow)
+if KV_GATE_POW < 0 or KV_VNORM_POW < 0 or KV_SNORM_POW < 0:
+    raise SystemExit('kv-gate-pow / kv-vnorm-pow / kv-snorm-pow must be >= 0')
 if args.kv_smoke_all and not args.smoke:
     raise SystemExit('--kv-smoke-all requires --smoke N')
 if args.kv_smoke_all and args.kv_algo != 'base':
@@ -98,8 +113,9 @@ if args.kv_algo != 'base' and args.kv_smoke_all:
     raise SystemExit('internal flag conflict')
 sys.argv = [sys.argv[0]]
 from m104lib import *
+from memc3 import _rope as _KV_ROPE
 import m100lib, inspect
-OD = f'{B}/{args.outdir}'; os.makedirs(OD, exist_ok=True)
+OD = args.outdir if os.path.isabs(args.outdir) else f'{B}/{args.outdir}'; os.makedirs(OD, exist_ok=True)
 REUSE = args.reuse_baselines.strip()
 if REUSE and not os.path.isabs(REUSE):
     REUSE = f'{B}/{REUSE}'
@@ -168,7 +184,9 @@ def _enable_kv(name, mode, ids=None):
         kv_algo.enable(SUB.RETS, use, SUB.RETSC, tau=args.kv_merge_tau, cov_frac=args.kv_cov_frac,
                        ada_lo=args.kv_ada_lo, ada_hi=args.kv_ada_hi,
                        nonvis_scale=args.kv_nonvis_scale, sink_tokens=args.kv_sink_tokens,
-                       shared_all=(not args.kv_no_shared_all), facl=KV_FACL, ids=ids, vtok=VTOK)
+                       shared_all=(not args.kv_no_shared_all), facl=KV_FACL, ids=ids, vtok=VTOK,
+                       gate_pow=KV_GATE_POW, vnorm_pow=KV_VNORM_POW, snorm_pow=KV_SNORM_POW,
+                       lm=lm, rope_fn=_KV_ROPE)
     return use
 def load_baseline(v):
     fp = f'{REUSE}/{v}.jsonl'
@@ -211,7 +229,7 @@ def one(v):
     frames_arr = V.arr if NEED_FRAMES else None
     V.arr = None
     S = build_gpu(Bc); S['ks'] = Bc['ks']; nC = len(S['spans']); P = S['P']; mp = maxpos(S, nC - 1); tim = {'prep': 0.0}; VCc = vision_all(S); tim['prep'] = round(time.time() - t0, 1)
-    qs = qof(v)[:args.smoke] if args.smoke else qof(v); LG = {i: {} for i in qs}; SM = {'segments': 0, 'alpha': args.alpha, 'subject_mode': args.subject_mode, 'kv_algo': KV_ALGO if not KV_SMOKE_ALL else 'all', 'kv_nonvis_scale': args.kv_nonvis_scale, 'kv_sink_tokens': args.kv_sink_tokens, 'kv_shared_all': (not args.kv_no_shared_all), 'kv_facl': KV_FACL}; LAY = {}; OVR = {}; KVSTAT = {}
+    qs = qof(v)[:args.smoke] if args.smoke else qof(v); LG = {i: {} for i in qs}; QCAL = {i: {} for i in qs}; SM = {'segments': 0, 'alpha': args.alpha, 'subject_mode': args.subject_mode, 'kv_algo': KV_ALGO if not KV_SMOKE_ALL else 'all', 'kv_nonvis_scale': args.kv_nonvis_scale, 'kv_sink_tokens': args.kv_sink_tokens, 'kv_shared_all': (not args.kv_no_shared_all), 'kv_facl': KV_FACL, 'kv_gate_pow': KV_GATE_POW, 'kv_vnorm_pow': KV_VNORM_POW, 'kv_snorm_pow': KV_SNORM_POW, 'mcq_cal_log': bool(args.mcq_cal_log)}; LAY = {}; OVR = {}; KVSTAT = {}
     if REUSE:
         SM['reused_baselines'] = REUSE
         base_lg, base_v = load_baseline(v)
@@ -236,6 +254,9 @@ def one(v):
         for name in ('base', 'Brand', 'Brec'):
             OVR[name] = ovr0.get(name, 0)
     SID = {(i, k): suffix(rot(QALL[i], k), post_q) for i in qs for k in range(4)}
+    QCAL_SID = ({i: {nm: suffix(dict(question=QALL[i]['question'], options=[opt] * 4), post_q)
+                     for nm, opt in (('na', 'N/A'), ('opt', 'Option'), ('emp', ''))}
+                 for i in qs} if args.mcq_cal_log else {})
     nsched = [min(MBUD, S['spans'][k_][1]) for k_ in range(nC)]; nsec = [0] * nC
     subj = None
     with torch.no_grad():
@@ -270,6 +291,8 @@ def one(v):
                     del c0; torch.cuda.empty_cache()
             for i in qs:
                 for k in range(4): LG[i][f'{name}@o{k}'] = rd(cache, mp, SID[(i, k)])
+                if args.mcq_cal_log and name in ('base', 'Bsub'):
+                    QCAL[i][name] = {nm: rd(cache, mp, QCAL_SID[i][nm]) for nm in ('na', 'opt', 'emp')}
             del cache; torch.cuda.empty_cache()
         if KV_SMOKE_ALL:
             SM['same_store_size'] = bool('base' in LAY and all(_same_budget(LAY[n], LAY['base'], n) for n in kv_algo.ALGOS))
@@ -295,7 +318,15 @@ def one(v):
             else:
                 SM['pass'] = bool(SM['score_eq_stream100'] and SM['subject_alpha0_eq_stream100'] and SM['same_store_size'] and all(x <= 0 for x in OVR.values()))
             print('CHECK', json.dumps(SM, default=str), flush=True); FIRST[0] = False
-    rows = [dict(kind='q', id=i, video=v, task=QALL[i]['task'], gt=QALL[i]['gt'], nC=nC, lg=LG[i]) for i in qs]
+    rows = []
+    for i in qs:
+        rw = dict(kind='q', id=i, video=v, task=QALL[i]['task'], gt=QALL[i]['gt'], nC=nC, lg=LG[i])
+        if args.mcq_cal_log and QCAL[i]:
+            rw['q_cal'] = QCAL[i]
+            pri = QCAL[i].get('Bsub') or QCAL[i].get('base')
+            if pri:
+                rw['q_cal_na'], rw['q_cal_opt'], rw['q_cal_emp'] = pri['na'], pri['opt'], pri['emp']
+        rows.append(rw)
     vrow = dict(kind='video', video=v, nC=nC, P=P, mp=mp, sec=tim, old_per_layer=LAY, subject=subj, smoke=SM, kv_algo=SM['kv_algo'], kv_stats=KVSTAT, gb_peak=round(torch.cuda.max_memory_allocated() / 1e9, 1), gpu=GPU, job=JOB, node=NODE, total=round(time.time() - t0, 1))
     with open(f'{OD}/{v}.jsonl.tmp', 'w') as fo:
         for r_ in rows + [vrow]: fo.write(json.dumps(r_, default=str) + '\n')

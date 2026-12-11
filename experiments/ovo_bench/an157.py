@@ -5,11 +5,18 @@ and Bsub = Later-Use + subject bonus, or a --kv-algo method when the jsonl recor
 Every row vs base, video-clustered bootstrap (10,000, seed 0).
 Prints nothing numeric when results/r157/lvb has no jsonl yet.
 """
-import os, sys, json, glob, collections
+import os, sys, json, glob, collections, argparse
 B = os.environ.get('SMT_ROOT', '/data/gpfs/projects/punim2888/InteractionMEM-TTT') + '/experiments/ovo_bench'
 # Optional custom result dir (e.g. results/r157_yolo). Default remains results/r157.
 # Accept either the parent (.../r157_yolo) or the lvb subdir (.../r157_yolo/lvb).
-_arg = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('AN157_RESULTS', f'{B}/results/r157')
+_ap = argparse.ArgumentParser(add_help=True)
+_ap.add_argument('results_dir', nargs='?', default=os.environ.get('AN157_RESULTS', f'{B}/results/r157'))
+_ap.add_argument('--debias', action='store_true',
+                 help='Append optional MCQ slot-bias diagnostics (lsum, causal/LOO mean debiasing, and q_ens3 if logged).')
+_ap.add_argument('--cal-alpha', type=float, default=0.6,
+                 help='Scaling factor alpha for q_ens3 per-question neutral-option calibration (default 0.6).')
+_args = _ap.parse_args()
+_arg = _args.results_dir
 if not os.path.isabs(_arg):
     _arg = os.path.join(B, _arg)
 R = os.path.abspath(_arg)
@@ -79,6 +86,102 @@ for nm, OR in (('original option order', [0]), ('mean of 4 cyclic orders', [0, 1
         x = vec(k, OR); d = '–' if k == 'base' else fm(boot(x - b0))
         P(f'| {lab} | {x.sum():.1f} | {100 * x.sum() / len(ids):.2f}% | {d} |')
     P('')
+if _args.debias:
+    P('## Optional MCQ slot-bias diagnostics (inference-side, orthogonal to KV retention)\n')
+    P('`lsum` and `causal_o0`/`LOO_o0` are applied identically to every row (including `base`) to separate true KV quality from MCQ position bias.\n')
+    by_v = collections.defaultdict(list)
+    for idx_q, qid in enumerate(ids):
+        by_v[Q[qid]['video']].append(idx_q)
+    v_order = sorted(by_v)
+
+    def _lsum_vec(k):
+        out = np.zeros(len(ids), dtype=np.float64)
+        for j, qid in enumerate(ids):
+            tot = np.zeros(4, dtype=np.float64)
+            for o in range(4):
+                lg = Q[qid]['lg'][f'{k}@o{o}']
+                for orig in range(4):
+                    tot[orig] += lg[(orig - o) % 4]
+            out[j] = 1.0 if am(tot) == Q[qid]['gt'] else 0.0
+        return out
+
+    def _o0_bias_vec(k, mode):
+        v_sum = {v: np.sum([Q[ids[j]]['lg'][f'{k}@o0'] for j in by_v[v]], axis=0) for v in v_order}
+        v_cnt = {v: len(by_v[v]) for v in v_order}
+        tot_s = sum(v_sum.values()); tot_c = sum(v_cnt.values())
+        vb = {}
+        if mode == 'loo':
+            for v in v_order:
+                m = (tot_s - v_sum[v]) / max(1, tot_c - v_cnt[v])
+                vb[v] = m - m.mean()
+        else:
+            cs = np.zeros(4, dtype=np.float64); cc = 0
+            for v in v_order:
+                vb[v] = (cs / cc - (cs / cc).mean()) if cc > 0 else np.zeros(4, dtype=np.float64)
+                cs = cs + v_sum[v]; cc += v_cnt[v]
+        out = np.zeros(len(ids), dtype=np.float64)
+        for j, qid in enumerate(ids):
+            b = vb[Q[qid]['video']]
+            gt = Q[qid]['gt']
+            out[j] = np.mean([int(am(np.asarray(Q[qid]['lg'][f'{k}@o{o}']) - b) == (gt - o) % 4) for o in range(4)])
+        return out
+
+    def _qens_for(qid, k):
+        row = Q[qid]
+        qc = (row.get('q_cal') or {}).get(k)
+        if isinstance(qc, dict) and all(t in qc for t in ('na', 'opt', 'emp')):
+            arr = (np.asarray(qc['na'], float) + np.asarray(qc['opt'], float) + np.asarray(qc['emp'], float)) / 3.0
+            return arr - arr.mean()
+        if k == 'Bsub' and all(f'q_cal_{t}' in row for t in ('na', 'opt', 'emp')):
+            arr = (np.asarray(row['q_cal_na'], float) + np.asarray(row['q_cal_opt'], float) + np.asarray(row['q_cal_emp'], float)) / 3.0
+            return arr - arr.mean()
+        return None
+
+    b_ls = _lsum_vec('base'); b_cs = _o0_bias_vec('base', 'causal'); b_lo = _o0_bias_vec('base', 'loo')
+    P('| read | `lsum` (Δ vs base) | `causal_o0` 4-cyc (Δ vs debiased base) | `LOO_o0` 4-cyc (Δ vs debiased base) |')
+    P('|---|---:|---:|---:|')
+    for k, lab in ROWS:
+        ls = _lsum_vec(k); cs = _o0_bias_vec(k, 'causal'); lo = _o0_bias_vec(k, 'loo')
+        d_ls = '–' if k == 'base' else fm(boot(ls - b_ls))
+        d_cs = '–' if k == 'base' else fm(boot(cs - b_cs))
+        d_lo = '–' if k == 'base' else fm(boot(lo - b_lo))
+        P(f'| {lab} | {ls.sum():.1f} ({d_ls}) | {cs.sum():.2f} / {100*cs.sum()/len(ids):.2f}% ({d_cs}) | {lo.sum():.2f} / {100*lo.sum()/len(ids):.2f}% ({d_lo}) |')
+    P('')
+    cal_rows = [(k, lab) for k, lab in ROWS if all(_qens_for(qid, k) is not None for qid in ids)]
+    if cal_rows:
+        alp = float(_args.cal_alpha)
+        cal_vecs = {}
+        cal_a0 = {}
+        for k, _ in cal_rows:
+            cal_v = np.zeros(len(ids), dtype=np.float64)
+            a0 = 0
+            for j, qid in enumerate(ids):
+                b = alp * _qens_for(qid, k)
+                gt = Q[qid]['gt']
+                preds = [am(np.asarray(Q[qid]['lg'][f'{k}@o{o}']) - b) for o in range(4)]
+                if preds[0] == 0:
+                    a0 += 1
+                cal_v[j] = np.mean([int(preds[o] == (gt - o) % 4) for o in range(4)])
+            cal_vecs[k] = cal_v
+            cal_a0[k] = a0
+        has_base_cal = 'base' in cal_vecs
+        P(f'### Per-question neutral-option calibration (`q_ens3@{alp:g}`, zero labels, zero option rotation)\n')
+        if has_base_cal:
+            P('| read | raw 4-cyc | `q_ens3` 4-cyc (acc) | Δ vs own raw [95% CI] | Δ vs calibrated base [95% CI] | `A0` (%) |')
+            P('|---|---:|---:|---|---|---:|')
+        else:
+            P('| read | raw 4-cyc | `q_ens3` 4-cyc (acc) | Δ vs own raw [95% CI] | `A0` (%) |')
+            P('|---|---:|---:|---|---:|')
+        for k, lab in cal_rows:
+            raw_v = vec(k, [0, 1, 2, 3])
+            cal_v = cal_vecs[k]
+            a0 = cal_a0[k]
+            if has_base_cal:
+                d_cb = '–' if k == 'base' else fm(boot(cal_v - cal_vecs['base']))
+                P(f'| {lab} | {raw_v.sum():.2f} | {cal_v.sum():.2f} ({100*cal_v.sum()/len(ids):.2f}%) | {fm(boot(cal_v - raw_v))} | {d_cb} | {a0} ({100*a0/len(ids):.1f}%) |')
+            else:
+                P(f'| {lab} | {raw_v.sum():.2f} | {cal_v.sum():.2f} ({100*cal_v.sum()/len(ids):.2f}%) | {fm(boot(cal_v - raw_v))} | {a0} ({100*a0/len(ids):.1f}%) |')
+        P('')
 sm = [x.get('smoke') for x in V.values() if x.get('smoke')]
 P('Smoke check on the first video of a job: ' + json.dumps(sm[:1]))
 if V:
@@ -92,5 +195,6 @@ if V:
         P('KV-algo stats on the last finished video: ' + json.dumps(kvs[-1], default=str))
 P(f'Total single-video time {sum(x.get("total", 0.0) for x in V.values()) / 3600:.2f} hours')
 os.makedirs(R, exist_ok=True)
-open(f'{R}/an157_out.md', 'w').write('\n'.join(OUT) + '\n')
+_out_name = 'an157_debias_out.md' if _args.debias else 'an157_out.md'
+open(f'{R}/{_out_name}', 'w').write('\n'.join(OUT) + '\n')
 print('\n'.join(OUT))

@@ -40,10 +40,18 @@ patched loop is a no-op around the original top-C eviction, so ``base`` /
                  (default 8; 8-16 pin the opening prompt header when P=0),
                  and (by default, ``shared_all=True``) sum leaving later-use
                  scores ``u_j`` across all active store layers and KV heads so
-                 every unit selects the same aligned tokens. Optionally accepts
-                 ``facl`` (e.g. ``2:3:1:0:0:0``) with the exact same total sum
-                 as ``m100lib.FACL`` to shift capacity toward Layer 7 without
-                 enlarging total KV bytes.
+                 every unit selects the same aligned tokens. Optionally accepts:
+                 - ``facl`` (e.g. ``2:3:1:0:0:0``) with the exact same total sum
+                   as ``m100lib.FACL`` to shift capacity across store layers;
+                 - ``gate_pow`` (default 0.0) to weight each sampled query's
+                   attention by Qwen3.5's output gate ``mean(sigmoid(g))**gate_pow``
+                   (reusing the gate half already produced by ``q_proj``);
+                 - ``vnorm_pow`` (default 0.0) to multiply leaving token scores by
+                   ``||v_j||_2**vnorm_pow`` before shared aggregation (``gate_pow=1,
+                   vnorm_pow=1`` is ``gate_vn``);
+                 - ``snorm_pow`` (default 0.0) for soft recent-window softmax
+                   renormalization ``sub / sum(sub)**snorm_pow`` (with ``gate_vn``
+                   and ``snorm_pow=0.5``, this is ``gvn_sn05``).
 
 Hyperparameters are stored on RETS and can be overridden from m157 CLI flags.
 Run ``python kv_algo.py`` for CPU unit tests (no checkpoint, no GPU).
@@ -66,11 +74,15 @@ DEFAULT_ADA_HI = 1.5
 DEFAULT_NONVIS_SCALE = 0.0
 DEFAULT_SINK_TOKENS = 8
 DEFAULT_SHARED_ALL = True
+DEFAULT_GATE_POW = 0.0
+DEFAULT_VNORM_POW = 0.0
+DEFAULT_SNORM_POW = 0.0
 SINK_SCORE = 1e6
 MERGE_BATCH = 256
-HOOK_KEYS = ('kv_algo', 'kv_prepare', 'kv_caps', 'kv_rescore', 'kv_select', 'kv_merge',
+HOOK_KEYS = ('kv_algo', 'kv_prepare', 'kv_score_step', 'kv_caps', 'kv_rescore', 'kv_select', 'kv_merge',
              'kv_tau', 'kv_cov_frac', 'kv_ada_lo', 'kv_ada_hi',
              'kv_nonvis_scale', 'kv_sink_tokens', 'kv_shared_all', 'kv_facl',
+             'kv_gate_pow', 'kv_vnorm_pow', 'kv_snorm_pow', 'kv_lm', 'kv_rope', 'kv_query_gate_fn',
              'kv_ids', 'kv_vtok', 'kv_stats')
 
 
@@ -331,6 +343,52 @@ def select_shared_head0(cscr, ctok, cap):
     return idx[None].expand(H, -1)
 
 
+def queries_with_gate(H, li, pos_ids, lm, rope_fn, n=128):
+    """Return (q, gate_w) for n sampled chunk tokens without extra q_proj FLOPs.
+
+    Qwen3.5's q_proj emits (q, gate) concatenated along the last dim; memc3.queries
+    discards gate. Keeping gate gives mean(sigmoid(gate)) per (query_head, token).
+    """
+    attn = lm.layers[li].self_attn
+    h = H[li]
+    L = h.shape[0]
+    sel = torch.randperm(L, device=h.device)[:n]
+    q, g = torch.chunk(attn.q_proj(h[sel]).view(len(sel), -1, attn.head_dim * 2), 2, dim=-1)
+    q = attn.q_norm(q).transpose(0, 1)[None]
+    cos, sin = lm.rotary_emb(h[None, sel], pos_ids[:, :, sel])
+    q, _ = rope_fn(q, q, cos, sin)
+    gw = torch.sigmoid(g.float()).mean(-1).transpose(0, 1)
+    return q, gw
+
+
+def make_score_step_visual_shared(RETS):
+    """Optional per-chunk attention accumulation hook for gate_pow and/or snorm_pow."""
+    def score_step(H, li, pos_slice, K, ruse_j, o, mrec, nprev, NKV, queries_fn, att_fn):
+        gate_p = float(RETS.get('kv_gate_pow', DEFAULT_GATE_POW))
+        snorm_p = float(RETS.get('kv_snorm_pow', DEFAULT_SNORM_POW))
+        if gate_p > 0.0:
+            q_gate_fn = RETS.get('kv_query_gate_fn')
+            if q_gate_fn is not None:
+                qv, gw = q_gate_fn(H, li, pos_slice, n=128)
+            else:
+                qv, gw = queries_with_gate(H, li, pos_slice, RETS['kv_lm'], RETS['kv_rope'], n=128)
+        else:
+            qv = queries_fn(H, li, pos_slice, n=128)
+            gw = None
+        a_ = att_fn(qv, K)
+        if nprev:
+            ix = o + mrec.nonzero().squeeze(1)
+            sub = a_[:, :, ix]
+            if snorm_p > 0.0:
+                denom = sub.sum(-1, keepdim=True).clamp(min=1e-6)
+                sub = sub / (denom if snorm_p == 1.0 else denom.pow(snorm_p))
+            if gw is not None:
+                sub = sub * gw.pow(gate_p).unsqueeze(-1)
+            ruse_j[:, mrec] += sub.sum(1).view(NKV, -1, nprev).sum(1)
+        del a_
+    return score_step
+
+
 def make_prepare_visual_shared(RETS):
     """Score-time visual-only sink suppression + optional cross-layer shared ranking & FACL."""
     vc_custom = {}
@@ -369,8 +427,20 @@ def make_prepare_visual_shared(RETS):
         nv_scale = float(RETS.get('kv_nonvis_scale', DEFAULT_NONVIS_SCALE))
         sink_k = int(RETS.get('kv_sink_tokens', DEFAULT_SINK_TOKENS))
         shared_all = bool(RETS.get('kv_shared_all', DEFAULT_SHARED_ALL))
+        vnorm_p = float(RETS.get('kv_vnorm_pow', DEFAULT_VNORM_POW))
         ids_all = RETS.get('kv_ids')
         vtok_id = RETS.get('kv_vtok')
+        if vnorm_p > 0.0:
+            cache = ctx.get('cache')
+            otok = ctx.get('otok')
+            full_idx = ctx.get('FULL')
+            P_ = int(ctx.get('P', 0))
+            if cache is None or otok is None or full_idx is None:
+                raise RuntimeError('visual_shared vnorm_pow > 0 requires cache, otok, and FULL in ctx')
+            for j in sorted(set(score_layers) | set(target_layers)):
+                r0_ = P_ + int(otok[j].shape[1])
+                vn = cache.layers[full_idx[j]].values[0, :, r0_:r0_ + nf].float().norm(dim=-1).clamp(min=1e-3)
+                ruse[j][:, :nf].mul_(vn.pow(vnorm_p).to(dtype=ruse[j].dtype))
         sink_mask = (lv < sink_k) if sink_k > 0 else None
         if sink_mask is not None and bool(sink_mask.any()):
             st['n_sink_pinned'] = st.get('n_sink_pinned', 0) + int(sink_mask.sum())
@@ -412,7 +482,9 @@ def clear_hooks(RETS):
 def enable(RETS, algo, RETSC=None, tau=DEFAULT_TAU, cov_frac=DEFAULT_COV_FRAC,
            ada_lo=DEFAULT_ADA_LO, ada_hi=DEFAULT_ADA_HI,
            nonvis_scale=DEFAULT_NONVIS_SCALE, sink_tokens=DEFAULT_SINK_TOKENS,
-           shared_all=DEFAULT_SHARED_ALL, facl=None, ids=None, vtok=None):
+           shared_all=DEFAULT_SHARED_ALL, facl=None, ids=None, vtok=None,
+           gate_pow=DEFAULT_GATE_POW, vnorm_pow=DEFAULT_VNORM_POW, snorm_pow=DEFAULT_SNORM_POW,
+           lm=None, rope_fn=None, query_gate_fn=None):
     """Install hooks for one algorithm. ``algo='base'`` clears them."""
     clear_hooks(RETS)
     if not algo or algo == 'base':
@@ -438,17 +510,30 @@ def enable(RETS, algo, RETSC=None, tau=DEFAULT_TAU, cov_frac=DEFAULT_COV_FRAC,
             raise ValueError(f'nonvis_scale must be >= 0, got {nonvis_scale}')
         if int(sink_tokens) < 0:
             raise ValueError(f'sink_tokens must be >= 0, got {sink_tokens}')
+        if float(gate_pow) < 0 or float(vnorm_pow) < 0 or float(snorm_pow) < 0:
+            raise ValueError(f'gate_pow/vnorm_pow/snorm_pow must be >= 0, got {(gate_pow, vnorm_pow, snorm_pow)}')
+        if float(gate_pow) > 0.0 and query_gate_fn is None and (lm is None or rope_fn is None):
+            raise ValueError('visual_shared with gate_pow > 0 requires lm and rope_fn (or query_gate_fn)')
         RETS['kv_nonvis_scale'] = float(nonvis_scale)
         RETS['kv_sink_tokens'] = int(sink_tokens)
         RETS['kv_shared_all'] = bool(shared_all)
         RETS['kv_facl'] = list(facl) if facl is not None else None
+        RETS['kv_gate_pow'] = float(gate_pow)
+        RETS['kv_vnorm_pow'] = float(vnorm_pow)
+        RETS['kv_snorm_pow'] = float(snorm_pow)
+        RETS['kv_lm'] = lm
+        RETS['kv_rope'] = rope_fn
+        RETS['kv_query_gate_fn'] = query_gate_fn
         RETS['kv_ids'] = ids
         RETS['kv_vtok'] = vtok
         RETS['kv_stats'].update(
             nonvis_scale=float(nonvis_scale), sink_tokens=int(sink_tokens),
             shared_all=bool(shared_all), facl=RETS['kv_facl'],
+            gate_pow=float(gate_pow), vnorm_pow=float(vnorm_pow), snorm_pow=float(snorm_pow),
             n_nonvis_suppressed=0, n_sink_pinned=0,
         )
+        if float(gate_pow) > 0.0 or float(snorm_pow) > 0.0:
+            RETS['kv_score_step'] = make_score_step_visual_shared(RETS)
         RETS['kv_prepare'] = make_prepare_visual_shared(RETS)
         if shared_all:
             RETS['kv_select'] = select_shared_head0
@@ -461,11 +546,27 @@ def patch_stream_kv(src):
     Fails loudly if the eviction anchors have moved. With hooks unset the
     selected indices and the gather are the paper top-C path.
     """
+    s_old = ("            a_ = att_(queries(H, li, S['pos'][:, :, a:b], n=128), cache.layers[li].keys)\n"
+             "            if nprev:\n"
+             "                o = P + otok[j].shape[1]; ix = o + mrec.nonzero().squeeze(1)\n"
+             "                ruse[j][:, mrec] += a_[:, :, ix].sum(1).view(NKV, -1, nprev).sum(1)\n"
+             "            del a_")
+    if src.count(s_old) != 1:
+        raise RuntimeError('kv patch: attention-scoring anchor moved')
+    s_new = ("            if RETS.get('kv_score_step'):\n"
+             "                RETS['kv_score_step'](H, li, S['pos'][:, :, a:b], cache.layers[li].keys, ruse[j], P + otok[j].shape[1], mrec, nprev, NKV, queries, att_)\n"
+             "            else:\n"
+             "                a_ = att_(queries(H, li, S['pos'][:, :, a:b], n=128), cache.layers[li].keys)\n"
+             "                if nprev:\n"
+             "                    o = P + otok[j].shape[1]; ix = o + mrec.nonzero().squeeze(1)\n"
+             "                    ruse[j][:, mrec] += a_[:, :, ix].sum(1).view(NKV, -1, nprev).sum(1)\n"
+             "                del a_")
+    src = src.replace(s_old, s_new, 1)
     a = "        ns = int(nsec[k]); carve = (NL * ns + nstore - 1) // nstore; tot = 0\n        for j, li in enumerate(FULL):"
     if src.count(a) != 1:
         raise RuntimeError('kv patch: tot / layer-loop anchor moved')
     prep = ("        ns = int(nsec[k]); carve = (NL * ns + nstore - 1) // nstore; tot = 0\n"
-            "        if RETS.get('kv_prepare'): RETS['kv_prepare'](dict(k=k, cache=cache, otok=otok, oscr=oscr, ruse=ruse, lv=lv, nf=nf, nrec=nrec, P=P, NKV=NKV, FACL=FACL_, vc=vc, base=base, carve=carve, nstore=nstore, st=st))\n"
+            "        if RETS.get('kv_prepare'): RETS['kv_prepare'](dict(k=k, cache=cache, FULL=FULL, otok=otok, oscr=oscr, ruse=ruse, lv=lv, nf=nf, nrec=nrec, P=P, NKV=NKV, FACL=FACL_, vc=vc, base=base, carve=carve, nstore=nstore, st=st))\n"
             "        for j, li in enumerate(FULL):")
     src = src.replace(a, prep, 1)
     old = ("            f = FACL_[j]; capj = 0 if f == 0 else max(0, min(f * base, vc[f]) - carve); nc_ = ctok.shape[1]\n"
@@ -855,6 +956,84 @@ def _self_check():
         cv_ph, lay_vph, st_vph = run(ns1['stream157'], ns1, seed=0, facl=(2, 2))
         check('visual_shared per-head exact per-layer size', [d['old'] for d in lay_vph] == old22)
         check('visual_shared per-head budget', st_vph['over_base_max'] <= 0)
+
+        # gate_vn (gate_pow=1, vnorm_pow=1) and gvn_sn05 (+ snorm_pow=0.5) unit + fake-stream checks
+        def _fake_q_gate(H_, li, pos, n=128):
+            q_ = queries(H_, li, pos, n=n)
+            # Query 0 has near-zero gate (0.01), query 1.. have open gate (0.99)
+            nq_ = q_.shape[2]
+            gw_ = torch.full((q_.shape[1], nq_), 0.99)
+            if nq_ > 0:
+                gw_[:, 0] = 0.01
+            return q_, gw_
+
+        # Direct score_step unit test: gate_pow downweights closed-gate query, snorm_pow normalizes mass
+        RETS_g = {}
+        enable(RETS_g, 'visual_shared', gate_pow=1.0, vnorm_pow=0.0, snorm_pow=0.0, query_gate_fn=lambda H_, li, pos, n=128: (
+            torch.zeros(1, 2, 2, 4), torch.tensor([[0.01, 0.99], [0.01, 0.99]])
+        ))
+        ruse_g = torch.zeros(2, 2)
+        # query 0 attends exclusively to token 0 (weight 1.0); query 1 attends exclusively to token 1 (weight 1.0)
+        def _att_diag(qv, K):
+            a = torch.zeros(2, 2, 2)
+            a[:, 0, 0] = 1.0
+            a[:, 1, 1] = 1.0
+            return a
+        RETS_g['kv_score_step']({}, 0, None, torch.zeros(1, 2, 2, 4), ruse_g, 0, torch.tensor([True, True]), 2, 2, queries, _att_diag)
+        check('gate_pow downweights closed-gate query vs open-gate query',
+              float(ruse_g[0, 1]) > 50.0 * float(ruse_g[0, 0]), ruse_g)
+
+        # Direct snorm_pow=1.0 vs 0.5 test: amplifies low-recent-mass queries without NaN on zero mass
+        RETS_sn = {}
+        enable(RETS_sn, 'visual_shared', gate_pow=0.0, vnorm_pow=0.0, snorm_pow=1.0)
+        ruse_sn = torch.zeros(2, 2)
+        def _att_lowmass(qv, K):
+            a = torch.zeros(2, 2, 4)
+            a[:, 0, 0] = 0.05  # tiny recent mass (rest went to prefix/store)
+            a[:, 0, 1] = 0.05
+            a[:, 1, 0] = 0.0   # exact zero recent mass -> must stay 0, no NaN
+            a[:, 1, 1] = 0.0
+            return a
+        RETS_sn['kv_score_step']({}, 0, None, torch.zeros(1, 2, 4, 4), ruse_sn, 0, torch.tensor([True, True]), 2, 2, lambda H_, li, pos, n=128: torch.zeros(1, 2, 2, 4), _att_lowmass)
+        check('snorm_pow=1 normalizes recent window to 0.5/0.5 and stays finite on zero mass',
+              _finite(ruse_sn) and abs(float(ruse_sn[0, 0]) - 0.5) < 1e-4 and abs(float(ruse_sn[0, 1]) - 0.5) < 1e-4, ruse_sn)
+
+        # Direct vnorm_pow=1.0 test inside visual_shared: tiny ||V|| loses to large ||V||
+        RETS_vn = {}
+        ids_vn = torch.tensor([99, 99, 99, 99], dtype=torch.long)
+        enable(RETS_vn, 'visual_shared', nonvis_scale=0.0, sink_tokens=0, shared_all=True, vnorm_pow=1.0, ids=ids_vn, vtok=99)
+        r_vn0 = torch.tensor([[10.0, 1.0, 1.0, 1.0], [10.0, 1.0, 1.0, 1.0]])
+        V_vn = torch.ones(1, 2, 4, 4)
+        V_vn[0, :, 0, :] = 1e-4  # high u, tiny ||V||
+        V_vn[0, :, 3, :] = 20.0  # low u, huge ||V||
+        c_vn = Cache(4)
+        c_vn.layers[0] = _Layer(torch.zeros(1, 2, 4, 4), V_vn)
+        c_vn.layers[1] = _Layer(torch.zeros(1, 2, 4, 4), V_vn)
+        RETS_vn['kv_prepare'](dict(FACL=[2, 0], FULL=[0, 1], P=0, cache=c_vn,
+                                   otok=[torch.zeros(2, 0, dtype=torch.long), torch.zeros(2, 0, dtype=torch.long)],
+                                   ruse=[r_vn0, torch.zeros(2, 4)], lv=torch.arange(4, dtype=torch.long),
+                                   nf=4, NKV=2, base=10, carve=0, vc={2: 4}))
+        check('visual_shared vnorm_pow boosts high-||V|| token 3 over tiny-||V|| token 0',
+              float(r_vn0[0, 3]) > float(r_vn0[0, 0]), r_vn0[0])
+
+        # End-to-end fake stream: gate_vn and gvn_sn05 preserve exact per-layer budget and finite K/V
+        for tag_e, sp_e in (('gate_vn', 0.0), ('gvn_sn05', 0.5), ('snorm10', 1.0)):
+            gp_e = 0.0 if tag_e == 'snorm10' else 1.0
+            vp_e = 0.0 if tag_e == 'snorm10' else 1.0
+            enable(SUB.RETS, 'visual_shared', SUB.RETSC, nonvis_scale=0.0, sink_tokens=4, shared_all=True,
+                   ids=syn_ids, vtok=99, gate_pow=gp_e, vnorm_pow=vp_e, snorm_pow=sp_e,
+                   query_gate_fn=_fake_q_gate if gp_e > 0 else None)
+            ce, lay_e, st_e = run(ns1['stream157'], ns1, seed=0, facl=(2, 2))
+            check(f'{tag_e} exact per-layer size', [d['old'] for d in lay_e] == old22)
+            check(f'{tag_e} budget over_base_max<=0', st_e['over_base_max'] <= 0, st_e['over_base_max'])
+            check(f'{tag_e} finite K/V', _finite(ce.layers[0].keys) and _finite(ce.layers[0].values))
+
+        # Default visual_shared (gate_pow=vnorm_pow=snorm_pow=0) has kv_score_step unset
+        enable(SUB.RETS, 'visual_shared', SUB.RETSC, nonvis_scale=0.0, sink_tokens=12, shared_all=True, ids=syn_ids, vtok=99)
+        check('default visual_shared leaves kv_score_step unset', SUB.RETS.get('kv_score_step') is None)
+        cv_eq2, _, _ = run(ns1['stream157'], ns1, seed=0, facl=(2, 2))
+        check('default visual_shared bitwise matches pre-extension run',
+              torch.equal(cv_eq2.layers[0].keys, cv_eq.layers[0].keys) and torch.equal(cv_eq2.layers[0].values, cv_eq.layers[0].values))
     finally:
         SUB.RETS.clear()
         SUB.RETS.update(saved)
