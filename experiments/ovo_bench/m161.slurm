@@ -24,4 +24,6 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; hostname
 mkdir -p results/r161/logs
 echo "START $(date +%s)"
 $PY m161.py --part $SLURM_ARRAY_TASK_ID --nparts 32
-echo "END $(date +%s)"
+rc=$?
+echo "END $(date +%s) rc=$rc"
+exit $rc   # a failed check (exit 3) must fail the job, or afterok is met (smoke 36627571)
