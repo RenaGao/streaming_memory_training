@@ -406,6 +406,80 @@ def fig6_2x2_factorial_and_debias(M, out_dir):
     save(fig, out_dir, "fig6_q9b_2x2_and_debias")
 
 
+def fig7_stage2_rootcause(M, out_dir):
+    """Stage 2 Root-Cause Verification (Full 103v, 1,549 Q): Temporal rescue + Pareto stability."""
+    needed = ["q9b_base_8k", "q9b_gvn_sn05_8k", "rc_delim_sall_8k", "rc_asym_l3_8k", "rc_delim_asym_skel15_8k", "q9b_fullkv"]
+    if not all(k in M for k in needed):
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.6))
+
+    # Panel A: Temporal Grounding (65 Q, lsum & 4-cyc) showing Stage 2 rescue
+    ax = axes[0]
+    t_order = [
+        ("q9b_base_8k",             "base\n(8K)",        C_ORANGE),
+        ("q9b_vnorm_only_8k",       "vs+||V||\n(nv=0)",  C_LIGHT),
+        ("q9b_gvn_sn05_8k",         "gvn_sn05\n(nv=0)",  C_GRAY),
+        ("rc_delim_sall_8k",        "delim_\nsall",      C_BLUE),
+        ("rc_asym_l3_8k",           "asym_l3\n(35K u)",  C_TEAL),
+        ("rc_delim_asym_skel15_8k", "delim+asym\n+sk15", C_GREEN),
+        ("q9b_fullkv",              "Full KV\n(ceil)",   C_RED),
+    ]
+    x = np.arange(len(t_order))
+    w = 0.36
+    y_ls = [M[k]["by_task"]["temporal grounding"]["lsum"] for k, _, _ in t_order]
+    y_4c = [M[k]["by_task"]["temporal grounding"]["c4"] for k, _, _ in t_order]
+    cols = [c for _, _, c in t_order]
+    b1 = ax.bar(x - w / 2, y_4c, width=w, color=cols, alpha=0.88, edgecolor="#1F2937", linewidth=0.5, label="4-cyclic")
+    b2 = ax.bar(x + w / 2, y_ls, width=w, color=cols, alpha=0.38, edgecolor=cols, linewidth=1.1, hatch="//", label="lsum")
+    ax.axhline(M["q9b_base_8k"]["by_task"]["temporal grounding"]["lsum"], color=C_ORANGE, linestyle="--", linewidth=1.0, alpha=0.75)
+    for b, v in zip(b1, y_4c):
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.6, f"{v:.1f}", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
+    for b, v in zip(b2, y_ls):
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.6, f"{v:.1f}", ha="center", va="bottom", fontsize=7.4, color="#374151")
+    ax.set_xticks(x)
+    ax.set_xticklabels([lab for _, lab, _ in t_order], fontsize=8.4)
+    ax.set_ylabel("Temporal Grounding Accuracy (%)")
+    ax.set_title("Timestamp Preservation Rescues Temporal Grounding")
+    ax.set_ylim(30, 72)
+    ax.legend(loc="upper left", ncol=2, fontsize=8.4)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    # Panel B: Pareto Frontier — Base Regressions (-reg/825) vs Interaction Noise std(int), sized by q_deb!
+    ax = axes[1]
+    pts = [
+        ("q9b_vs_s8_8k",            "vs_s8",            C_LIGHT,  "o", (-4, +8)),
+        ("q9b_vnorm_only_8k",       "vs+||V||",         C_GRAY,   "s", (+8, +4)),
+        ("q9b_gvn_sn05_8k",         "gvn_sn05",         C_PURPLE, "P", (+8, -10)),
+        ("q9b_sall_8k",             "sall",             C_INDIGO, "D", (+8, -2)),
+        ("q9b_base_nv0_8k",         "base_nv0",         C_ORANGE, "^", (+8, +2)),
+        ("rc_delim_sall_8k",        "delim_sall",       C_BLUE,   "*", (-42, -13)),
+        ("rc_kfskel20_asym_8k",     "kfskel20_asym",    C_TEAL,   "v", (+8, +3)),
+        ("rc_asym_l3_8k",           "asym_l3",          "#047857","h", (+10, +12)),
+        ("rc_delim_asym_skel15_8k", "delim+asym+sk15",  C_GREEN,  "X", (+12, -18)),
+    ]
+    for k, lab, col, mk, (dx, dy) in pts:
+        if k not in M or "fk_decomp" not in M[k]:
+            continue
+        reg = M[k]["fk_decomp"]["regress_11"]
+        si = M[k]["anova"]["std_int"]
+        qd = M[k]["oracle_pct"]
+        sz = 140 if k.startswith("rc_") else 85
+        ax.scatter([reg], [si], color=col, marker=mk, s=sz, edgecolor="#111827", linewidth=0.7, zorder=4)
+        ax.annotate(f"{lab}\n(q_deb {qd:.2f}%)", (reg, si), textcoords="offset points", xytext=(dx, dy),
+                    fontsize=7.6, fontweight="bold" if k.startswith("rc_") else "normal", color="#111827")
+    ax.axhline(M["q9b_fullkv"]["anova"]["std_int"], color=C_RED, linestyle="-.", linewidth=1.2, label=f"Full KV noise ({M['q9b_fullkv']['anova']['std_int']:.3f})")
+    ax.set_xlabel("Regressions on Questions Solved by base_8k (lower is better)")
+    ax.set_ylabel("4-Order Interaction Noise std(int) (lower is better)")
+    ax.set_title("Stage 2 Cuts Regressions in Half & Restores Full-KV Stability")
+    ax.set_xlim(18, 56)
+    ax.set_ylim(0.410, 0.494)
+    ax.legend(loc="upper left", fontsize=8.4)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    save(fig, out_dir, "fig7_q9b_stage2_rootcause")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--summary", default=os.path.join(os.path.dirname(__file__), "..", "data", "summary_q9b_103.json"))
@@ -419,6 +493,7 @@ def main():
     fig4_nonvis_and_coverage(M, args.fig_dir)
     fig5_task_and_duration_breakdown(M, args.fig_dir)
     fig6_2x2_factorial_and_debias(M, args.fig_dir)
+    fig7_stage2_rootcause(M, args.fig_dir)
     print("ALL_FIGURES_DONE")
 
 
