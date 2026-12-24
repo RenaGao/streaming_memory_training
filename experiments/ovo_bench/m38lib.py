@@ -1,6 +1,6 @@
 """ovo-38 shared code: mainstream encoding (as ovo_stream6 full KV: 2 fps, 2 frames per 1-s chunk, 98-112 visual tokens, chunk
 timestamps k+0.25 s, prompt 'ours'), block prefill, answer pass with capture / patch hooks, logit lens, attention mass."""
-import os, sys, json, math, numpy as np
+import os, sys, json, math, inspect, numpy as np
 sys.path.insert(0, os.environ.get('SMT_ROOT', '/data/gpfs/projects/punim2888/InteractionMEM-TTT') + '/experiments/memory_splice')   # SMT_ROOT: repo root (default: the Spartan checkout)
 from memc3 import *            # model, proc, lm, LT, FULL, VTOK, LET, DEV, fwd, build_gpu, maxpos, CAP, apply_rotary_pos_emb
 import torch
@@ -35,11 +35,26 @@ class Vid:
     def frames(self, ks):
         if self.arr is not None: return np.concatenate([self.arr[2 * k:2 * k + 2] for k in ks], 0)
         return self._get(ks)
+def _processor_adds_vision_wrappers():
+    """Detect transformers>=5.17 where replace_video_token adds vision_start/end around video_pad.
+
+    Without stripping the redundant outer wrapper, Qwen3VLProcessor emits two vision_end tokens per
+    chunk, collapsing P=14 -> P=0 and dropping 50% of video chunks in memc.build_gpu().
+    On transformers<=5.5.4 this returns False and build_inp() stays bitwise unchanged.
+    """
+    try:
+        src = inspect.getsource(proc.replace_video_token)
+        return 'vision_start_token' in src and 'vision_end_token' in src
+    except Exception:
+        return False
+_STRIP_OUTER_VISION = _processor_adds_vision_wrappers()
 def build_inp(frames, ks, nC):
     """input for chunks ks (absolute chunk indices, timestamps k+0.25 s); frames = (2*len(ks), H, W, 3)."""
     content = [{'type': 'text', 'text': TXT0}] + [{'type': 'video'}] * len(ks) + [{'type': 'text', 'text': '@@Q@@'}]
     tmpl = proc.apply_chat_template([{'role': 'user', 'content': content}], tokenize=False, add_generation_prompt=True, enable_thinking=False)
     pre, post = tmpl.split('@@Q@@')
+    if _STRIP_OUTER_VISION:
+        pre = pre.replace('<|vision_start|><|video_pad|><|vision_end|>', '<|video_pad|>')
     metas = [VideoMetadata(total_num_frames=2 * nC + 1, fps=2.0, frames_indices=[2 * k, 2 * k + 1], duration=(2 * nC + 1) / 2.0, video_backend='decord') for k in ks]
     inp = dict(proc(text=[pre], videos=[np.ascontiguousarray(frames[2 * j:2 * j + 2]) for j in range(len(ks))], video_metadata=metas, do_sample_frames=False,
                     size={'shortest_edge': 4096, 'longest_edge': 400_000_000}, return_tensors='pt'))

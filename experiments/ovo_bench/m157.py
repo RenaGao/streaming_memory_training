@@ -42,6 +42,7 @@ ap.add_argument('--part', type=int, default=0)
 ap.add_argument('--nparts', type=int, default=1)
 ap.add_argument('--outdir', default='results/r157/lvb')
 ap.add_argument('--smoke', type=int, default=0)
+ap.add_argument('--mbud', type=int, default=0, help='Average KV budget per full-attention layer (default 0 uses m104lib.MBUD=8192; e.g. 4096 or 2048).')
 ap.add_argument('--videos', default='', help='Optional comma-separated video IDs to evaluate instead of --part/--nparts.')
 ap.add_argument('--reuse-baselines', default='', help='Directory of finished jsonl (e.g. results/r157_base/lvb). If set, only Bsub is run and base/Brand/Brec logits are copied.')
 ap.add_argument('--kv-algo', choices=['base'] + list(kv_algo.ALGOS), default='base',
@@ -166,7 +167,7 @@ def one(v):
     t0 = time.time(); V = Vid(v, all_frames=True); assert V.nC == need[v]; Bc = build_inp(V.arr, list(range(V.nC)), V.nC)
     V.arr = None
     S = build_gpu(Bc); S['ks'] = Bc['ks']; nC = len(S['spans']); P = S['P']; mp = maxpos(S, nC - 1); tim = {'prep': 0.0}; VCc = vision_all(S); tim['prep'] = round(time.time() - t0, 1)
-    qs = qof(v)[:args.smoke] if args.smoke else qof(v); LG = {i: {} for i in qs}; QCAL = {i: {} for i in qs}; SM = {'segments': 0, 'kv_algo': KV_ALGO if not KV_SMOKE_ALL else 'all', 'kv_nonvis_scale': args.kv_nonvis_scale, 'kv_sink_tokens': args.kv_sink_tokens, 'kv_shared_all': (not args.kv_no_shared_all), 'kv_facl': KV_FACL, 'kv_gate_pow': KV_GATE_POW, 'kv_vnorm_pow': KV_VNORM_POW, 'kv_snorm_pow': KV_SNORM_POW, 'mcq_cal_log': bool(args.mcq_cal_log)}; LAY = {}; OVR = {}; KVSTAT = {}
+    qs = qof(v)[:args.smoke] if args.smoke else qof(v); LG = {i: {} for i in qs}; QCAL = {i: {} for i in qs}; mbud_use = int(args.mbud) if args.mbud > 0 else MBUD; SM = {'segments': 0, 'mbud': mbud_use, 'kv_algo': KV_ALGO if not KV_SMOKE_ALL else 'all', 'kv_nonvis_scale': args.kv_nonvis_scale, 'kv_sink_tokens': args.kv_sink_tokens, 'kv_shared_all': (not args.kv_no_shared_all), 'kv_facl': KV_FACL, 'kv_gate_pow': KV_GATE_POW, 'kv_vnorm_pow': KV_VNORM_POW, 'kv_snorm_pow': KV_SNORM_POW, 'mcq_cal_log': bool(args.mcq_cal_log)}; LAY = {}; OVR = {}; KVSTAT = {}
     if REUSE:
         SM['reused_baselines'] = REUSE
         base_lg, base_v = load_baseline(v)
@@ -194,7 +195,7 @@ def one(v):
     QCAL_SID = ({i: {nm: suffix(dict(question=QALL[i]['question'], options=[opt] * 4), post_q)
                      for nm, opt in (('na', 'N/A'), ('opt', 'Option'), ('emp', ''))}
                  for i in qs} if args.mcq_cal_log else {})
-    nsched = [min(MBUD, S['spans'][k_][1]) for k_ in range(nC)]; nsec = [0] * nC
+    nsched = [min(mbud_use, S['spans'][k_][1]) for k_ in range(nC)]; nsec = [0] * nC
     with torch.no_grad():
         for name, mode in VARS:
             kv_algo.RETS.update(mode=mode)
