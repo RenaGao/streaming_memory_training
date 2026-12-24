@@ -77,12 +77,18 @@ DEFAULT_SHARED_ALL = True
 DEFAULT_GATE_POW = 0.0
 DEFAULT_VNORM_POW = 0.0
 DEFAULT_SNORM_POW = 0.0
+DEFAULT_DELIM_ONLY = False
+DEFAULT_ASYM_L3 = False
+DEFAULT_KF_SKEL = 0.0
+DEFAULT_KF_VIS = 16
 SINK_SCORE = 1e6
 MERGE_BATCH = 256
 HOOK_KEYS = ('kv_algo', 'kv_prepare', 'kv_score_step', 'kv_caps', 'kv_rescore', 'kv_select', 'kv_merge',
              'kv_tau', 'kv_cov_frac', 'kv_ada_lo', 'kv_ada_hi',
              'kv_nonvis_scale', 'kv_sink_tokens', 'kv_shared_all', 'kv_facl',
              'kv_gate_pow', 'kv_vnorm_pow', 'kv_snorm_pow', 'kv_lm', 'kv_rope', 'kv_query_gate_fn',
+             'kv_delim_only', 'kv_delim_ids', 'kv_asym_l3',
+             'kv_kf_skel', 'kv_kf_vis', 'kv_chunk_of', 'kv_kf_skel_mask',
              'kv_ids', 'kv_vtok', 'kv_stats')
 
 # Shared retention state read by the patched stream157 loop.
@@ -379,6 +385,98 @@ def select_shared_head0(cscr, ctok, cap):
     return idx[None].expand(H, -1)
 
 
+def build_kf_skeleton_maps(spans, ids, vtok_id, delim_ids, k_vis=DEFAULT_KF_VIS):
+    """Precompute per-token chunk index and causal Timestamped Keyframe Skeleton mask.
+
+    For each chunk span [a, b):
+      - delim_ids (e.g. <|vision_start|>, <|vision_end|>) are excluded from the skeleton.
+      - Non-visual, non-delimiter tokens (exact '<t.2 seconds>' timestamps) are kept intact.
+      - Up to k_vis spatially-strided visual tokens from [a, b) are added to form a coherent
+        timestamped keyframe snapshot.
+    Returns (chunk_of, kf_skel_mask) tensors on the same device as ``ids``.
+    """
+    ids_cpu = ids.detach().cpu()
+    N = int(ids_cpu.numel())
+    chunk_of = torch.full((N,), -1, dtype=torch.long)
+    kf_skel_mask = torch.zeros(N, dtype=torch.bool)
+    dset = tuple(int(x) for x in (delim_ids or ()))
+    vt = int(vtok_id)
+    for c, (a, b) in enumerate(spans):
+        chunk_of[a:b] = c
+        seg = ids_cpu[a:b]
+        is_vis = (seg == vt)
+        is_delim = torch.zeros_like(is_vis)
+        for did in dset:
+            is_delim |= (seg == did)
+        is_ts = (~is_vis) & (~is_delim)
+        kf_skel_mask[a:b] = is_ts
+        vis_pos = torch.nonzero(is_vis, as_tuple=False).squeeze(-1)
+        nv = int(vis_pos.numel())
+        if nv > 0 and k_vis > 0:
+            if nv <= k_vis:
+                chosen = vis_pos
+            else:
+                idx = torch.linspace(0, nv - 1, steps=int(k_vis)).round().long().unique()
+                chosen = vis_pos[idx]
+            kf_skel_mask[a + chosen] = True
+    return chunk_of.to(device=ids.device), kf_skel_mask.to(device=ids.device)
+
+
+def select_kf_skeleton(cscr, ctok, cap, chunk_of, kf_skel_mask, skel_frac=0.15, k_vis=DEFAULT_KF_VIS, share_heads=False):
+    """Causal Timestamped Keyframe Skeleton + Later-Use detail retention (100% GPU vectorized).
+
+    Protects up to floor(skel_frac * cap) slots across uniform causal temporal bins
+    (one intact timestamped keyframe per bin), then fills remaining slots by top-u score.
+    """
+    H, N = cscr.shape
+    cap = int(cap)
+    device = cscr.device
+    if cap <= 0 or N == 0:
+        return torch.zeros(H, 0, dtype=torch.long, device=device)
+    k = min(cap, N)
+    if k == N:
+        return torch.arange(N, device=device)[None].expand(H, -1)
+    skel_budget = int(float(skel_frac) * cap)
+    if skel_budget <= 0:
+        return select_shared_head0(cscr, ctok, cap) if share_heads else cscr.topk(k, dim=1).indices
+    tokens_per_kf = max(1, 10 + int(k_vis))
+    n_bins = max(1, skel_budget // tokens_per_kf)
+
+    def _pick_row(scores_1d, tok_1d):
+        ch = chunk_of[tok_1d]
+        is_sk = kf_skel_mask[tok_1d] & (ch >= 0)
+        if bool(is_sk.any()):
+            sk_ch = ch[is_sk]
+            c_max = int(sk_ch.max().item()) + 1
+            uniq_c, counts = torch.unique(sk_ch, return_counts=True)
+            if c_max <= n_bins:
+                bins = uniq_c
+            else:
+                bins = (uniq_c.float() * (float(n_bins) / float(c_max))).long().clamp(0, n_bins - 1)
+            bin_centers = (bins.float() + 0.5) * (float(c_max) / float(n_bins))
+            prio = counts.float() * 1e6 - (uniq_c.float() - bin_centers).abs()
+            max_p = torch.full((n_bins,), -1e30, device=device, dtype=torch.float32)
+            max_p.scatter_reduce_(0, bins, prio, reduce='amax', include_self=True)
+            is_best = (prio == max_p[bins])
+            cand_c = torch.where(is_best, uniq_c, torch.full_like(uniq_c, c_max + 1))
+            win_c = torch.full((n_bins,), c_max + 1, device=device, dtype=torch.long)
+            win_c.scatter_reduce_(0, bins, cand_c, reduce='amin', include_self=True)
+            valid_c = win_c[win_c < c_max]
+            ch_keep = torch.zeros(c_max, dtype=torch.bool, device=device)
+            if valid_c.numel() > 0:
+                ch_keep[valid_c] = True
+            protected = is_sk & ch_keep[ch.clamp(0, c_max - 1)]
+        else:
+            protected = torch.zeros(N, dtype=torch.bool, device=device)
+        boost = scores_1d.abs().amax().clamp_min(1.0).to(scores_1d.dtype) * 8.0 + 100.0
+        s = torch.where(protected, scores_1d.clamp_min(0.0) + boost, scores_1d)
+        return s.topk(k, dim=0).indices
+
+    if share_heads:
+        return _pick_row(cscr[0], ctok[0])[None].expand(H, -1)
+    return torch.stack([_pick_row(cscr[h], ctok[h]) for h in range(H)], dim=0)
+
+
 def queries_with_gate(H, li, pos_ids, lm, rope_fn, n=128):
     """Return (q, gate_w) for n sampled chunk tokens without extra q_proj FLOPs.
 
@@ -463,6 +561,9 @@ def make_prepare_visual_shared(RETS):
         nv_scale = float(RETS.get('kv_nonvis_scale', DEFAULT_NONVIS_SCALE))
         sink_k = int(RETS.get('kv_sink_tokens', DEFAULT_SINK_TOKENS))
         shared_all = bool(RETS.get('kv_shared_all', DEFAULT_SHARED_ALL))
+        asym_l3 = bool(RETS.get('kv_asym_l3', DEFAULT_ASYM_L3))
+        delim_only = bool(RETS.get('kv_delim_only', DEFAULT_DELIM_ONLY))
+        delim_ids = RETS.get('kv_delim_ids')
         vnorm_p = float(RETS.get('kv_vnorm_pow', DEFAULT_VNORM_POW))
         ids_all = RETS.get('kv_ids')
         vtok_id = RETS.get('kv_vtok')
@@ -481,12 +582,40 @@ def make_prepare_visual_shared(RETS):
         if sink_mask is not None and bool(sink_mask.any()):
             st['n_sink_pinned'] = st.get('n_sink_pinned', 0) + int(sink_mask.sum())
         nonvis_mask = None
-        if ids_all is not None and vtok_id is not None and nv_scale != 1.0:
-            nonvis_mask = (ids_all[lv] != int(vtok_id))
-            supp_mask = nonvis_mask & (~sink_mask) if sink_mask is not None else nonvis_mask
-            st['n_nonvis_suppressed'] = st.get('n_nonvis_suppressed', 0) + int(supp_mask.sum())
+        if ids_all is not None and nv_scale != 1.0:
+            if delim_only and delim_ids:
+                lv_ids = ids_all[lv]
+                nonvis_mask = torch.zeros_like(lv_ids, dtype=torch.bool)
+                for did in delim_ids:
+                    nonvis_mask |= (lv_ids == int(did))
+            elif vtok_id is not None:
+                nonvis_mask = (ids_all[lv] != int(vtok_id))
+            if nonvis_mask is not None:
+                supp_mask = nonvis_mask & (~sink_mask) if sink_mask is not None else nonvis_mask
+                st['n_nonvis_suppressed'] = st.get('n_nonvis_suppressed', 0) + int(supp_mask.sum())
 
-        if shared_all:
+        if asym_l3 and len(score_layers) >= 2:
+            # Clean shallowest store layer (score_layers[0], L3) via deep-layer consensus
+            # while keeping deeper store layers independent per-head for high visual union.
+            l0 = score_layers[0]
+            deep = [j for j in score_layers if j != l0]
+            deep_s = sum(ruse[j][:, :nf].sum(0) for j in deep)
+            if nonvis_mask is not None:
+                deep_s = torch.where(nonvis_mask, deep_s * nv_scale, deep_s)
+            if sink_mask is not None and bool(sink_mask.any()):
+                deep_s = torch.where(sink_mask, deep_s.clamp(min=SINK_SCORE), deep_s)
+            if l0 in target_layers:
+                ruse[l0][:, :nf].copy_(deep_s[None].expand(NKV, -1))
+            for j in target_layers:
+                if j == l0:
+                    continue
+                sc = ruse[j][:, :nf]
+                if nonvis_mask is not None:
+                    sc = torch.where(nonvis_mask[None], sc * nv_scale, sc)
+                if sink_mask is not None and bool(sink_mask.any()):
+                    sc = torch.where(sink_mask[None], sc.clamp(min=SINK_SCORE), sc)
+                ruse[j][:, :nf].copy_(sc)
+        elif shared_all:
             lv_s = sum(ruse[j][:, :nf].sum(0) for j in score_layers)
             if nonvis_mask is not None:
                 lv_s = torch.where(nonvis_mask, lv_s * nv_scale, lv_s)
@@ -520,6 +649,8 @@ def enable(RETS, algo, RETSC=None, tau=DEFAULT_TAU, cov_frac=DEFAULT_COV_FRAC,
            nonvis_scale=DEFAULT_NONVIS_SCALE, sink_tokens=DEFAULT_SINK_TOKENS,
            shared_all=DEFAULT_SHARED_ALL, facl=None, ids=None, vtok=None,
            gate_pow=DEFAULT_GATE_POW, vnorm_pow=DEFAULT_VNORM_POW, snorm_pow=DEFAULT_SNORM_POW,
+           delim_only=DEFAULT_DELIM_ONLY, delim_ids=None, asym_l3=DEFAULT_ASYM_L3,
+           kf_skel_frac=DEFAULT_KF_SKEL, kf_vis=DEFAULT_KF_VIS, spans=None,
            lm=None, rope_fn=None, query_gate_fn=None):
     """Install hooks for one algorithm. ``algo='base'`` clears them."""
     clear_hooks(RETS)
@@ -548,11 +679,23 @@ def enable(RETS, algo, RETSC=None, tau=DEFAULT_TAU, cov_frac=DEFAULT_COV_FRAC,
             raise ValueError(f'sink_tokens must be >= 0, got {sink_tokens}')
         if float(gate_pow) < 0 or float(vnorm_pow) < 0 or float(snorm_pow) < 0:
             raise ValueError(f'gate_pow/vnorm_pow/snorm_pow must be >= 0, got {(gate_pow, vnorm_pow, snorm_pow)}')
+        if not (0.0 <= float(kf_skel_frac) < 1.0):
+            raise ValueError(f'kf_skel_frac must be in [0, 1), got {kf_skel_frac}')
         if float(gate_pow) > 0.0 and query_gate_fn is None and (lm is None or rope_fn is None):
             raise ValueError('visual_shared with gate_pow > 0 requires lm and rope_fn (or query_gate_fn)')
+        if bool(delim_only) and not delim_ids:
+            raise ValueError('visual_shared with delim_only=True requires delim_ids=(VSTART, VEND)')
+        if float(kf_skel_frac) > 0.0 and (spans is None or ids is None or vtok is None):
+            raise ValueError('visual_shared with kf_skel_frac > 0 requires spans, ids, and vtok')
+        eff_shared = bool(shared_all) and (not bool(asym_l3))
         RETS['kv_nonvis_scale'] = float(nonvis_scale)
         RETS['kv_sink_tokens'] = int(sink_tokens)
-        RETS['kv_shared_all'] = bool(shared_all)
+        RETS['kv_shared_all'] = eff_shared
+        RETS['kv_asym_l3'] = bool(asym_l3)
+        RETS['kv_delim_only'] = bool(delim_only)
+        RETS['kv_delim_ids'] = tuple(int(x) for x in delim_ids) if delim_ids else None
+        RETS['kv_kf_skel'] = float(kf_skel_frac)
+        RETS['kv_kf_vis'] = int(kf_vis)
         RETS['kv_facl'] = list(facl) if facl is not None else None
         RETS['kv_gate_pow'] = float(gate_pow)
         RETS['kv_vnorm_pow'] = float(vnorm_pow)
@@ -564,14 +707,22 @@ def enable(RETS, algo, RETSC=None, tau=DEFAULT_TAU, cov_frac=DEFAULT_COV_FRAC,
         RETS['kv_vtok'] = vtok
         RETS['kv_stats'].update(
             nonvis_scale=float(nonvis_scale), sink_tokens=int(sink_tokens),
-            shared_all=bool(shared_all), facl=RETS['kv_facl'],
+            shared_all=eff_shared, asym_l3=bool(asym_l3), delim_only=bool(delim_only),
+            kf_skel_frac=float(kf_skel_frac), kf_vis=int(kf_vis), facl=RETS['kv_facl'],
             gate_pow=float(gate_pow), vnorm_pow=float(vnorm_pow), snorm_pow=float(snorm_pow),
             n_nonvis_suppressed=0, n_sink_pinned=0,
         )
         if float(gate_pow) > 0.0 or float(snorm_pow) > 0.0:
             RETS['kv_score_step'] = make_score_step_visual_shared(RETS)
         RETS['kv_prepare'] = make_prepare_visual_shared(RETS)
-        if shared_all:
+        if float(kf_skel_frac) > 0.0:
+            ch_of, kf_m = build_kf_skeleton_maps(spans, ids, vtok, delim_ids, k_vis=int(kf_vis))
+            RETS['kv_chunk_of'] = ch_of
+            RETS['kv_kf_skel_mask'] = kf_m
+            RETS['kv_select'] = lambda cscr, ctok, cap: select_kf_skeleton(
+                cscr, ctok, cap, ch_of, kf_m, skel_frac=float(kf_skel_frac), k_vis=int(kf_vis), share_heads=eff_shared
+            )
+        elif eff_shared:
             RETS['kv_select'] = select_shared_head0
     return RETS['kv_stats']
 
@@ -1077,6 +1228,73 @@ def _self_check():
         cv_eq2, _, _ = run(ns1['stream157'], ns1, seed=0, facl=(2, 2))
         check('default visual_shared bitwise matches pre-extension run',
               torch.equal(cv_eq2.layers[0].keys, cv_eq.layers[0].keys) and torch.equal(cv_eq2.layers[0].values, cv_eq.layers[0].values))
+
+        # --- Stage 2 Root-Cause extensions: delim_only, asym_l3, Timestamped Keyframe Skeleton ---
+        # 1. delim_only suppresses ONLY VSTART(101)/VEND(102) while preserving timestamps(55)!
+        RETS_d = {}
+        ids_d = torch.tensor([55, 55, 101, 99, 99, 102], dtype=torch.long)
+        enable(RETS_d, 'visual_shared', nonvis_scale=0.0, sink_tokens=0, shared_all=True,
+               delim_only=True, delim_ids=(101, 102), ids=ids_d, vtok=99)
+        r_d = [torch.tensor([[2.0, 3.0, 99.0, 4.0, 5.0, 88.0], [2.0, 3.0, 99.0, 4.0, 5.0, 88.0]]),
+               torch.zeros(2, 6)]
+        RETS_d['kv_prepare'](dict(FACL=[2, 0], FULL=[0, 1], P=0, cache=None, otok=[torch.zeros(2, 0, dtype=torch.long)] * 2,
+                                  ruse=r_d, lv=torch.arange(6, dtype=torch.long), nf=6, NKV=2, base=10, carve=0, vc={2: 6}))
+        check('delim_only zeros VSTART/VEND while preserving timestamp tokens',
+              float(r_d[0][0, 2]) == 0.0 and float(r_d[0][0, 5]) == 0.0 and float(r_d[0][0, 0]) > 0.0 and float(r_d[0][0, 1]) > 0.0,
+              r_d[0][0])
+
+        # 2. asym_l3 cleans L3 from deep layers while keeping deep layers independent per-head
+        RETS_a = {}
+        enable(RETS_a, 'visual_shared', nonvis_scale=0.0, sink_tokens=0, shared_all=False,
+               asym_l3=True, delim_only=True, delim_ids=(101, 102), ids=ids_d, vtok=99)
+        r_a0 = torch.tensor([[1.0, 1.0, 99.0, 1.0, 1.0, 99.0], [1.0, 1.0, 99.0, 1.0, 1.0, 99.0]])
+        r_a1 = torch.tensor([[1.0, 2.0, 5.0, 10.0, 1.0, 5.0], [1.0, 2.0, 5.0, 1.0, 20.0, 5.0]])
+        RETS_a['kv_prepare'](dict(FACL=[2, 2], FULL=[0, 1], P=0, cache=None, otok=[torch.zeros(2, 0, dtype=torch.long)] * 2,
+                                  ruse=[r_a0, r_a1], lv=torch.arange(6, dtype=torch.long), nf=6, NKV=2, base=10, carve=0, vc={2: 6}))
+        check('asym_l3 projects clean deep consensus onto L3 (both heads equal, delims zeroed)',
+              torch.equal(r_a0[0], r_a0[1]) and float(r_a0[0, 2]) == 0.0 and float(r_a0[0, 4]) > float(r_a0[0, 3]), r_a0)
+        check('asym_l3 preserves per-head diversity on deeper layer L1',
+              float(r_a1[0, 3]) > float(r_a1[0, 4]) and float(r_a1[1, 4]) > float(r_a1[1, 3]), r_a1)
+
+        # 3. build_kf_skeleton_maps + select_kf_skeleton preserves intact timestamps + uniform coverage
+        spans_sk = [(14 + 20 * c, 14 + 20 * (c + 1)) for c in range(40)]
+        ids_sk = torch.full((14 + 20 * 40,), 99, dtype=torch.long)
+        for a_, b_ in spans_sk:
+            ids_sk[a_:a_ + 3] = 55    # 3 timestamp tokens
+            ids_sk[a_ + 3] = 101      # VSTART
+            ids_sk[b_ - 1] = 102      # VEND
+        ch_of, sk_m = build_kf_skeleton_maps(spans_sk, ids_sk, 99, (101, 102), k_vis=4)
+        check('kf_skeleton excludes delimiters and keeps timestamps+k_vis per chunk',
+              int(sk_m.sum()) == 40 * (3 + 4) and not bool(sk_m[ids_sk == 101].any()) and not bool(sk_m[ids_sk == 102].any()))
+        ctok_sk = torch.arange(14, len(ids_sk), dtype=torch.long)[None].expand(2, -1)
+        cscr_sk = torch.rand(2, ctok_sk.shape[1])
+        cscr_sk[:, ch_of[ctok_sk[0]] >= 20] *= 1e-4  # zero-attention one-off region
+        ki_sk = select_kf_skeleton(cscr_sk, ctok_sk, 160, ch_of, sk_m, skel_frac=0.25, k_vis=4, share_heads=True)
+        kept_sk = ctok_sk[0, ki_sk[0]]
+        check('kf_skeleton exact cap and covers zero-attention late region',
+              ki_sk.shape == (2, 160) and int(ch_of[kept_sk].max()) >= 30)
+        # Edge case: trailing chunk with zero skeleton tokens (ch.max() > sk_ch.max()) must not OOB
+        sk_m_edge = sk_m.clone()
+        sk_m_edge[ch_of == 39] = False
+        ki_edge = select_kf_skeleton(cscr_sk, ctok_sk, 160, ch_of, sk_m_edge, skel_frac=0.25, k_vis=4, share_heads=False)
+        check('kf_skeleton handles trailing non-skeleton chunk without OOB', ki_edge.shape == (2, 160))
+
+        # 4. End-to-end fake stream for rc_delim_sall and rc_delim_asym_skel15
+        syn_spans = spans
+        syn_ids_d = syn_ids.clone()
+        for a_, b_ in syn_spans:
+            if b_ - a_ >= 4:
+                syn_ids_d[a_] = 55     # timestamp
+                syn_ids_d[a_ + 1] = 101  # VSTART
+                syn_ids_d[b_ - 1] = 102  # VEND
+        for tag_rc, asym_rc, sk_rc in (('delim_sall', False, 0.0), ('delim_asym_skel15', True, 0.15)):
+            enable(RETS, 'visual_shared', RETSC, nonvis_scale=0.0, sink_tokens=4,
+                   shared_all=(not asym_rc), asym_l3=asym_rc, delim_only=True, delim_ids=(101, 102),
+                   vnorm_pow=1.0, kf_skel_frac=sk_rc, kf_vis=4, spans=syn_spans, ids=syn_ids_d, vtok=99)
+            crc, lay_rc, st_rc = run(ns1['stream157'], ns1, seed=0, facl=(2, 2))
+            check(f'{tag_rc} exact per-layer size', [d['old'] for d in lay_rc] == old22)
+            check(f'{tag_rc} over_base_max<=0', st_rc['over_base_max'] <= 0, st_rc['over_base_max'])
+            check(f'{tag_rc} finite K/V', _finite(crc.layers[0].keys) and _finite(crc.layers[0].values))
     finally:
         RETS.clear()
         RETS.update(saved)

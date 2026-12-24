@@ -67,6 +67,14 @@ ap.add_argument('--kv-vnorm-pow', type=float, default=kv_algo.DEFAULT_VNORM_POW,
                 help='For visual_shared: exponent on leaving-token ||V||_2 weight. Default 0.0 (off).')
 ap.add_argument('--kv-snorm-pow', type=float, default=kv_algo.DEFAULT_SNORM_POW,
                 help='For visual_shared: exponent on soft recent-window attention renormalization (e.g. 0.5 for gvn_sn05). Default 0.0 (off).')
+ap.add_argument('--kv-delim-only', action='store_true',
+                help='For visual_shared: suppress only <|vision_start|>/<|vision_end|> delimiters while preserving <t.2 seconds> timestamps.')
+ap.add_argument('--kv-asym-l3', action='store_true',
+                help='For visual_shared: clean L3 via deep-layer consensus while keeping deeper store layers independent per-head for high visual union.')
+ap.add_argument('--kv-kf-skel', type=float, default=kv_algo.DEFAULT_KF_SKEL,
+                help='For visual_shared: reserve this fraction of store slots for causal Timestamped Keyframe Skeleton (e.g. 0.15). Default 0.0 (off).')
+ap.add_argument('--kv-kf-vis', type=int, default=kv_algo.DEFAULT_KF_VIS,
+                help='For visual_shared with --kv-kf-skel: spatially-strided visual patches protected per skeleton keyframe. Default 16.')
 ap.add_argument('--mcq-cal-log', action='store_true',
                 help='Optional inference-side MCQ calibration logging (orthogonal to KV retention): record per-question neutral-option prior logits (q_cal_na/opt/emp) without altering raw logits.')
 ap.add_argument('--kv-smoke-all', action='store_true', help='With --smoke, run base plus all kv methods in one process.')
@@ -132,7 +140,7 @@ def _same_budget(lay_a, lay_b, algo):
     if algo == 'ada_budget' or (algo == 'visual_shared' and KV_FACL is not None and KV_FACL != FBASE):
         return sum(lay_a) == sum(lay_b)
     return list(lay_a) == list(lay_b)
-def _enable_kv(name, ids=None):
+def _enable_kv(name, ids=None, spans=None):
     """Hooks on only for the kv method stream; paper / Brand / Brec stay hook-free."""
     kv_algo.clear_hooks(kv_algo.RETS)
     use = None
@@ -146,6 +154,9 @@ def _enable_kv(name, ids=None):
                        nonvis_scale=args.kv_nonvis_scale, sink_tokens=args.kv_sink_tokens,
                        shared_all=(not args.kv_no_shared_all), facl=KV_FACL, ids=ids, vtok=VTOK,
                        gate_pow=KV_GATE_POW, vnorm_pow=KV_VNORM_POW, snorm_pow=KV_SNORM_POW,
+                       delim_only=bool(args.kv_delim_only), delim_ids=(VSTART, VEND),
+                       asym_l3=bool(args.kv_asym_l3), kf_skel_frac=float(args.kv_kf_skel),
+                       kf_vis=int(args.kv_kf_vis), spans=spans,
                        lm=lm, rope_fn=_KV_ROPE)
     return use
 def load_baseline(v):
@@ -167,7 +178,7 @@ def one(v):
     t0 = time.time(); V = Vid(v, all_frames=True); assert V.nC == need[v]; Bc = build_inp(V.arr, list(range(V.nC)), V.nC)
     V.arr = None
     S = build_gpu(Bc); S['ks'] = Bc['ks']; nC = len(S['spans']); P = S['P']; mp = maxpos(S, nC - 1); tim = {'prep': 0.0}; VCc = vision_all(S); tim['prep'] = round(time.time() - t0, 1)
-    qs = qof(v)[:args.smoke] if args.smoke else qof(v); LG = {i: {} for i in qs}; QCAL = {i: {} for i in qs}; mbud_use = int(args.mbud) if args.mbud > 0 else MBUD; SM = {'segments': 0, 'mbud': mbud_use, 'kv_algo': KV_ALGO if not KV_SMOKE_ALL else 'all', 'kv_nonvis_scale': args.kv_nonvis_scale, 'kv_sink_tokens': args.kv_sink_tokens, 'kv_shared_all': (not args.kv_no_shared_all), 'kv_facl': KV_FACL, 'kv_gate_pow': KV_GATE_POW, 'kv_vnorm_pow': KV_VNORM_POW, 'kv_snorm_pow': KV_SNORM_POW, 'mcq_cal_log': bool(args.mcq_cal_log)}; LAY = {}; OVR = {}; KVSTAT = {}
+    qs = qof(v)[:args.smoke] if args.smoke else qof(v); LG = {i: {} for i in qs}; QCAL = {i: {} for i in qs}; mbud_use = int(args.mbud) if args.mbud > 0 else MBUD; SM = {'segments': 0, 'mbud': mbud_use, 'kv_algo': KV_ALGO if not KV_SMOKE_ALL else 'all', 'kv_nonvis_scale': args.kv_nonvis_scale, 'kv_sink_tokens': args.kv_sink_tokens, 'kv_shared_all': (not args.kv_no_shared_all) and (not args.kv_asym_l3), 'kv_delim_only': bool(args.kv_delim_only), 'kv_asym_l3': bool(args.kv_asym_l3), 'kv_kf_skel': float(args.kv_kf_skel), 'kv_kf_vis': int(args.kv_kf_vis), 'kv_facl': KV_FACL, 'kv_gate_pow': KV_GATE_POW, 'kv_vnorm_pow': KV_VNORM_POW, 'kv_snorm_pow': KV_SNORM_POW, 'mcq_cal_log': bool(args.mcq_cal_log)}; LAY = {}; OVR = {}; KVSTAT = {}
     if REUSE:
         SM['reused_baselines'] = REUSE
         base_lg, base_v = load_baseline(v)
@@ -199,7 +210,7 @@ def one(v):
     with torch.no_grad():
         for name, mode in VARS:
             kv_algo.RETS.update(mode=mode)
-            used = _enable_kv(name, ids=S['ids'])
+            used = _enable_kv(name, ids=S['ids'], spans=S['spans'])
             t1 = time.time(); cache, lay, st = stream157(S, int(SIDX[v]), VCc, nsched, nsec, facl=FBASE)
             tim[f'stream_{name}'] = round(time.time() - t1, 1); LAY[name] = [d['old'] for d in lay]; OVR[name] = st['over_base_max']
             if used:
