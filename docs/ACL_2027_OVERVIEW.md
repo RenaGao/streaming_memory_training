@@ -1,12 +1,12 @@
-# ACL 2027 · When should a streaming model decide what to remember?
+# One Glance, a Thousand Frames: First-Impression Memory for Streaming Models
 
-**Collaborator briefing · 26 December 2026 · `dev` at `a895be3`**
+**ACL 2027 · Collaborator briefing · 26 December 2026 · `dev` at `a895be3`**
 
 [Paper outline](#paper-outline) · [Evidence](#evidence) · [Compute](#compute) · [Experiments](#experiments) · [Handoff](#handoff)
 
 A video assistant may have seconds to judge a detail it will be asked about an hour later. We let each visual token collect attention from the chunks immediately after it appears, then freeze its score. The token can still lose its place to a stronger candidate. **The observation window limits how long a score can change, not how long the token can survive.**
 
-**First-Impression Memory** is the working paper name. Search for **Later-Use Memory** or `base` in the code and reports. The proposed title and claims remain subject to Bryan and Yue's agreement.
+The working title refers to the short observation window. **First-Impression Memory** is the proposed method name. Search for **Later-Use Memory** or `base` in the code and reports. The proposed title and claims remain subject to Bryan and Yue's agreement.
 
 > **Start here.** Audit the provisional 9B LVBench results and prepare the controlled timing comparison. The [GPU runbook, §5a](../tasks/GPU_HANDOFF_2026-12-23.md) still marks Job 4 **not ready**. The revised variants below are proposals. This overview does not authorise a launch or replace the runbook.
 
