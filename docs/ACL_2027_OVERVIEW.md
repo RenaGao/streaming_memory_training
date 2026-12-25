@@ -2,9 +2,7 @@
 
 **ACL 2027 · Collaborator briefing · 26 December 2026 · Evidence snapshot from `dev` at `a895be3`**
 
-[Decisions](#decisions-before-launch) · [Core idea](#core-idea) · [Method](#method-and-cache-settings) · [Page plan](#eight-page-plan) · [Section status](#section-status-and-job-numbers) · [GPU budget](#gpu-budget-and-priorities) · [Timeline](#submission-timeline-and-proposed-owners)
-
-[§4 Timing](#section-4-timing) · [§5 Cross-model video QA](#section-5-cross-model-video-qa) · [§6 Long streams](#section-6-remembering-over-long-streams) · [§7 Applications](#section-7-applications-of-long-term-visual-memory) · [Screen protocol](#job-9-synthetic-screen-memory) · [H3 protocol](#job-8-streaming-video-generation)
+[Decisions](#decisions-before-launch) · [Idea](#core-idea) · [Method](#method-and-cache-settings) · [Pages](#eight-page-plan) · [Status](#section-status-and-job-numbers) · [Budget](#gpu-budget-and-priorities) · [§4 Timing](#section-4-timing) · [§5 QA](#section-5-cross-model-video-qa) · [§6 Delay](#section-6-remembering-over-long-streams) · [§7 Applications](#section-7-applications-of-long-term-visual-memory) · [Timeline](#submission-timeline-and-proposed-owners)
 
 ## Decisions before launch
 
@@ -14,7 +12,7 @@
 |---|---|---|
 | 9B main result, [T003 / #5](https://github.com/RenaGao/streaming_memory_training/issues/5) | Two partitions reported in the paper plan. No final ovo-161 ledger row | Reconcile IDs and predictions, then publish the report and ledger entry |
 | Job 4, ovo-182, [handoff #20](https://github.com/RenaGao/streaming_memory_training/issues/20) | Planned. The runbook and proposed variants differ | Agree on the list, update the ticket and runbook, review the code and pass the smoke checks |
-| Collaborator GPUs | **145 GPU-hours requested in the plan** for P0 and P1. Approval and throughput unconfirmed | Confirm the whole allocation, hardware, wall-time limits and workers before scheduling |
+| Collaborator GPUs | [Budget request](#gpu-budget-and-priorities) awaiting approval | Confirm the allocation, hardware, time limits and available workers |
 | §7 applications | Both studies are planned. Neither has run under this protocol. | Prepare both pilots for 28 Dec. Decide what fits on 30 Dec. |
 | Manuscript | Sections 1–3 and completed QA results can be drafted now | Freeze evidence on **31 Dec**, aim to submit **3 Jan** ahead of the [4 Jan ARR deadline](https://aclrollingreview.org/dates) |
 
@@ -22,19 +20,17 @@
 
 ## Core idea
 
-**Can a few seconds of observation tell a model what to remember half an hour later?** A desktop assistant might need an invoice total long after the user has closed the document. [OpenAI Skydive](https://openai.com/index/meet-skydive/) motivates this continuous observation setting. The independent [ummInfer runtime](https://github.com/thinkseek/ummInfer) offers examples of scripted desktop tasks. We make no claims about Skydive’s internal memory.
+**Can a few seconds of observation tell a model what to remember half an hour later?**
 
-A long recording can end with a question about its final second. The paper therefore measures both **stream duration** and **the delay since the last annotated evidence**.
+At the end of a 64-minute LVBench video, a viewer asks what colour hair two children had. When the children first appeared, the model had no idea which detail would matter. With room for only a fraction of the video, how should it decide what to keep?
 
-At the end of a 64-minute LVBench video, a viewer asks what colour hair two children had. When they first appeared, the model had no way of knowing what the viewer would ask. A decision on arrival misses what happens next. A running sum gives older tokens more opportunities to collect attention. Rescoring against the latest scene may discard details as soon as the scene changes.
+Deciding immediately misses what happens next. Counting attention indefinitely gives older details more chances to accumulate votes. Judging everything against the latest scene risks discarding a useful detail as soon as the scene changes.
 
-We give each visual token a short observation window immediately **after** its arrival chunk. Subsequent queries contribute attention to the token's score. Once the window closes, the score freezes. A higher-scoring candidate can still displace that token hours later. This separates the time needed to estimate importance from the time a detail may remain useful.
+**First-Impression Memory** gives each visual token a short observation window just after it arrives. We add up the attention it receives from the next few chunks, then freeze its score. A higher-scoring token can still take its place. **A detail can stay in memory long after the model stops scoring it.**
 
-**What we know.** On LVBench the estimated advantage over random retention is 7.8 percentage points for Qwen3.5-9B (audit pending) and 8.2 for Gemma 4 E4B. Both also improve on Random on Video-MME.
+**What we know.** On LVBench, the estimated gain over random retention is 7.8 percentage points for Qwen3.5-9B (audit pending) and 8.2 for Gemma 4 E4B. Both models also improve on Random on Video-MME.
 
-**What remains open.** These comparisons establish the value of selection. They cannot tell us whether waiting helps more than scoring immediately, or whether freezing is better than continuing to update. Job 4 isolates those decisions. Section 6 tests how far back the model can use evidence. Section 7 considers controlled screen recall and subject reappearance in generated video.
-
-“One glance” refers to a brief observation period. Bryan and Yue still need to agree on the working title and claims.
+**What remains open.** Job 4 tests whether waiting helps and whether freezing helps. Section 6 asks how long the information remains useful. Even a two-hour video can end with a question about its final second, so we measure the time since the relevant detail was last visible.
 
 ## Method and cache settings
 
@@ -84,23 +80,23 @@ Keep one argument per results section. Appendix A holds timing diagnostics, B th
 
 ## Section status and job numbers
 
-- **§** identifies a manuscript section. **Job** identifies planned work. Job 5 tests capacity for §6.
+- **§** identifies a paper section. **Job** identifies planned work. Jobs 8 and 9 both contribute to §7.
 - **ovo-** identifies an experiment in the repository. **T** and **#** refer to a task and its GitHub issue.
-- **First-Impression Memory** is the proposed name. Search for **Later-Use Memory** or `base` in code and reports.
+- **First-Impression Memory** is the proposed name. Search for **Later-Use Memory** or `base` in code and reports. Bryan and Yue still need to confirm the title and claims.
 
 | Paper section | What changes | Priority and work | Current status |
 |---|---|---|---|
 | [§4 Timing](#section-4-timing) | Which queries vote and when scoring stops | P0 · Job 4 (ovo-182) | Voter results available. Agree on timing variants before launch. |
-| [§5 Cross-model video QA](#section-5-cross-model-video-qa) | Model family and benchmark | P0 · Audit ovo-161 | Four evaluations available. Check the Qwen LVBench partitions on CPU. |
+| [§5 Cross-model video QA](#section-5-cross-model-video-qa) | Model family and benchmark | P0 · Audit ovo-161 | Four evaluations available. Check the Qwen LVBench partitions using existing predictions. |
 | [§6 Long streams](#section-6-remembering-over-long-streams) | Duration, evidence delay and measured costs | P0 · CPU analysis | Join LVBench timestamps and predictions. Job 5 is optional. |
-| [§7 Screen memory](#job-9-synthetic-screen-memory) | Delay after removal | P1 · Job 9 | Pilot pending. Automatic evaluation. |
-| [§7 Generation](#job-8-streaming-video-generation) | Subject absence | P1 · Job 8 | Pilot pending. Arrange blinded scoring. |
+| [§7 Screen memory](#section-7-applications-of-long-term-visual-memory) | Delay after removal | P1 · Job 9 | Pilot pending. Automatic evaluation. |
+| [§7 Generation](#section-7-applications-of-long-term-visual-memory) | Subject absence | P1 · Job 8 | Pilot pending. Arrange blinded scoring. |
 
 <a name="compute"></a>
 
 ## GPU budget and priorities
 
-**Request 145 GPU-hours for P0 and both P1 studies, pending approval.** The upper estimate of 114 hours becomes 142.5 with a 25% reserve. Protect Job 4. Confirm hardware, independent reviews, tickets and smoke checks before launch.
+**Request 145 GPU-hours for P0 and P1.** Adding a 25% reserve to the upper estimate of 114 hours gives 143 whole hours after rounding up. The request rounds that figure up to the next five hours. Job 4 takes priority if capacity is limited.
 
 The estimates cover additional GPU time summed across workers. Elapsed time depends on hardware and queue availability.
 
@@ -141,14 +137,14 @@ Confirm the complete plan under [AGENTS.md §§3–5](../AGENTS.md), including t
 
 #### Question and current evidence
 
-When should the model stop revising a token's score? Does waiting for subsequent context improve the decision in the first place?
+Does waiting for the next few seconds improve a decision made on arrival? Once those seconds have passed, does it help to stop updating the score?
 
-Later queries may help distinguish a persistent detail from a temporary distraction. Freezing may reduce the preference for old tokens under accumulation and the preference for recent tokens under rescoring. We need separate comparisons for these predictions.
+A detail that catches the eye may turn out to be a distraction. The next few seconds could help the model tell the difference. Freezing tackles a separate problem by giving older and newer tokens comparable opportunities to collect attention.
 
-**Evidence so far.** The voter experiment tests whose attention is useful. The window experiment tests how long to collect it.
+The existing experiments tell us which tokens should contribute and how quickly attention fades. Neither settles the timing question on 9B.
 
-- **[9B voters, ovo-173](../experiments/ovo_bench/reports/173_2026-12-25_salience_votes_9b.md).** The most salient quarter of voters scored 2.45 points below a random quarter [−4.14, −0.78]. This controls voter count. It does not establish that waiting beats arrival.
-- **[2B timing, ovo-162](../experiments/ovo_bench/reports/162_2026-12-24_window_sweep_2b.md) and [fade, ovo-166](../experiments/ovo_bench/reports/166_2026-12-09_attention_course_first_impression.md).** Median fade window 6 s. Arrival minus 8 s was +0.45 [−1.03, +1.98]. The benefit of waiting is unresolved. The [answer-order diagnostic](../experiments/ovo_bench/reports/167_2026-12-10_first_option_check.md) motivates reporting four orders.
+- **[9B voters, ovo-173](../experiments/ovo_bench/reports/173_2026-12-25_salience_votes_9b.md).** We ranked visual tokens by how much attention they received from other tokens in the same second. Letting only the top quarter vote reduced accuracy by 2.45 points [−4.14, −0.78] compared with a random quarter.
+- **[2B timing, ovo-162](../experiments/ovo_bench/reports/162_2026-12-24_window_sweep_2b.md) and [fade, ovo-166](../experiments/ovo_bench/reports/166_2026-12-09_attention_course_first_impression.md).** Attention faded over a median of six seconds. Arrival-only scoring led the eight-second window by 0.45 points, but the interval [−1.03, +1.98] allows either policy to win. The [answer-order diagnostic](../experiments/ovo_bench/reports/167_2026-12-10_first_option_check.md) motivates reporting four orders.
 
 #### Remaining work
 
@@ -195,11 +191,11 @@ Use [the 2B sweep](../experiments/ovo_bench/m162.py) as a design reference and [
 
 #### Question and current evidence
 
-If the same timing rule is applied to a different model family, does it still retain information that helps answer questions about the video?
+Does the timing rule still help when the model architecture changes?
 
-The model can benefit from scoring each candidate during its first few seconds of context and then freezing that score. The choice of layers that store older information can depend on the architecture.
+We keep the timing rule and average memory budget fixed while adapting the storage layers to each model. Each policy sees the video once, before any question appears. All questions about that video then use the same cache.
 
-**Experiment.** Encode each video once per policy without revealing the question. Use the resulting cache for all of that video’s questions. Within each model and benchmark, compare policies on the same videos, questions and answer orders. For each comparison, subtract the baseline accuracy from our accuracy **within that model**. Comparing the resulting gains across families is more informative than comparing the models' raw scores.
+The comparison that matters is **how much each model gains over its own baseline**. We match videos, questions and answer orders within each benchmark so differences in the models’ raw abilities do not determine the result.
 
 **Results and provenance.** Accuracy is in percent. Gains are percentage points over token-level Random, with 95% video bootstrap intervals. Compute differences from predictions before rounding.
 
@@ -212,7 +208,7 @@ The model can benefit from scoring each candidate during its first few seconds o
 
 LVBench has 103 videos and 1,549 questions. Video-MME has 900 videos and 2,700 questions without subtitles. The question arrives at video end. Both Qwen Full KV references came from separate jobs. The LVBench reference covers only 1,533 questions. Report that gap descriptively unless recomputed on matched IDs.
 
-**Findings.** The gain over Random is larger on LVBench than on Video-MME for both families. On Video-MME, Qwen comes within 1.3 points of Full KV. For Gemma the paired difference from Full KV is +0.8 points [−0.2, +1.9], which leaves the direction uncertain. Section 6 examines duration within each dataset before attributing the difference between benchmarks to memory pressure.
+**Findings.** Both models gain more over Random on LVBench than on Video-MME. On Video-MME, Qwen finishes 1.3 points below its separate Full KV reference. Gemma’s paired difference from Full KV on Video-MME is +0.8 points [−0.2, +1.9], so the direction remains uncertain.
 
 <details>
 <summary>QA comparison design and source records</summary>
@@ -232,7 +228,7 @@ LVBench has 103 videos and 1,549 questions. Video-MME has 900 videos and 2,700 q
 
 </details>
 
-**[Gemma controls, ovo-176](../experiments/ovo_bench/reports/176_2026-12-19_gemma4_design_parts.md).** Wrong-video memory cost 17.9 points in a separate run. Sharing selections cost 3.2 and copying Qwen's early-layer layout cost 13.0. The frozen rule worked with Gemma’s own layout, while directly copying the Qwen allocation reduced accuracy. The corresponding 9B wrong-video drop of 24.8 awaits audit. The Gemma wrong-video comparison goes from 42.4% to 24.5% in the control run. Use that run's own baseline rather than the main table's 42.5%.
+**[Gemma controls, ovo-176](../experiments/ovo_bench/reports/176_2026-12-19_gemma4_design_parts.md).** Replacing the stored history with another video’s memory reduced accuracy from 42.4% to 24.5% in a separate run, a drop of 17.9 points. Sharing selections cost 3.2 points and copying Qwen’s early-layer layout cost 13.0. The corresponding 24.8-point drop with another video’s memory on Qwen awaits audit.
 
 #### Remaining work
 
@@ -261,22 +257,22 @@ Both model families score higher with First-Impression Memory than with Random o
 
 #### Question and current evidence
 
-How far back can the model use evidence, and what does that cost as the stream grows?
+How long after a detail disappears can the model still answer a question about it?
 
-When every eligible token fits, the choice of ranking rule cannot change the retained set. Once tokens compete for slots, the score may help preserve useful details. The advantage may level off under heavy compression even as absolute accuracy falls.
+Once the last frame containing a detail leaves the Recent cache, we expect recall to decline. If the first few seconds help identify useful details, frozen scoring should retain an advantage over Random even at longer delays.
 
-Regroup the predictions in Section 5 by duration. This analysis requires no extra inference and is not an independent replication.
+So far we know how accuracy varies with **video length**. These groups reuse the predictions in §5. Because each group contains different questions, the results alone cannot tell us how long the model remembered a particular detail.
 
 - **Duration groups.** Qwen gains 0.0, 1.9 and 4.6 points on short, medium and long Video-MME. Gemma also gains 4.6 on long videos. Qwen LVBench estimates span 7.6–8.0 across duration groups. Different groups contain different questions.
 - **[Cost, ovo-164](../experiments/ovo_bench/reports/164_2026-12-25_scoring_cost.md).** Across five videos of 30–140 minutes, 9B peak memory stayed at 19.6 GB while Full KV grew from 26.6 to 54.9 GB. Scoring and selection took 14.0 ms over 54.4 ms of encoding per one-second chunk. The 25.7% overhead used the fallback kernel.
 
 #### Remaining work
 
-**Measure the delay.** Join the audited Qwen3.5-9B LVBench predictions to annotations by video and question ID. Subtract the end of the last annotated evidence span from the question time at video end. Count missing or invalid timestamps separately. Repeat on single-span questions because the latest span can understate how long earlier information was needed.
+**Measure the delay.** A question at minute 60 about a detail last shown at minute 12 has a 48-minute delay. We calculate this gap by matching the audited Qwen3.5-9B LVBench predictions to evidence timestamps by video and question ID. For questions with several evidence spans, the last span may understate the age of earlier clues. We therefore repeat the analysis on single-span questions and report missing or invalid timestamps separately.
 
-**Report uncertainty.** Start bins at 0, 1, 5, 15, 30 and 60 minutes. Merge sparse neighbours using counts alone before viewing accuracy. Report questions, videos, accuracy and paired gains over Recent and Random with 10,000 video bootstrap draws and 95% intervals. Compare within duration groups where possible. The delay is an observational proxy. A detail may recur outside the annotations.
+**Compare like with like.** The proposed delay groups start at 0, 1, 5, 15, 30 and 60 minutes. We merge sparse neighbours using counts alone before inspecting accuracy. Each group shows question and video counts, accuracy and gains over Recent and Random with the paired intervals defined above. Where possible, we compare delays within the same video-duration group.
 
-**Check the inputs.** This costs zero extra GPU-hours if the paired outputs and timestamps are available. If they cannot be matched, report coverage and withhold the unsupported delay claim. Do not infer long recall from total video length.
+**Data requirement.** The analysis needs no new inference if predictions and timestamps match. If coverage is incomplete, report the exclusions and limit claims to the matched questions. A detail can also recur outside its annotated span.
 
 - [ ] Audit the timestamp join and freeze the bins.
 - [ ] Plot paired gains by delay alongside the existing duration and cost results.
@@ -295,7 +291,7 @@ Regroup the predictions in Section 5 by duration. This analysis requires no extr
 
 #### What the paper can claim
 
-The observed gain grows across Video-MME duration groups and stays near eight points across LVBench groups for Qwen. Report delay results separately with uncertainty. Limit memory and runtime claims to the five profiled videos and measured kernel.
+The current evidence supports gains on long videos. A claim about recall after a particular delay needs the corresponding accuracy estimate and interval. The memory and timing figures apply to the five profiled videos and the kernel used in that run.
 
 <a name="section-7-streaming-video-generation"></a>
 
@@ -307,18 +303,28 @@ The observed gain grows across Video-MME duration groups and stays near eight po
 
 #### Question and current evidence
 
-Can an early observation support later recall or visual continuity once a detail disappears? Screen QA tests access to specific facts. H3 tests whether generated subjects retain their appearance. Recent is the practical baseline in both. Keep their metrics separate.
+What happens when a detail disappears and becomes useful again? A desktop assistant may need an invoice total after the window closes. A video generator may need to reproduce a character’s appearance after a scene change. Both studies compare against Recent, but they measure different abilities. Neither has results yet.
 
-Neither experiment has results for our frozen rule. [H3-StreamKV](https://github.com/cklxx/h3-stream-kv) reports bounded generation with whole-frame retention. Pin its revision and verify how it updates scores before adapting it.
+| | Job 9 · Synthetic screen memory | Job 8 · Streaming video generation |
+|---|---|---|
+| Goal | Recall five facts after 1, 5, 15 and 30 minutes | Recover a subject’s appearance after an absence |
+| Model and budget | Qwen3.5-9B at 2 fps, 8K entries | MiniMax-H3 33B, 18 latent frames including anchors |
+| Scale | 30 scripted sessions, 600 questions per policy | Five pairs of continuous and return prompts, 40 bounded runs |
+| Policies | Recent, Random, arrival only, frozen 8 s, Full KV | Recent, Random, 0.85 decay, frozen after one chunk, short Full KV references |
+| Primary outcome | Automatically scored accuracy gain over Recent at 30 minutes | Recovery of predefined attributes, judged blind to policy |
+| Pilot on 28 Dec | Check immediate readability (proposed ≥18/20), answer leakage and cache isolation | Verify freezing and use eight calibration runs to choose 12–16 chunks |
+| Including pilot | **6–13 GPU-hours** | **16–39 GPU-hours** |
 
 #### Remaining work
 
-- [ ] Prepare separate tickets, scripts and independent reviews. Confirm available GPUs and a blinded H3 scorer.
-- [ ] Pilot both studies. Reforecast each independently and record any failed checks before full evaluation.
+- [ ] Prepare separate tickets and independent reviews. Job 8 also needs a scorer who will not see policy labels.
+- [ ] Use each pilot to check feasibility and update its cost before committing to a full run.
 
-#### Job 9. Synthetic screen memory
+<a name="job-9-synthetic-screen-memory"></a>
+<details>
+<summary>Job 9 · Screen design, pilot checks and GPU estimates</summary>
 
-**6–13 GPU-hours including the pilot.** Use recorded pixels from scripted browser sessions. No participant recruitment, manual recording or manual grading.
+[OpenAI Skydive](https://openai.com/index/meet-skydive/) motivates continuous desktop observation. The independent [ummInfer project](https://github.com/thinkseek/ummInfer) provides examples of scripted tasks. Our simulation tests delayed recall without requiring human recordings, annotations or grading. It does not evaluate Skydive or assume anything about its cache.
 
 ```text
 Five facts disappear      Scripted activity continues for 30 minutes
@@ -328,22 +334,21 @@ Five facts disappear      Scripted activity continues for 30 minutes
 Each probe reads a copy of the state. No answer enters the stream.
 ```
 
-**Generate the sessions.** Use a seeded browser script to render 30 independent desktop sessions with fictional invoices, calendars, messages and documents. Capture at 2 fps with the same visual token limit as the 9B QA runs. Save frame times, random seeds, layouts, event IDs, values, evidence intervals and answer keys. No human recording or annotation is required.
+**What the user saw.** A browser script generates 30 sessions with fictional invoices, calendars, messages and documents. In each session, five facts appear alongside plausible alternatives. For example, two invoices show different totals. A later question asks for the total on one named invoice.
 
-**Control the evidence.** Show five target facts in the opening sequence. For example, ask later for the total on a named invoice. Show a matched decoy alongside each target. Randomise positions and counterbalance whether the cursor highlights the target or the decoy. Keep both visible for equal time. Use a common final display, then remove all five facts together.
+**What changes.** Each fact and its alternative stay visible for the same time. We randomise their positions and balance which one the cursor highlights. All five facts disappear together after a final display. Over the next 30 minutes, 15 sessions show unrelated activity and 15 show similar documents with different values and identifiers. We check that later frames, filenames and instructions never reveal an answer. Both the highlight and interference analyses are exploratory.
 
-**Vary interference.** Follow the display with 30 minutes of scripted activity. Assign 15 sessions to unrelated tasks and 15 to similar documents with different identifiers and values. Prevent reappearance of the answers or cues in later frames, filenames and prompts. Treat the interaction and interference comparisons as exploratory.
+**How we test recall.** At each delay of 1, 5, 15 and 30 minutes, the model answers five four-choice questions about the same facts. The alternatives have the same format as the answer, and correct positions are balanced across the set. Each question reads a fresh copy of the cache and recurrent state. Discarding that copy prevents earlier answers from serving as reminders.
 
-**Ask without changing history.** At 1, 5, 15 and 30 minutes after removal, ask five four-choice questions about the same facts using plausible, type-matched distractors. Balance correct positions across the set. Fork each question from the unmodified cache and recurrent state, discard the answer branch and verify that the next stream state matches a run without questions.
+**What stays fixed.** Qwen3.5-9B sees the same frames at 2 fps and the same question order under every policy. Recent, Random with fixed priorities, arrival-only scoring and the frozen eight-second rule each use the 8K budget. Full KV keeps the entire history. Each policy runs once per session with its own streaming state, although policies can share visual features.
 
-**Match the policies.** Run Qwen3.5-9B once per session per policy. Compare Recent, fixed Random, arrival-only and frozen 8 s scores at 8K, plus Full KV as an unbounded reference. Keep the input, question order and sampling fixed. Share vision features where possible. Keep separate streaming states.
+**Screen readability.** The pilot uses separate seeds. We propose requiring at least 18 correct answers on 20 immediate Full KV questions (90%). A blank-screen control checks whether the question or options give away the answer. If the text is illegible or the control reveals a cue, we revise the displays before evaluation.
 
-**Pilot before scaling.** Use separate seeds for a short readability check and a full-length rehearsal. Verify immediate Full KV accuracy against a proposed 90% minimum on 20 held-out questions, test a blank-screen control for answer leakage, check eviction and branch isolation, and measure peak memory, token rate and elapsed time per policy. Fix rendering problems before locking the protocol. Report any missing Full KV coverage.
+**Full-length rehearsal.** A full-length rehearsal checks when eviction begins and whether the stream state after a question matches an uninterrupted run. Token rate, peak memory and elapsed time determine the cost estimate for each policy. We record any gaps in Full KV coverage.
 
-**Score automatically.** Match the predicted option to the answer key. Count invalid responses as errors. The primary comparison is frozen minus Recent at 30 minutes. Report Random, arrival and Full KV separately and plot accuracy at all delays. Bootstrap whole sessions in pairs across policies with 10,000 draws for 95% intervals. The 600 probes per policy cover 150 distinct facts in 30 independent sessions.
+**How we score recall.** The main result is the accuracy difference between frozen scoring and Recent at 30 minutes. We match each response to the answer key automatically and count invalid answers as errors. Accuracy curves show all five policies at every delay.
 
-<details>
-<summary>Job 9 throughput assumptions and GPU breakdown</summary>
+**What counts as a sample.** Each policy answers 600 questions about 150 distinct facts in 30 independent sessions. To keep repeated measurements together, we resample whole sessions across all policies in 10,000 paired bootstrap draws for 95% intervals. The run manifest records seeds, layouts, event IDs, frame times, values, evidence intervals and answer keys.
 
 The [A100 cost profile](../experiments/ovo_bench/reports/164_2026-12-25_scoring_cost.md) measured 68.4 ms per video second for frozen scoring without QA. Fifteen video-hours per policy imply about 1.03 GPU-hours for that policy alone. The full evaluation uses 150 passes and 3,000 answers. Resolution and token density may change the estimate.
 
@@ -359,22 +364,23 @@ The [A100 cost profile](../experiments/ovo_bench/reports/164_2026-12-25_scoring_
 
 </details>
 
-#### Job 8. Streaming video generation
-
-**16–39 GPU-hours including calibration.** Test subject recovery after an absence. Short Full KV references assess fidelity only.
-
-**Match the generator.** Use MiniMax-H3 33B at 768 by 448 pixels with 16 denoising steps. Keep 18 latent frames including anchors. For two-tier policies reserve 12 recent and six older slots. Match prompts, seeds, spatial grouping, probe steps, overlap and aggregation across the timing comparison.
-
-**Test freezing.** Compare Recent, Random history, continued updates with 0.85 decay and whole-frame scores pooled across layers from the next chunk and then frozen. Check that older scores stay fixed and that each retained candidate receives the intended observation window. Use Full KV only for length-matched short references.
-
-**Separate calibration from evaluation.** Time two separate six-chunk calibration prompts under four bounded policies (eight runs). Choose one feasible length of 12 to 16 chunks before inspecting outcomes. Run five matched pairs of continuous and return prompts under four policies (40 runs), with a shared seed within each pair.
-
-**Measure reappearance.** Introduce a subject after the pinned frame. Keep it absent beyond the protected span and request its return without repeating its attributes. In the paired control the subject remains visible. Predefine attributes, score blind to policy and count missing returns as failures. Arrange a scorer before the full run. Report each pair, continuity, peak memory and latency.
-
-**Interpret the comparison.** Compare frozen with Recent for practical benefit and with decay for the effect of stopping updates. Report short-reference fidelity separately. Five pairs support an exploratory result only.
-
+<a name="job-8-streaming-video-generation"></a>
 <details>
-<summary>Job 8 GPU breakdown</summary>
+<summary>Job 8 · Generation design, blinded scoring and GPU estimates</summary>
+
+[H3-StreamKV](https://github.com/cklxx/h3-stream-kv) demonstrates bounded generation. Before adapting it, we need to pin the revision and verify how it updates historical scores. Its published measurements do not test our frozen rule.
+
+**What changes between clips.** Each prompt pair introduces a subject after the pinned opening frame. In one clip the subject stays visible. In the other, it disappears for longer than the protected window. The return prompt asks for the subject again without describing its appearance.
+
+**How we compare policies.** MiniMax-H3 33B generates clips at 768 by 448 pixels with 16 denoising steps. Each bounded policy keeps 18 latent frames including anchors. Recent keeps the newest frames. The other policies reserve 12 recent and six historical slots, selecting the older frames at random, by repeated updates with 0.85 decay, or by a score that freezes after the next chunk.
+
+**What we hold fixed.** The two scoring policies pool whole-frame attention across layers with identical spatial grouping, overlap, probe steps and aggregation. The pilot checks that each candidate receives the intended observation window and that frozen scores never change afterwards. Full KV provides a fidelity reference only for short clips of matching length.
+
+**How we set the length.** Two six-chunk prompts under four bounded policies give eight calibration runs. Their runtime and memory use determine a common length of 12 to 16 chunks before we examine the results. Five new prompt pairs under four policies give 40 evaluation runs, with the same seed within each pair across policies.
+
+**How we judge a return.** Before the full run, we define the attributes to check and arrange for a scorer who cannot see the policy labels. A missing subject counts as a failure. We report each pair alongside continuity, peak memory and latency.
+
+**What the comparisons mean.** Recent tests whether storing older frames helps in practice. Decay tests whether stopping updates helps. We report short-clip fidelity separately because it cannot establish whether a subject returns with the right appearance. Five pairs support an exploratory finding only.
 
 | Stage | GPU-hours |
 |---|---:|
@@ -388,9 +394,9 @@ The [A100 cost profile](../experiments/ovo_bench/reports/164_2026-12-25_scoring_
 
 #### What the paper can claim
 
-Reserve one 0.75-page application slot. Schedule both studies independently. Decide placement on 30 December using protocol validity, coverage, relevance and space before comparing policy gains. If both qualify, include both if they fit or put the secondary study in the appendix. If neither qualifies, return the space to Sections 4 and 6. Report completed negative and mixed results regardless of placement.
+**Scope.** The screen study tests delayed recall in scripted sessions. H3 can provide exploratory evidence about the five prompt pairs. Neither study establishes how an autonomous agent performs.
 
-Screen results concern synthetic delayed recall. They do not establish autonomous agent performance. H3 results concern the tested prompt pairs. Without a matched frozen run, cite external work only as background.
+**Placement.** On 30 December, the authors will choose what fits in the shared 0.75-page slot based on protocol validity, coverage and relevance, before comparing gains. If both studies qualify, the appendix can carry whichever results need more space. If neither qualifies, Sections 4 and 6 regain the space. We will report mixed and negative results wherever the study appears.
 
 <a name="handoff"></a>
 
@@ -403,9 +409,9 @@ Proposed responsibilities and internal milestones use Melbourne time (AEDT). Che
 | 26 Dec | Bryan and Yue | Agree on claims, name, priorities and compute. Confirm authors, portal requirements and cluster availability. |
 | 26–27 Dec | QA lead | Reconcile the 48 + 55 partitions, 103 unique videos and 1,549 question IDs. Check duplicates, answer orders, both cluster estimates and the paired DeltaS comparison. File ovo-161. |
 | 27 Dec | Job 4 lead and independent reviewer | Confirm variants, ticket, code review, smoke criteria, logging cost and launch decision. Prepare screen seeds, H3 prompts and the delay join. |
-| 28 Dec | Screen and H3 leads | Pilot both independently. Check OCR, cache isolation, H3 score invariance, available hardware and projected cost by 18:00. Circulate the QA draft. |
+| 28 Dec | Screen and H3 leads | Pilot both independently. Check screen-text readability, cache isolation, H3 score invariance, available hardware and projected cost by 18:00. Circulate the QA draft. |
 | 29 Dec | Application leads | Run each approved evaluation that passed its pilot. Keep separate manifests, predictions and failure logs. |
-| 30 Dec | QA and analysis leads | Recover failed shards, produce timing and age plots, verify denominators and choose §7 placement and finish scoring. Stop adding conditions. |
+| 30 Dec | QA and analysis leads | Recover failed shards, produce timing and age plots, verify denominators, decide §7 placement and finish scoring. Stop adding conditions. |
 | 31 Dec | Experiment leads | Finish runs by noon. Freeze evidence by 18:00. Archive configuration, job IDs, predictions, analysis commands, tables and uncertainty. |
 | 1–3 Jan | Authors | Independently reproduce headline numbers, check limitations and anonymity, inspect the compiled PDF, submit by noon on 3 Jan and verify receipt. |
 
