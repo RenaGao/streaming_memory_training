@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-grade Stage 2 Root-Cause ('治本') comparison figure (Fig 7)
+"""Generate publication-grade Stage 2 Root-Cause comparison figure (Fig 7)
 and re-render all 7 figures from the complete 33-run summary_q9b_103.json."""
 import json
 import os
