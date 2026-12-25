@@ -1,6 +1,6 @@
 # T018 — Salience-weighted votes on Qwen3.5-9B: accuracy on full LVBench, paired with today's score
 
-Status: **In progress by Bryan (with Claude): 2026-12-24: 44/103 videos done on Spartan; parts 19-39 = job D of the GPU handoff (Spartan 36922908 is the fallback)**  (one of: In progress by <name> · Incomplete · Deleted · Done)
+Status: **Done (ovo-173): 2026-12-25, salience votes no gain (not measurable), top-25% voters killed; equal votes kept**  (one of: In progress by <name> · Incomplete · Deleted · Done)
 Priority: **High** · Category (token life cycle): **LC2 scoring signal**
 Stage: **proposed 2026-12-14 by Bryan (with Claude) after ovo-172; scope set by Bryan: 9B, full LVBench, today's score in the same job; top-25% voters added by Bryan (voter-side, REFOCUS-inspired) with its own random-25% control.**
 Experiment id: **ovo-173** (claim in `experiments/RUNNING.md` before submitting). Evaluation only, no training.
