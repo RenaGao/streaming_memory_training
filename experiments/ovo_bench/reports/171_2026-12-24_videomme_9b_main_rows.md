@@ -43,3 +43,8 @@ longer videos (long +4.6 [+2.1, +6.9]).
   Recency 61.8, we get 71.4 and 65.0. Its DeltaS (69.7) and Full KV (74.5) must not stand next to our rows without saying so.
 - One random seed. The script had no separate code review; it differs from the reviewed `m165.py` only in the data, the default
   streams, the row fields and the exit code of a failed check.
+
+## Erratum (2026-12-25, correction)
+The Limits say that the DeltaS paper's numbers are not on our scale. ovo-181 measured Full KV in this pipeline: 74.9, against 74.5 in the paper, so the evaluation is close. The
+Random rows differ mainly because Random is built differently (the paper drops whole chunks, ours keeps random tokens per layer and KV head); Recent differs by 3.2 points.
+The missing Full KV row is in report 181.
