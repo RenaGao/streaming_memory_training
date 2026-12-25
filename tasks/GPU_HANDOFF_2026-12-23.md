@@ -1,6 +1,6 @@
-# GPU handoff: three evaluation jobs on LVBench (runbook)
+# GPU handoff: evaluation jobs on LVBench (runbook)
 
-This file is a complete runbook for running three GPU jobs and returning their outputs. It is written to be executed by a coding agent
+This file is a complete runbook for running the GPU jobs and returning their outputs. It is written to be executed by a coding agent
 with a human operator. Everything needed is in this repository (branch `dev`), except the model weights and the LVBench videos.
 
 **Report progress** in the tracking issue [#20 "GPU handoff 2026-12-23"](https://github.com/RenaGao/streaming_memory_training/issues/20) (template in §7; its checklist mirrors this file).
@@ -27,8 +27,9 @@ with a human operator. Everything needed is in this repository (branch `dev`), e
 | **1** | Qwen3.5-9B | Main comparison: our memory vs random / recent / DeltaS memories, another video's memory, question only (`m161.py`, parts 12–31 of 32) | **Highest** | ~20 on H100, ~28 on A100 | 62 |
 | **2** | Qwen3.5-9B | Five ways of weighting the memory score (`m173.py`, parts 23–39 of 40) | High | ~11 on H100, ~20 on A100 | 47 |
 | **3** | Gemma 4 E4B | Two-pass question read on two memories (`gemma3r.py`; 20-video subset, then all 103 videos) | Medium | ~15–18 | 103 |
+| **4** | Qwen3.5-9B | Scoring-window variants: how long after a token arrives its attention counts toward its memory score (step 4a: short check on a few videos; step 4b: 5–6 variants in one job on all videos) | After Job 1 | 4a ~1–2; 4b ~46–55 | 4a: few; 4b: 103 |
 
-Run them in this order when GPUs are scarce (1, then 2, then 3); with enough GPUs they can run in parallel. If you can only do part of
+**Job 4 is not ready yet: do not start it** (see §5a). Run the others in this order when GPUs are scarce (1, then 2, then 3); with enough GPUs they can run in parallel. If you can only do part of
 the work, do Job 1 and say so in the issue. Parts are independent processes: run as many in parallel as you have GPUs.
 
 The part numbers are fixed: the other parts of Jobs 1 and 2 were run elsewhere with the same code, seeds and video split, and your outputs
@@ -173,6 +174,14 @@ Done = exit 0 and `ALL_DONE_GEMMA3R` at the end of the log. Exit code 3 = a fail
 some videos of that part have no result, usually out of memory: rerun that part on an 80 GB GPU.
 
 **Outputs to return:** `results/rg3/` (smoke, lvb20, lvb_full, logs). Paste the tables printed in `an_lvb20.out` and `an_full.out` into the issue.
+
+## 5a. Job 4 — Qwen3.5-9B scoring-window variants (not ready yet)
+
+**Do not start this job yet.** Its script, smoke criteria and commands are still being prepared and will be added to this section;
+we will post in issue #20 when it is ready. It needs no setup beyond §2 (same model, videos and data files as Job 1).
+
+Plan, for information: it runs after Job 1. Step 4a is a short run on a few videos whose printed numbers are posted in the issue;
+step 4b (all 103 videos) starts only after we reply in the issue with the go and the final list of variants.
 
 ## 6. Check completeness, then return the results
 
