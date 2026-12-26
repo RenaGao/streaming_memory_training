@@ -13,7 +13,7 @@ from unittest.mock import patch
 import torch
 from h3_stream_kv import EvictionConfig, H3HistoryKVCache
 
-UPSTREAM = "781fd16dcd4f5b9d313d978d0ba5eccc0b0bb648"
+UPSTREAM = "6e8436a70b7f83a4191d4986a8f404b1ad7cb0fc"
 POLICIES = ("recent", "random", "decay", "frozen")
 # noun, two properties for blinded scoring
 SUBJECTS = [
@@ -58,6 +58,10 @@ def storyboard(i, mode, length):
         if length >= 4
         else [start, intro, middle]
     )
+
+
+def cut_chunks(mode, length):
+    return (3, length - 1) if mode == "return" and length >= 4 else ()
 
 
 def config(policy):
@@ -176,6 +180,7 @@ def run(args):
             tmp_index_dir=tmp,
         )
         enc = {p: runner.encode_prompt(p) for p in dict.fromkeys(prompts)}
+        cuts = cut_chunks(mode, n)
         with patch.object(pipe, "H3HistoryKVCache", cache_type(policy, seed, trace)):
             frames, latents, metrics = runner.run_streaming(
                 *enc[prompts[0]],
@@ -189,6 +194,7 @@ def run(args):
                 score_step_stride=2,
                 overlap_lat=0,
                 chunk_prompts=[enc[p] for p in prompts],
+                cut_chunks=cuts,
             )
         assert len(trace) == n - 1 and len(frames) and torch.isfinite(latents).all()
         if policy != "full":
@@ -204,6 +210,7 @@ def run(args):
             policy=policy,
             seed=seed,
             prompts=prompts,
+            cut_chunks=list(cuts),
             trace=trace,
             frame_count=len(frames),
             upstream=UPSTREAM,

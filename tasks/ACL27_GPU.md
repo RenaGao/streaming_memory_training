@@ -33,11 +33,11 @@ For Job 8 only, the following reproduces the intended setup on a connected stagi
 ```bash
 # Fresh Python 3.11 environment, CUDA 12.8-compatible driver
 python -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu128
-python -m pip install transformers==5.5.4 accelerate==1.13.0 safetensors==0.7.0 pillow numpy sentencepiece einops scipy ftfy \
+python -m pip install transformers==5.5.4 accelerate==1.13.0 'safetensors>=0.8.0' pillow numpy sentencepiece einops scipy ftfy \
   'diffusers @ git+https://github.com/huggingface/diffusers.git@0fe91f0368fa636e43701120873fd4270a2e0915'
 export H3_CODE=/absolute/path/to/h3-stream-kv H3_MODEL=/absolute/path/to/MiniMax-H3
 git clone https://github.com/cklxx/h3-stream-kv.git "$H3_CODE"
-git -C "$H3_CODE" checkout --detach 781fd16dcd4f5b9d313d978d0ba5eccc0b0bb648
+git -C "$H3_CODE" checkout --detach 6e8436a70b7f83a4191d4986a8f404b1ad7cb0fc
 hf download MiniMaxAI/MiniMax-H3 --revision 12253298adb81e36757eabebb81d2ba1c0cc70cc --local-dir "$H3_MODEL" \
   --include 'modular_model_index.json' 'model_index.json' 'text_encoder/*' 'processor/*' 'tokenizer/*' 'transformer/*' 'vae/*' 'audio_vae/*' 'scheduler/*' 'audio_scheduler/*'
 ```
