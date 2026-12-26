@@ -6,13 +6,13 @@
 
 ## Decisions before launch
 
-> **First, audit the Qwen3.5-9B LVBench result and agree on the Job 4 comparison.** The [GPU runbook, §5a](../tasks/GPU_HANDOFF_2026-12-23.md) still marks Job 4 **not ready**. This overview does not authorise a launch.
+> **The lead approved the experiments.** The team audits the 9B predictions and reviews each GPU smoke test. [Issue #20](https://github.com/RenaGao/streaming_memory_training/issues/20) covers GPU execution and return of raw outputs only.
 
 | Decision or deliverable | Current state | Next action |
 |---|---|---|
 | 9B main result, [T003 / #5](https://github.com/RenaGao/streaming_memory_training/issues/5) | Two partitions reported in the paper plan. No final ovo-161 ledger row | Reconcile IDs and predictions, then publish the report and ledger entry |
-| Job 4, ovo-182, [handoff #20](https://github.com/RenaGao/streaming_memory_training/issues/20) | Planned. The runbook and proposed variants differ | Agree on the list, update the ticket and runbook, review the code and pass the smoke checks |
-| Collaborator GPUs | [Budget request](#gpu-budget-and-priorities) awaiting approval | Confirm the allocation, hardware, time limits and available workers |
+| Job 4, ovo-182, [handoff #20](https://github.com/RenaGao/streaming_memory_training/issues/20) | Six policies implemented and reviewed | Check GPU parity and overlap before the full run |
+| Collaborator GPUs | [Budget](#gpu-budget-and-priorities) estimated for both studies | Confirm hardware availability and actual throughput |
 | §7 applications | Both studies are planned. Neither has run under this protocol. | Prepare both pilots for 28 Dec. Decide what fits on 30 Dec. |
 | Manuscript | Sections 1–3 and completed QA results can be drafted now | Freeze evidence on **31 Dec**, aim to submit **3 Jan** ahead of the [4 Jan ARR deadline](https://aclrollingreview.org/dates) |
 
@@ -102,7 +102,7 @@ Keep one argument per results section. Appendix A holds timing diagnostics, B th
 
 | Paper section | What changes | Priority and work | Current status |
 |---|---|---|---|
-| [§4 Timing](#section-4-why-a-short-observation-window) | Which queries vote and when scoring stops | P0 · Job 4 (ovo-182) | Voter results available. Agree on timing variants before launch. |
+| [§4 Timing](#section-4-why-a-short-observation-window) | Which queries vote and when scoring stops | P0 · Job 4 (ovo-182) | Voter results available. Verify the GPU smoke outputs. |
 | [§5 Cross-model video QA](#section-5-does-first-impression-memory-generalise-across-models) | Model family and benchmark | P0 · Audit ovo-161 | Four evaluations available. Check the Qwen LVBench partitions using existing predictions. |
 | [§6 Long streams](#section-6-how-long-can-a-first-impression-last) | Duration, evidence delay and measured costs | P0 · CPU analysis | Join LVBench timestamps and predictions. Job 5 is optional. |
 | [§7 Screen memory](#section-7-beyond-video-qa-remembering-across-streaming-applications) | Delay after removal | P1 · Job 9 | Pilot pending. Automatic evaluation. |
@@ -151,7 +151,7 @@ Confirm the complete plan under [AGENTS.md §§3–5](../AGENTS.md), including t
 
 ### Section 4. Why a Short Observation Window?
 
-**P0 · Job 4 (ovo-182) · Awaiting agreement on variants**
+**P0 · Job 4 (ovo-182) · GPU smoke pending**
 
 #### Question and current evidence
 
@@ -177,8 +177,8 @@ On all 103 LVBench videos, compare the following scoring policies under identica
 
 Hold the reader, protected recent region, allocation and 8K budget fixed across policies. One arrival chunk contains two sampled frames. The scoring pass normalises over cached keys, including the current chunk. The reference credits only later queries.
 
-- [ ] Resolve the variant list with the GPU lead. The [running record](../experiments/RUNNING.md) lists rank settling and a 16 s window. The paper plan proposes a 4 s window and newest-second rescoring instead.
-- [ ] Update the ticket and runbook, review the implementation and pass the smoke checks before the full run.
+- [x] Use the approved six policies. The earlier rank-settling and 16 s proposals are superseded.
+- [ ] Review the GPU smoke outputs for the [approved runbook](../tasks/ACL27_GPU.md) before releasing all 32 parts.
 
 <details>
 <summary>Job 4 implementation, logging and CPU analysis</summary>
@@ -345,7 +345,7 @@ A desktop assistant may need to recall an invoice total after the window closes.
 | | Job 9 · Synthetic screen memory | Job 8 · Streaming video generation |
 |---|---|---|
 | Goal | Recall five facts after 1, 5, 15 and 30 minutes | Recover a subject’s appearance after an absence |
-| Model and budget | Qwen3.5-9B at 2 fps, 8K entries | MiniMax-H3 33B, 18 latent frames including anchors |
+| Model and budget | Qwen3.5-9B at 2 fps, 8K entries | MiniMax-H3 33B, 18 selected frames including anchors, plus the next unscored chunk |
 | Scale | 30 scripted sessions, 600 questions per policy | Five pairs of continuous and return prompts, 40 bounded runs |
 | Policies | Recent, Random, arrival only, frozen 8 s, Full KV | Recent, Random, 0.85 decay, frozen after one chunk, short Full KV references |
 | Primary outcome | Automatically scored accuracy gain over Recent at 30 minutes | Recovery of predefined attributes, judged blind to policy |
@@ -354,7 +354,7 @@ A desktop assistant may need to recall an invoice total after the window closes.
 
 #### Remaining work
 
-- [ ] Prepare separate tickets and independent reviews. Job 8 also needs a scorer who will not see policy labels.
+- [ ] Assign a blinded H3 scorer on the paper team. The three tickets and independent script reviews are in place.
 - [ ] Use each pilot to check feasibility and update its cost before committing to a full run.
 
 <a name="job-9-synthetic-screen-memory"></a>
@@ -409,7 +409,7 @@ The [A100 cost profile](../experiments/ovo_bench/reports/164_2026-12-25_scoring_
 
 **What changes between clips.** Each prompt pair introduces a subject after the pinned opening frame. In one clip the subject stays visible. In the other, it disappears for longer than the protected window. The return prompt asks for the subject again without describing its appearance.
 
-**How we compare policies.** MiniMax-H3 33B generates clips at 768 by 448 pixels with 16 denoising steps. Each bounded policy keeps 18 latent frames including anchors. Recent keeps the newest frames. The other policies reserve 12 recent and six historical slots, selecting the older frames at random, by repeated updates with 0.85 decay, or by a score that freezes after the next chunk.
+**How we compare policies.** MiniMax-H3 33B generates clips at 768 by 448 pixels with 16 denoising steps. Each bounded policy keeps 18 selected frames including anchors, plus the next unscored chunk. Recent keeps the newest frames. The other policies reserve 12 recent and six historical slots, selecting the older frames at random, by repeated updates with 0.85 decay, or by a score that freezes after the next chunk.
 
 **What we hold fixed.** The two scoring policies pool whole-frame attention across layers with identical spatial grouping, overlap, probe steps and aggregation. The pilot checks that each candidate receives the intended observation window and that frozen scores never change afterwards. Full KV provides a fidelity reference only for short clips of matching length.
 
@@ -451,11 +451,11 @@ Proposed responsibilities and internal milestones use Melbourne time (AEDT). Che
 |---|---|---|
 | 26 Dec | Bryan and Yue | Agree on claims, name, priorities and compute. Confirm authors, portal requirements and cluster availability. |
 | 26–27 Dec | QA lead | Reconcile the 48 + 55 partitions, 103 unique videos and 1,549 question IDs. Check duplicates, answer orders, both cluster estimates and the paired DeltaS comparison. File ovo-161. |
-| 27 Dec | Job 4 lead and independent reviewer | Confirm variants, ticket, code review, smoke criteria, logging cost and launch decision. Prepare screen seeds, H3 prompts and the delay join. |
+| 27 Dec | Job 4 lead and independent reviewer | Verify GPU parity, logging cost and smoke outputs. Prepare the delay join. |
 | 28 Dec | Screen and H3 leads | Pilot both independently. Check screen-text readability, cache isolation, H3 score invariance, available hardware and projected cost by 18:00. Circulate the QA draft. |
 | 29 Dec | Application leads | Run each approved evaluation that passed its pilot. Keep separate manifests, predictions and failure logs. |
 | 30 Dec | QA and analysis leads | Recover failed shards, produce timing and age plots, verify denominators, decide §7 placement and finish scoring. Stop adding conditions. |
 | 31 Dec | Experiment leads | Finish runs by noon. Freeze evidence by 18:00. Archive configuration, job IDs, predictions, analysis commands, tables and uncertainty. |
 | 1–3 Jan | Authors | Independently reproduce headline numbers, check limitations and anonymity, inspect the compiled PDF, submit by noon on 3 Jan and verify receipt. |
 
-For new work, follow the [repository workflow](../AGENTS.md). GPU operators should use the [handoff runbook](../tasks/GPU_HANDOFF_2026-12-23.md) and [tracking issue](https://github.com/RenaGao/streaming_memory_training/issues/20). Keep raw outputs on the cluster. When a result changes, update its authoritative report and ledger first, then refresh the status, source link, compute estimate and date here.
+For new work, follow the [repository workflow](../AGENTS.md). GPU operators should use the [handoff runbook](../tasks/ACL27_GPU.md) and [tracking issue](https://github.com/RenaGao/streaming_memory_training/issues/20). Keep raw outputs on the cluster. When a result changes, update its authoritative report and ledger first, then refresh the status, source link, compute estimate and date here.

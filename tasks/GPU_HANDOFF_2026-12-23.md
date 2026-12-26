@@ -1,5 +1,7 @@
 # GPU handoff: evaluation jobs on LVBench (runbook)
 
+> Jobs 1–3 have been returned. Keep their setup for reference. The [new GPU runbook](ACL27_GPU.md) governs Jobs 4, 9 and 8, including output paths and stage releases.
+
 This file is a complete runbook for running the GPU jobs and returning their outputs. It is written to be executed by a coding agent
 with a human operator. Everything needed is in this repository (branch `dev`), except the model weights and the LVBench videos.
 
@@ -27,10 +29,7 @@ with a human operator. Everything needed is in this repository (branch `dev`), e
 | **1** | Qwen3.5-9B | Main comparison: our memory vs random / recent / DeltaS memories, another video's memory, question only (`m161.py`, parts 12–31 of 32) | **Highest** | ~20 on H100, ~28 on A100 | 62 |
 | **2** | Qwen3.5-9B | Five ways of weighting the memory score (`m173.py`, parts 23–39 of 40) | High | ~11 on H100, ~20 on A100 | 47 |
 | **3** | Gemma 4 E4B | Two-pass question read on two memories (`gemma3r.py`; 20-video subset, then all 103 videos) | Medium | ~15–18 | 103 |
-| **4** | Qwen3.5-9B | Scoring-window variants: how long after a token arrives its attention counts toward its memory score (step 4a: short check on a few videos; step 4b: 5–6 variants in one job on all videos) | After Job 1 | 4a ~1–2; 4b ~46–55 | 4a: few; 4b: 103 |
-
-**Job 4 is not ready yet: do not start it** (see §5a). Run the others in this order when GPUs are scarce (1, then 2, then 3); with enough GPUs they can run in parallel. If you can only do part of
-the work, do Job 1 and say so in the issue. Parts are independent processes: run as many in parallel as you have GPUs.
+| **4** | Qwen3.5-9B | [Timing study](ACL27_GPU.md), six policies | Highest active | 46–62 | 103 |
 
 The part numbers are fixed: the other parts of Jobs 1 and 2 were run elsewhere with the same code, seeds and video split, and your outputs
 are merged with them. Use exactly the part numbers and `--nparts` values given.
@@ -175,13 +174,9 @@ some videos of that part have no result, usually out of memory: rerun that part 
 
 **Outputs to return:** `results/rg3/` (smoke, lvb20, lvb_full, logs). Paste the tables printed in `an_lvb20.out` and `an_full.out` into the issue.
 
-## 5a. Job 4 — Qwen3.5-9B scoring-window variants (not ready yet)
+## 5a. Job 4 — Qwen3.5-9B scoring windows
 
-**Do not start this job yet.** Its script, smoke criteria and commands are still being prepared and will be added to this section;
-we will post in issue #20 when it is ready. It needs no setup beyond §2 (same model, videos and data files as Job 1).
-
-Plan, for information: it runs after Job 1. Step 4a is a short run on a few videos whose printed numbers are posted in the issue;
-step 4b (all 103 videos) starts only after we reply in the issue with the go and the final list of variants.
+Follow the [GPU runbook for Jobs 4, 9 and 8](ACL27_GPU.md). Start with the smoke command. Wait for the team's full-run release in #20. The following return instructions apply only to Jobs 1–3.
 
 ## 6. Check completeness, then return the results
 
