@@ -2,7 +2,7 @@
 
 **ACL 2027 · Collaborator briefing · 26 December 2026 · Evidence snapshot from `dev` at `a895be3`**
 
-[Decisions](#decisions-before-launch) · [Idea](#core-idea) · [Method](#method-and-cache-settings) · [Pages](#eight-page-plan) · [Status](#section-status-and-job-numbers) · [Budget](#gpu-budget-and-priorities) · [§4 Timing](#section-4-timing) · [§5 QA](#section-5-cross-model-video-qa) · [§6 Delay](#section-6-remembering-over-long-streams) · [§7 Applications](#section-7-applications-of-long-term-visual-memory) · [Timeline](#submission-timeline-and-proposed-owners)
+[Decisions](#decisions-before-launch) · [Intro](#core-idea) · [Method](#method-and-cache-settings) · [Pages](#eight-page-plan) · [Status](#section-status-and-job-numbers) · [Budget](#gpu-budget-and-priorities) · [§4 Timing](#section-4-why-a-short-observation-window) · [§5 Models](#section-5-does-first-impression-memory-generalise-across-models) · [§6 Delay](#section-6-how-long-can-a-first-impression-last) · [§7 Applications](#section-7-beyond-video-qa-remembering-across-streaming-applications) · [Timeline](#submission-timeline-and-proposed-owners)
 
 ## Decisions before launch
 
@@ -18,23 +18,37 @@
 
 <a name="the-paper-in-brief"></a>
 
-## Core idea
+<a name="core-idea"></a>
+
+## 1. Introduction — Remembering Beyond the Immediate Context
 
 **Can a few seconds of observation tell a model what to remember half an hour later?**
 
-At the end of a 64-minute LVBench video, a viewer asks what colour hair two children had. When the children first appeared, the model had no idea which detail would matter. With room for only a fraction of the video, how should it decide what to keep?
+A desktop assistant watches a user review several invoices, close the documents and spend the next hour working in other applications. Then the user asks, “What was the total on the first invoice?” By the time the assistant knows which detail matters, the only screen showing it may be long gone.
+
+Continuous desktop assistants such as [OpenAI Skydive](https://openai.com/index/meet-skydive/) make this a practical problem. We see the same challenge in LVBench, where a viewer asks about two children’s hair colour at the end of a 64-minute video. **A streaming model must decide what to remember before it knows what it will be asked.**
 
 Deciding immediately misses what happens next. Counting attention indefinitely gives older details more chances to accumulate votes. Judging everything against the latest scene risks discarding a useful detail as soon as the scene changes.
 
-**First-Impression Memory** gives each visual token a short observation window just after it arrives. We add up the attention it receives from the next few chunks, then freeze its score. A higher-scoring token can still take its place. **A detail can stay in memory long after the model stops scoring it.**
+A striking detail may attract attention for an instant, while an ordinary one may become important as the scene unfolds. The next few seconds could help distinguish the two.
+
+**First-Impression Memory** gives each visual token a short observation window just after it arrives. We add up the attention it receives from the next few chunks, then freeze its score. A higher-scoring token can still take its place.
+
+**The time needed to judge the importance of a detail may be much shorter than the time for which it remains useful.**
 
 **What we know.** On LVBench, the estimated gain over random retention is 7.8 percentage points for Qwen3.5-9B (audit pending) and 8.2 for Gemma 4 E4B. Both models also improve on Random on Video-MME.
 
-**What remains open.** Job 4 tests whether waiting helps and whether freezing helps. Section 6 asks how long the information remains useful. Even a two-hour video can end with a question about its final second, so we measure the time since the relevant detail was last visible.
+**How the argument develops.** We first test why the timing rule might work (§4), then ask whether its benefits transfer across models (§5). The central test is whether a detail selected in seconds can still help tens of minutes later (§6). Screen recall and video generation let us control when that detail disappears and when it is needed again (§7).
 
-## Method and cache settings
+## 2. Related Work
 
-The central comparison changes **which observations count** for one surviving token. Here each column is a chunk. The three-chunk window is illustrative.
+The key distinction is **which observations determine a token’s score**. An arrival rule uses the first glimpse. A running total uses the token’s entire history. A moving window uses the latest scene. First-Impression Memory ties the window to each token’s arrival. The diagram below shows how those choices differ for a single token.
+
+<a name="method-and-cache-settings"></a>
+
+## 3. Framework Design
+
+Each column represents a chunk. An X marks a chunk whose queries contribute to the score. The three-chunk window is illustrative.
 
 ```text
                           arrival                 current scene
@@ -58,20 +72,22 @@ Each policy processes the stream once with frozen model weights. The key–value
 
 Equal token budgets can cover different amounts of video. Check the number of visual tokens per second for each model before converting a window to seconds.
 
+The rule makes two choices that we can test separately. It waits for later observations before judging a token, and it stops revising that judgement after a short window. How much does each choice contribute?
+
 <a name="paper-outline"></a>
 
 ## Eight-page plan
 
 | Section | Pages | Main question or writing task | Evidence to show once |
 |---|---:|---|---|
-| 1. Introduction | 1.00 | Why decide before knowing the question? | Timing diagram and audited QA headline |
+| 1. Introduction — Remembering Beyond the Immediate Context | 1.00 | Why decide before knowing the question? | Timing diagram and audited QA headline |
 | 2. Related Work | 0.50 | When does each prior rule update importance? | Arrival, accumulation, latest-context scoring and generation |
 | 3. Framework Design | 1.25 | What freezes and what can still be evicted? | Score equation, lifecycle and model-specific layout |
-| 4. Testing the Retention Mechanism | 1.50 | Does stopping help? Does waiting help? | One paired 9B study, age curves and concise voter and fade evidence |
-| 5. Generalisation Across Video QA Models | 1.25 | Does the rule transfer across readers? | Whole-benchmark table and wrong-video control |
-| 6. Remembering Over Long Streams | 1.25 | How old is the evidence the model can use? | Delay, stream duration and cost figure |
-| 7. Applications of Long-Term Visual Memory | 0.75 | Does the method help after a detail disappears? | Screen recall and/or H3 reappearance, placement open |
-| 8. Conclusion | 0.25 | Which timing claims survived? | State the strongest supported finding and its limits |
+| 4. Why a Short Observation Window? | 1.50 | Does waiting help? Does freezing help? | One paired 9B study, age curves and concise voter and fade evidence |
+| 5. Does First-Impression Memory Generalise Across Models? | 1.25 | Does the rule transfer across architectures? | Whole-benchmark table and wrong-video control |
+| 6. How Long Can a First Impression Last? | 1.25 | Can a detail selected in seconds help minutes later? | Delay, stream duration and cost figure |
+| 7. Beyond Video QA — Remembering Across Streaming Applications | 0.75 | Does the method help after a detail disappears? | Screen recall and H3 subject recovery, placement open |
+| 8. Conclusion | 0.25 | What can a brief observation tell us about long-term usefulness? | State the strongest supported finding and its limits |
 | Editing and float allowance | 0.25 | Keep within eight pages | Reclaim §7 space if no matched demonstration finishes |
 
 Keep one argument per results section. Appendix A holds timing diagnostics, B the layout and baseline controls, C the delay and cost details, D the screen protocol and E the H3 protocol. Keep scheduling, budgets and internal links out of the submitted paper.
@@ -86,11 +102,11 @@ Keep one argument per results section. Appendix A holds timing diagnostics, B th
 
 | Paper section | What changes | Priority and work | Current status |
 |---|---|---|---|
-| [§4 Timing](#section-4-timing) | Which queries vote and when scoring stops | P0 · Job 4 (ovo-182) | Voter results available. Agree on timing variants before launch. |
-| [§5 Cross-model video QA](#section-5-cross-model-video-qa) | Model family and benchmark | P0 · Audit ovo-161 | Four evaluations available. Check the Qwen LVBench partitions using existing predictions. |
-| [§6 Long streams](#section-6-remembering-over-long-streams) | Duration, evidence delay and measured costs | P0 · CPU analysis | Join LVBench timestamps and predictions. Job 5 is optional. |
-| [§7 Screen memory](#section-7-applications-of-long-term-visual-memory) | Delay after removal | P1 · Job 9 | Pilot pending. Automatic evaluation. |
-| [§7 Generation](#section-7-applications-of-long-term-visual-memory) | Subject absence | P1 · Job 8 | Pilot pending. Arrange blinded scoring. |
+| [§4 Timing](#section-4-why-a-short-observation-window) | Which queries vote and when scoring stops | P0 · Job 4 (ovo-182) | Voter results available. Agree on timing variants before launch. |
+| [§5 Cross-model video QA](#section-5-does-first-impression-memory-generalise-across-models) | Model family and benchmark | P0 · Audit ovo-161 | Four evaluations available. Check the Qwen LVBench partitions using existing predictions. |
+| [§6 Long streams](#section-6-how-long-can-a-first-impression-last) | Duration, evidence delay and measured costs | P0 · CPU analysis | Join LVBench timestamps and predictions. Job 5 is optional. |
+| [§7 Screen memory](#section-7-beyond-video-qa-remembering-across-streaming-applications) | Delay after removal | P1 · Job 9 | Pilot pending. Automatic evaluation. |
+| [§7 Generation](#section-7-beyond-video-qa-remembering-across-streaming-applications) | Subject absence | P1 · Job 8 | Pilot pending. Arrange blinded scoring. |
 
 <a name="compute"></a>
 
@@ -131,7 +147,9 @@ Confirm the complete plan under [AGENTS.md §§3–5](../AGENTS.md), including t
 
 <a name="section-4-testing-the-retention-mechanism"></a>
 
-### Section 4. Timing
+<a name="section-4-timing"></a>
+
+### Section 4. Why a Short Observation Window?
 
 **P0 · Job 4 (ovo-182) · Awaiting agreement on variants**
 
@@ -183,9 +201,13 @@ Use [the 2B sweep](../experiments/ovo_bench/m162.py) as a design reference and [
 | Arrival contrast is uncertain | Report the interval. Do not claim equivalence without a justified margin and a prespecified test. |
 | Arrival wins, or Job 4 is incomplete | Report the reversal or explicitly leave the 9B comparison open. Retain the cross-model results. |
 
+The timing experiment holds the model fixed so that we can isolate the effect of the observation window. We now reverse the comparison. If we keep the scoring rule fixed and change the model, does it still select useful information?
+
 <a name="section-5-generalisation-across-video-qa-models"></a>
 
-### Section 5. Cross-model video QA
+<a name="section-5-cross-model-video-qa"></a>
+
+### Section 5. Does First-Impression Memory Generalise Across Models?
 
 **P0 · Audit ovo-161 · No new full-benchmark run required**
 
@@ -247,11 +269,15 @@ Both model families score higher with First-Impression Memory than with Random o
 | Gemma | DeltaS requires recurrent state that Gemma lacks. |
 | Published results | In Appendix B, show [Table 1 at 8K](https://arxiv.org/pdf/2609.27470) alongside its own Full KV references. DeltaS / Full KV scores are 46.0 / 55.1 on LVBench and 69.7 / 74.5 on Video-MME. Keep comparisons within each pipeline. |
 
+The two models gain almost the same amount within each benchmark, yet the gains differ sharply between benchmarks. Why does selection help more on LVBench? Longer videos may put more pressure on the cache, but even a two-hour video can end with a question about its final second. We need to separate the length of the stream from the age of the evidence.
+
 <a name="section-6-scaling-to-longer-streams"></a>
 
 <a name="section-6-stream-length-and-capacity"></a>
 
-### Section 6. Remembering over long streams
+<a name="section-6-remembering-over-long-streams"></a>
+
+### Section 6. How Long Can a First Impression Last?
 
 **P0 · Evidence delay on LVBench · CPU analysis pending**
 
@@ -261,14 +287,20 @@ How long after a detail disappears can the model still answer a question about i
 
 Once the last frame containing a detail leaves the Recent cache, we expect recall to decline. If the first few seconds help identify useful details, frozen scoring should retain an advantage over Random even at longer delays.
 
-So far we know how accuracy varies with **video length**. These groups reuse the predictions in §5. Because each group contains different questions, the results alone cannot tell us how long the model remembered a particular detail.
+**Stream duration.** The predictions from §5 show a larger advantage on longer Video-MME clips. Each row compares First-Impression Memory with Random in percentage points.
 
-- **Duration groups.** Qwen gains 0.0, 1.9 and 4.6 points on short, medium and long Video-MME. Gemma also gains 4.6 on long videos. Qwen LVBench estimates span 7.6–8.0 across duration groups. Different groups contain different questions.
-- **[Cost, ovo-164](../experiments/ovo_bench/reports/164_2026-12-25_scoring_cost.md).** Across five videos of 30–140 minutes, 9B peak memory stayed at 19.6 GB while Full KV grew from 26.6 to 54.9 GB. Scoring and selection took 14.0 ms over 54.4 ms of encoding per one-second chunk. The 25.7% overhead used the fallback kernel.
+| Model | Short | Medium | Long |
+|---|---:|---:|---:|
+| Qwen3.5-9B | 0.0 | +1.9 | +4.6 |
+| Gemma 4 E4B | +0.1 | +2.8 | +4.6 |
+
+**Evidence delay.** On LVBench, Qwen’s estimated gain stays between 7.6 and 8.0 points across duration groups. Consider two questions at the end of the same hour-long video. One asks about minute 58, the other about minute 5. They require two and 55 minutes of recall respectively, assuming the details never reappear. Grouping by duration puts both questions in the same row.
+
+**[Cost, ovo-164](../experiments/ovo_bench/reports/164_2026-12-25_scoring_cost.md).** Across five videos of 30–140 minutes, 9B peak memory stayed at 19.6 GB while Full KV grew from 26.6 to 54.9 GB. Scoring and selection took 14.0 ms over 54.4 ms of encoding per one-second chunk. The 25.7% overhead used the fallback kernel.
 
 #### Remaining work
 
-**Measure the delay.** A question at minute 60 about a detail last shown at minute 12 has a 48-minute delay. We calculate this gap by matching the audited Qwen3.5-9B LVBench predictions to evidence timestamps by video and question ID. For questions with several evidence spans, the last span may understate the age of earlier clues. We therefore repeat the analysis on single-span questions and report missing or invalid timestamps separately.
+**Measure the delay.** We match each audited Qwen3.5-9B LVBench prediction to its video and question ID, then subtract the end of the last annotated evidence span from the question time. For questions with several evidence spans, the last span may understate the age of earlier clues. We therefore repeat the analysis on single-span questions and report missing or invalid timestamps separately.
 
 **Compare like with like.** The proposed delay groups start at 0, 1, 5, 15, 30 and 60 minutes. We merge sparse neighbours using counts alone before inspecting accuracy. Each group shows question and video counts, accuracy and gains over Recent and Random with the paired intervals defined above. Where possible, we compare delays within the same video-duration group.
 
@@ -293,17 +325,22 @@ So far we know how accuracy varies with **video length**. These groups reuse the
 
 The current evidence supports gains on long videos. A claim about recall after a particular delay needs the corresponding accuracy estimate and interval. The memory and timing figures apply to the five profiled videos and the kernel used in that run.
 
+In natural video, a detail may reappear outside its annotated span. To test what happens during an absence, we need control over when the detail disappears and when it becomes useful again.
+
 <a name="section-7-streaming-video-generation"></a>
 
 <a name="section-7-video-generation"></a>
 
-### Section 7. Applications of long-term visual memory
+<a name="section-7-applications-of-long-term-visual-memory"></a>
+<a name="section-7-beyond-video-qa-remembering-across-streaming-applications"></a>
+
+### Section 7. Beyond Video QA — Remembering Across Streaming Applications
 
 **P1 · Both pilots planned for 28 Dec · Manuscript placement open**
 
 #### Question and current evidence
 
-What happens when a detail disappears and becomes useful again? A desktop assistant may need an invoice total after the window closes. A video generator may need to reproduce a character’s appearance after a scene change. Both studies compare against Recent, but they measure different abilities. Neither has results yet.
+A desktop assistant may need to recall an invoice total after the window closes. A video generator may need to recreate the same red bicycle after a scene change. The first study controls the delay before recall. The second tests whether the timing rule transfers from understanding to generation. Both use Recent as the practical baseline. Neither has results yet.
 
 | | Job 9 · Synthetic screen memory | Job 8 · Streaming video generation |
 |---|---|---|
@@ -394,9 +431,15 @@ The [A100 cost profile](../experiments/ovo_bench/reports/164_2026-12-25_scoring_
 
 #### What the paper can claim
 
-**Scope.** The screen study tests delayed recall in scripted sessions. H3 can provide exploratory evidence about the five prompt pairs. Neither study establishes how an autonomous agent performs.
+**Scope.** The screen study tests how long a fact remains accessible. H3 tests whether the same timing principle can guide what the model creates next. The five prompt pairs provide exploratory evidence only. Neither study measures autonomous agent performance.
 
 **Placement.** On 30 December, the authors will choose what fits in the shared 0.75-page slot based on protocol validity, coverage and relevance, before comparing gains. If both studies qualify, the appendix can carry whichever results need more space. If neither qualifies, Sections 4 and 6 regain the space. We will report mixed and negative results wherever the study appears.
+
+## 8. Conclusion
+
+A few seconds of attention can determine which details compete for storage throughout a long stream. Across two model families, this rule improves on random retention at a fixed budget. How much waiting contributes, and how long the selected details remain useful, are separate questions for the timing and delay analyses.
+
+**Before submission.** Replace the open questions with the measured timing contrasts and delay intervals where available. Limit any application claim to the completed comparison.
 
 <a name="handoff"></a>
 
