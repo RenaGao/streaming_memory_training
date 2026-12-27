@@ -1,6 +1,6 @@
 """ovo-38 shared code: mainstream encoding (as ovo_stream6 full KV: 2 fps, 2 frames per 1-s chunk, 98-112 visual tokens, chunk
 timestamps k+0.25 s, prompt 'ours'), block prefill, answer pass with capture / patch hooks, logit lens, attention mass."""
-import os, sys, json, math, numpy as np
+import os, sys, json, math, inspect, numpy as np
 sys.path.insert(0, os.environ.get('SMT_ROOT', '/data/gpfs/projects/punim2888/InteractionMEM-TTT') + '/experiments/memory_splice')   # SMT_ROOT: repo root (default: the Spartan checkout)
 from memc3 import *            # model, proc, lm, LT, FULL, VTOK, LET, DEV, fwd, build_gpu, maxpos, CAP, apply_rotary_pos_emb
 import torch
@@ -35,11 +35,26 @@ class Vid:
     def frames(self, ks):
         if self.arr is not None: return np.concatenate([self.arr[2 * k:2 * k + 2] for k in ks], 0)
         return self._get(ks)
+def _processor_adds_vision_wrappers():
+    """Detect transformers>=5.17 where replace_video_token adds vision_start/end around video_pad.
+
+    Without stripping the redundant outer wrapper, Qwen3VLProcessor emits two vision_end tokens per
+    chunk, collapsing P=14 -> P=0 and dropping 50% of video chunks in memc.build_gpu().
+    On transformers<=5.5.4 this returns False and build_inp() stays bitwise unchanged.
+    """
+    try:
+        src = inspect.getsource(proc.replace_video_token)
+        return 'vision_start_token' in src and 'vision_end_token' in src
+    except Exception:
+        return False
+_STRIP_OUTER_VISION = _processor_adds_vision_wrappers()
 def build_inp(frames, ks, nC):
     """input for chunks ks (absolute chunk indices, timestamps k+0.25 s); frames = (2*len(ks), H, W, 3)."""
     content = [{'type': 'text', 'text': TXT0}] + [{'type': 'video'}] * len(ks) + [{'type': 'text', 'text': '@@Q@@'}]
     tmpl = proc.apply_chat_template([{'role': 'user', 'content': content}], tokenize=False, add_generation_prompt=True, enable_thinking=False)
     pre, post = tmpl.split('@@Q@@')
+    if _STRIP_OUTER_VISION:
+        pre = pre.replace('<|vision_start|><|video_pad|><|vision_end|>', '<|video_pad|>')
     metas = [VideoMetadata(total_num_frames=2 * nC + 1, fps=2.0, frames_indices=[2 * k, 2 * k + 1], duration=(2 * nC + 1) / 2.0, video_backend='decord') for k in ks]
     inp = dict(proc(text=[pre], videos=[np.ascontiguousarray(frames[2 * j:2 * j + 2]) for j in range(len(ks))], video_metadata=metas, do_sample_frames=False,
                     size={'shortest_edge': 4096, 'longest_edge': 400_000_000}, return_tensors='pt'))
@@ -78,9 +93,39 @@ for _i, _l in enumerate(lm.layers):
     _l.register_forward_hook(_mk('block', _i)); _l.mlp.register_forward_hook(_mk('mlp', _i))
     if _i in FULL: _l.self_attn.register_forward_hook(_mk('attn', _i))
     else: _l.linear_attn.register_forward_hook(_mk('lin', _i))
-def lin_states(c): return {i: (c.layers[i].recurrent_states.clone(), c.layers[i].conv_states.clone()) for i in LIN}
+def _clone_state(x):
+    """Snapshot a linear-attn cache state. transformers 5.17 stores conv/recurrent states as dicts of tensors."""
+    if x is None:
+        return None
+    if torch.is_tensor(x):
+        return x.clone()
+    if isinstance(x, dict):
+        return {k: _clone_state(v) for k, v in x.items()}
+    raise TypeError(f"unsupported lin state type: {type(x)}")
+
+def _set_state(dst, src):
+    """Restore a lin_states snapshot; copy_ into existing tensors when shapes match (TF 5.17 static addresses)."""
+    if src is None:
+        return None
+    if torch.is_tensor(src):
+        if torch.is_tensor(dst) and dst.shape == src.shape and dst.dtype == src.dtype and dst.device == src.device:
+            dst.copy_(src)
+            return dst
+        return src.clone()
+    if isinstance(src, dict):
+        if isinstance(dst, dict):
+            for k, v in src.items():
+                dst[k] = _set_state(dst[k], v) if k in dst else _clone_state(v)
+            return dst
+        return _clone_state(src)
+    raise TypeError(f"unsupported lin state type: {type(src)}")
+
+def lin_states(c): return {i: (_clone_state(c.layers[i].recurrent_states), _clone_state(c.layers[i].conv_states)) for i in LIN}
 def set_lin(c, st):
-    for i, (r, cv) in st.items(): c.layers[i].recurrent_states = r.clone(); c.layers[i].conv_states = cv.clone()
+    for i, (r, cv) in st.items():
+        layer = c.layers[i]
+        layer.recurrent_states = _set_state(layer.recurrent_states, r)
+        layer.conv_states = _set_state(layer.conv_states, cv)
 def kv_of(c): return {li: (c.layers[li].keys, c.layers[li].values) for li in FULL}
 def set_kv(c, kv):
     for li, (k, v) in kv.items(): c.layers[li].keys = k; c.layers[li].values = v
@@ -115,7 +160,7 @@ def apass(cache, mp, sid, cap=False, lens=False, patch=None, last=False, state=N
     att: dict(kid=LongTensor key->segment id for context keys, nseg=int) -> per-layer per-head segment masses."""
     st = lin_states(cache); orig = kv_of(cache)
     if state is not None:
-        for i, (r, cv) in state.items(): cache.layers[i].recurrent_states = r.clone(); cache.layers[i].conv_states = cv.clone()
+        set_lin(cache, state)
     ST['cap'] = {} if (cap or lens) else None; ST['patch'] = patch; ST['last'] = last; CAP['on'] = att is not None; CAP['H'] = {}
     try:
         L = len(sid); e = model.get_input_embeddings()(sid[None]); p = (mp + 1 + torch.arange(L, device=DEV)).view(1, 1, -1).expand(3, 1, -1)
