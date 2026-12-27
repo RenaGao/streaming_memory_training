@@ -64,6 +64,10 @@ def test_h3():
     assert [
         len(h3.plan(stage, 12)) for stage in ["smoke", "pilot", "main", "reference"]
     ] == [1, 8, 40, 2]
+    assert h3.cut_chunks("return", 5) == (3, 4)
+    assert h3.cut_chunks("return", 6) == (3, 5)
+    assert h3.cut_chunks("return", 12) == (3, 11)
+    assert h3.cut_chunks("continuous", 12) == ()
 
 
 def test_windows():
