@@ -81,6 +81,42 @@ def qwen_gpu(job):
     return qwen
 
 
+ARCHIVE_4B = "efee287cff007071c0d125388b8988072d692d4187d0ea250a33886492052407"
+
+
+def predictions_4b(q):
+    """Map each cyclic order back to the original zero-based option indices."""
+    logits = np.asarray(q["logits"])
+    assert logits.shape == (4, 4) and np.isfinite(logits).all()
+    displayed = logits.argmax(axis=1)
+    return dict(
+        displayed=displayed.tolist(),
+        original=((displayed + np.arange(4)) % 4).tolist(),
+        # ovo-115 used Python rounding to four decimal places before argmax.
+        archive_choice=int(np.argmax([round(float(a), 4) for a in logits[0]])),
+    )
+
+
+def diagnostic_4b(result, questions):
+    truth = {q["id"]: q["gt"] for q in questions}
+    assert result["key"] == "iA_69g87Ilw" and len(truth) == 14
+    assert (
+        result["control"]["shape"]
+        == result["policies"]["rand"]["shape"]
+        == result["policies"]["arrival"]["shape"]
+    )
+    for policy in (result["control"], *result["policies"].values()):
+        answers = policy["answers"]["end"]
+        assert len(answers) == 14 and {q["id"]: q["gt"] for q in answers} == truth
+        assert all(q["predictions"] == predictions_4b(q) for q in answers)
+    return digest(
+        sorted(
+            (q["id"], q["predictions"]["archive_choice"])
+            for q in result["control"]["answers"]["end"]
+        )
+    )
+
+
 def scale(module, job, v, qs, smoke):
     ref = module.ref
     video = ref.Vid(v)
@@ -111,6 +147,9 @@ def scale(module, job, v, qs, smoke):
             del baseline
         quotas.append(ids.shape)
         answers = module.read(cache, S, n - 1, qs, 4)
+        if job == "6a" and smoke:
+            for q in answers:
+                q["predictions"] = predictions_4b(q)
         out[p] = dict(
             answers={"end": answers},
             seconds=time.monotonic() - start,
@@ -120,17 +159,7 @@ def scale(module, job, v, qs, smoke):
     assert len(set(quotas)) == 1
     if smoke and job == "6a":
         assert v == "iA_69g87Ilw"
-        # Original-order B1 choices in ovo-115. No gold labels are used in this gate.
         control = out.pop("base")
-        choices = sorted(
-            (q["id"], int(np.argmax([round(float(a), 4) for a in q["logits"][0]])))
-            for q in control["answers"]["end"]
-        )
-        print("B1 original-order digest", digest(choices), flush=True)
-        assert (
-            digest(choices)
-            == "efee287cff007071c0d125388b8988072d692d4187d0ea250a33886492052407"
-        ), "4B B1 disagreement. Return the log and hold 6a."
     else:
         control = None
     return dict(
@@ -170,6 +199,8 @@ def main():
     sys.argv = sys.argv[:1]
     job, stage, part = args.job, args.stage, args.part
     smoke = stage == "smoke"
+    if job == "6a" and not smoke:
+        raise SystemExit("Job 6a main is on hold. Only smoke 0 is released.")
     keys, groups = split(job, stage, part)
     if job == "9c":
         import stimuli
@@ -247,13 +278,30 @@ def main():
             verify(v, result)
             write(folder / f"{v}.json", result)
             print(
-                "PASS",
+                "SAVED" if job == "6a" else "PASS",
                 v,
                 round(time.monotonic() - start, 2),
                 result["peak_gb"],
                 flush=True,
             )
-    if smoke:
+    if job == "6a":
+        # Always compare the persisted result, including on resume. Never issue a main gate.
+        (v,) = keys
+        path = folder / f"{v}.json"
+        saved = json.loads(path.read_text())
+        verify(v, saved)
+        observed = diagnostic_4b(saved, groups[v])
+        print(
+            "4B diagnostic saved",
+            path,
+            "B1 original-order digest",
+            observed,
+            flush=True,
+        )
+        if observed != ARCHIVE_4B:
+            raise SystemExit("4B B1 disagreement. Return JSON and log. Hold main.")
+        print("4B archive agreement. Diagnostic only. Hold main.", flush=True)
+    elif smoke:
         write(gate, signature)
     print("GPU_DONE", job, stage, part, rev, len(keys), flush=True)
 

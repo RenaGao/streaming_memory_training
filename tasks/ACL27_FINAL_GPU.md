@@ -1,13 +1,13 @@
 # Final GPU queue
 
-**Start with Job 11. With two available workers, start 11 and 10 together.** Claim jobs and part ranges in [#20](https://github.com/RenaGao/streaming_memory_training/issues/20) before launch. Use the revision pinned there for each job. Job 11 has a separate smoke fix. Keep every other job on its original revision. Job numbers identify experiments. **Rank sets the order.**
+**Job 6a is released for one diagnostic smoke only.** Claim jobs and part ranges in [#20](https://github.com/RenaGao/streaming_memory_training/issues/20) before launch. Use the revision pinned there for each job. Jobs 11 and 6a have separate revisions. Keep ongoing jobs on their current checkouts. Job numbers identify experiments. **Rank sets the order.**
 
 | Rank | Priority | Job | Checkpoint variable | Main policies | Main parts inclusive | GPU-hours incl. smoke |
 |---:|---|---|---|---|---|---:|
 | 1 | P0 | 11 | QWEN_VL_MODEL · Qwen3-VL-8B-Instruct | Frozen, Recent, Random, Arrival, Sum | 0–31 | 40–80 |
 | 2 | P0 | 10 | GEMMA_MODEL · Gemma 4 E4B IT | Frozen, Arrival, Sum, latest Rescore | 0–31 | 20–30 |
 | 3 | P1 | 12 | QWEN_9B_MODEL · Qwen3.5-9B | DSorig only, full Video-MME | 0–39 | 35–60 |
-| 4 | P1 | 6a | QWEN_4B_MODEL · Qwen3.5-4B | Random, Arrival | 0–31 | 25–35 |
+| 4 | P1 | 6a | QWEN_4B_MODEL · Qwen3.5-4B | Frozen, Random, Arrival on one video | HOLD | ~0.17 for retry |
 | 5 | P1 | 6b | QWEN_27B_MODEL · Qwen3.5-27B | Frozen, Random, Arrival | 0–31 | 60–100 |
 | 6 | P2 | 9c | QWEN_9B_MODEL · Qwen3.5-9B | Frozen, Arrival on reversed activity | 0–29 | 4–8 |
 
@@ -24,7 +24,19 @@ Use a clean checkout of the pinned revision with the existing [Job 1 environment
 - For 9c use the bundled screens.zip. No recordings are required.
 - Set one shared output root and the relevant checkpoint variable from the table. Run from the repository root.
 
-## One smoke per job, then one invocation per main part
+## Job 6a · diagnostic only
+
+Use one free H20 96 GB with the same 4B checkpoint, data, environment and shared output root as the failed smoke. In a separate clean checkout of the 6a revision pinned in #20, run once.
+
+```bash
+bash scripts/acl27/run_final.sh 6a smoke 0
+```
+
+**Stop after this command even on GPU_DONE.** The runner writes no 6a main marker and rejects main parts. Preserve the earlier failure log. Return the new log and `$ACL_OUTPUT/<revision>/job6a/smoke/iA_69g87Ilw.json` even if the archive check exits 1. If the process fails before saving, return the log and any partial files. Do not retry automatically.
+
+The JSON stores Frozen under `control`, with Random and Arrival under `policies.rand` and `policies.arrival`. Each `answers.end` row contains ID, gold index, raw logits for four orders and `predictions`. The zero-based `displayed` and `original` arrays give choices before and after undoing each option rotation. The scalar `archive_choice` uses the original order rounded to four decimals before argmax, matching ovo-115.
+
+## Other jobs · one smoke per job, then one invocation per main part
 
 Example for rank 1, with paths adjusted for the cluster.
 
@@ -40,14 +52,14 @@ Proceed for that job only after exit 0 and **GPU_DONE**. The launcher checks the
 bash scripts/acl27/run_final.sh 11 main "${SLURM_ARRAY_TASK_ID}"
 ```
 
-Use the same commands with the corresponding job ID for every other row. For a single worker without Slurm use a loop such as `for p in {0..31}; do bash scripts/acl27/run_final.sh 11 main "$p" || break; done`. Never run the loop and array on the same parts.
+Use these commands only for jobs released for main execution. Exclude 6a. For a single worker without Slurm use a loop such as `for p in {0..31}; do bash scripts/acl27/run_final.sh 11 main "$p" || break; done`. Never run the loop and array on the same parts.
 
 | Job | Automatic smoke check |
 |---|---|
 | 11 | Require bitwise native chunked KV agreement, FP32 SDPA prefill relative L2 < 0.0001 and BF16 prefill relative L2 < 0.15 before eviction. Use a 96 GB H20 for smoke to accommodate the temporary FP32 decoder copy. Main stays BF16 FlashAttention 2. |
 | 10 | Check native Gemma cache against the archived Frozen implementation. |
 | 12 | Compare the base control with the reference and check DSorig eviction. |
-| 6a | Run the shortest full video and check original-order Frozen choices against ovo-115. Hold on disagreement. |
+| 6a | Run the shortest full video and check original-order Frozen choices against ovo-115. Return JSON and log on either outcome. Main is held. |
 | 6b | Check the 16 full-attention layers, allocation and reference cache. |
 | 9c | Exercise both policies on held-out session 33. |
 
