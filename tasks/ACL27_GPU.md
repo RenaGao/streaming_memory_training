@@ -1,5 +1,7 @@
 # GPU handoff for Jobs 4, 9 and 8
 
+**Historical instructions.** Jobs 4 and 9 have returned. Job 8 follows its [existing release](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8113447636). For all new jobs use the [final GPU queue](ACL27_FINAL_GPU.md).
+
 Use the commit and stage release in [#20](https://github.com/RenaGao/streaming_memory_training/issues/20). **One worker per part, one GPU per worker.** Only one team should claim a given part. Jobs 1–3 have already returned results.
 
 ## First GPU runs

@@ -1,0 +1,56 @@
+# Final GPU queue
+
+**Start with Job 11. With two available workers, start 11 and 10 together.** Claim jobs and part ranges in [#20](https://github.com/RenaGao/streaming_memory_training/issues/20) before launch. Use the revision pinned there. Job numbers identify experiments. **Rank sets the order.**
+
+| Rank | Priority | Job | Checkpoint variable | Main policies | Main parts inclusive | GPU-hours incl. smoke |
+|---:|---|---|---|---|---|---:|
+| 1 | P0 | 11 | QWEN_VL_MODEL · Qwen3-VL-8B-Instruct | Frozen, Recent, Random, Arrival, Sum | 0–31 | 40–80 |
+| 2 | P0 | 10 | GEMMA_MODEL · Gemma 4 E4B IT | Frozen, Arrival, Sum, latest Rescore | 0–31 | 20–30 |
+| 3 | P1 | 12 | QWEN_9B_MODEL · Qwen3.5-9B | DSorig only, full Video-MME | 0–39 | 35–60 |
+| 4 | P1 | 6a | QWEN_4B_MODEL · Qwen3.5-4B | Random, Arrival | 0–31 | 25–35 |
+| 5 | P1 | 6b | QWEN_27B_MODEL · Qwen3.5-27B | Frozen, Random, Arrival | 0–31 | 60–100 |
+| 6 | P2 | 9c | QWEN_9B_MODEL · Qwen3.5-9B | Frozen, Arrival on reversed activity | 0–29 | 4–8 |
+
+- **Protect P0** (60–110 GPU-hours). Allocate workers in rank order. Once higher ranks are covered or blocked, use spare workers for P1 (another 120–195). Run P2 only with spare capacity. Cut from the bottom up if needed.
+- Allow 184–313 GPU-hours for the six jobs. If measured throughput projects beyond a row's upper estimate, pause that row and report elapsed time and completed parts. Leave other jobs running.
+- **Job 8 is already released** under [its own instructions](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8113447636). Keep its checkout, output directory and allocation separate. Do not restart completed work.
+
+## Prepare each worker
+
+Use a clean checkout of the pinned revision with the existing [Job 1 environment and staged files](GPU_HANDOFF_2026-12-23.md). One visible CUDA GPU per process. Use Python 3.10+, CUDA PyTorch, Transformers 5.5.4, matching FlashAttention 2, accelerate, decord and the existing Qwen3.5 kernels. Use full local checkpoints with processor and chat template files. Plan for 120 GB host RAM or more and preferably 80 GB VRAM per worker. Reserve a 96 GB H20 or equivalent for 6b. Confirm fit at smoke.
+
+- Keep `experiments/ovo_bench/data/lvb_full_stream.jsonl` and `experiments/ovo_bench/r47_seed_index.json` staged in this checkout. Some shared imports need LVBench even on other jobs. LVBench covers 103 videos and 1,549 questions.
+- For 12 also stage the existing no-subtitle `experiments/ovo_bench/data/videomme/vmme_stream.jsonl` with 900 videos and 2,700 questions. Use the same absolute media paths on all workers.
+- For 9c use the bundled screens.zip. No recordings are required.
+- Set one shared output root and the relevant checkpoint variable from the table. Run from the repository root.
+
+## One smoke per job, then one invocation per main part
+
+Example for rank 1, with paths adjusted for the cluster.
+
+```bash
+export ACL_OUTPUT=/absolute/shared/acl27-final
+export QWEN_VL_MODEL=/absolute/models/Qwen3-VL-8B-Instruct
+bash scripts/acl27/run_final.sh 11 smoke 0
+```
+
+Proceed for that job only after exit 0 and **GPU_DONE**. The launcher checks the smoke marker against the revision, configuration and question set. Each job has its own gate. Submit the indicated range once as an array, or run parts individually. For example, inside the Job 11 array worker with indices 0–31 use
+
+```bash
+bash scripts/acl27/run_final.sh 11 main "${SLURM_ARRAY_TASK_ID}"
+```
+
+Use the same commands with the corresponding job ID for every other row. For a single worker without Slurm use a loop such as `for p in {0..31}; do bash scripts/acl27/run_final.sh 11 main "$p" || break; done`. Never run the loop and array on the same parts.
+
+| Job | Automatic smoke check |
+|---|---|
+| 11 | Check chunked decoder against unpruned prefill, then exercise eviction. |
+| 10 | Check native Gemma cache against the archived Frozen implementation. |
+| 12 | Compare the base control with the reference and check DSorig eviction. |
+| 6a | Run the shortest full video and check original-order Frozen choices against ovo-115. Hold on disagreement. |
+| 6b | Check the 16 full-attention layers, allocation and reference cache. |
+| 9c | Exercise both policies on held-out session 33. |
+
+**On failure** stop the affected job and return the log and partial files. Keep the model, precision, cache size and policies unchanged. After scheduler interruption, resume the same part at the same revision and paths. Completed JSON files are validated and skipped.
+
+**Return** the entire `$ACL_OUTPUT/<git-sha>/` tree, including logs, smoke markers, main JSON and Job 12 raw files. Report job, parts, GPU type, elapsed GPU-hours and any failures in #20. Exclude weights and credentials. The paper team handles scoring and analysis.

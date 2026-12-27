@@ -59,7 +59,7 @@ def stream(S, seed, features, policy, callback, log, smoke):
     ids, old, recent = empty(torch.long), empty(), empty()
 
     spans = S["spans"]
-    store = layers[:4]
+    store = layers[: len(layers) // 2]
     start = 0
     evicted = False
     # Only the reference carries the diagnostic scores. Token IDs are absolute
@@ -228,13 +228,20 @@ def evaluate(args, key, target):
     short = args.stage == "read"
     if screen:
         spec, frames = frame_pairs(
-            key, 0 if short else 180 if smoke else 1800, args.blank
+            key,
+            0 if short else 180 if smoke else 1800,
+            args.blank,
+            reverse=getattr(args, "reverse", False),
         )
         seed = spec["seed"]
         questions = [dict(q, id=5 * key + i) for i, q in enumerate(spec["questions"])]
         delays = [0] if short else [60, 180] if smoke else [60, 300, 900, 1800]
         checkpoints = {7 + d: d for d in delays}
-        policies = ("full",) if short else SCREEN
+        policies = (
+            ("full",)
+            if short
+            else (("base", "arrival") if getattr(args, "reverse", False) else SCREEN)
+        )
     else:
         video = ref.Vid(key)
         frames = video.frames(list(range(min(180, video.nC) if smoke else video.nC)))
@@ -265,6 +272,9 @@ def evaluate(args, key, target):
         kernel=str(ref.model.config._attn_implementation),
         stage=args.stage,
     )
+    if screen and getattr(args, "reverse", False):
+        stats["activity"] = spec["activity"]
+        stats["reversed_activity"] = True
     trace = {}
     for policy in policies:
         torch.cuda.synchronize()

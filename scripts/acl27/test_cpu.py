@@ -70,14 +70,17 @@ def test_h3():
     assert h3.cut_chunks("continuous", 12) == ()
 
 
-def test_windows():
+def test_windows(nlayers=8):
     # Execute the actual archived reference on fake cache tensors without importing model code.
     torch.set_num_threads(1)
 
     def fwd(S, a, b, cache, ks=()):
         if cache is None:
             cache = SimpleNamespace(
-                layers=[SimpleNamespace(keys=torch.empty(1, 1, 0, 1)) for _ in range(8)]
+                layers=[
+                    SimpleNamespace(keys=torch.empty(1, 1, 0, 1))
+                    for _ in range(nlayers)
+                ]
             )
         for layer in cache.layers:
             layer.keys = torch.cat(
@@ -91,7 +94,7 @@ def test_windows():
 
     env = dict(
         DEV="cpu",
-        FULL=list(range(8)),
+        FULL=list(range(nlayers)),
         CAP={},
         NKVH={},
         fwd=fwd,
@@ -99,8 +102,8 @@ def test_windows():
         queries=lambda H, li, pos, n: pos.flatten()[0],
         torch=torch,
         WN=1024,
-        NL=8,
-        FACL=[2] * 4 + [0] * 4,
+        NL=nlayers,
+        FACL=[2] * (nlayers // 2) + [0] * (nlayers // 2),
     )
     qwen.ref = SimpleNamespace(**env)
     lib = Path(__file__).resolve().parents[2] / "experiments/ovo_bench/m100lib.py"
@@ -150,4 +153,5 @@ if __name__ == "__main__":
     test_screen()
     test_h3()
     test_windows()
+    test_windows(16)
     print("PASS screen, H3, Qwen reference and policies")

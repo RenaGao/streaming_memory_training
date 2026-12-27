@@ -75,9 +75,14 @@ def positions():
 POSITIONS = positions()
 
 
-def frame_pairs(i, seconds=1800, blank=False):
+def frame_pairs(i, seconds=1800, blank=False, *, reverse=False):
     with ZipFile(BANK) as bank:
         spec = json.loads(bank.read("manifest.json"))[i]
+
+        if reverse:
+            spec["activity"] = {"similar": "unrelated", "unrelated": "similar"}[
+                spec["activity"]
+            ]
 
         def read(key):
             return np.asarray(
