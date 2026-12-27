@@ -175,3 +175,4 @@
 | 2026-12-26 12:37 | Codex: approved GPU handoff | Jobs 4/8/9 scripts for ovo-182,183,184 | scripts/acl27, tasks/T019-021, tasks/ACL27_GPU.md, tasks/ACL27_TEAM.md, docs/ACL_2027_OVERVIEW.md, task index and GPU handoff | none | scripts ready for GPU smoke only, no submission by Codex |
 | 2026-12-27 | Codex: final GPU handoff | ovo-185 (6a/b), 186 (10), 187 (11), 188 (12), 189 (9c) | scripts/acl27, tasks, docs/ACL_2027_OVERVIEW.md, docs/first_impression_roadmap.html | none | 完成 (CPU checks and handoff only) |
 | 2026-12-27 | Codex: Job 8 return audit | ovo-183 | docs/ACL_2027_OVERVIEW.md, tasks/T020_job8.md, tasks/README.md, tasks/ACL27_FINAL_GPU.md, scripts/acl27/audit_job8.py | none | 完成 (GPU return audit, scoring pending) |
+| 2026-12-27 | Codex: Job 11 smoke numerical parity | ovo-187 | scripts/acl27/final_vl.py, scripts/acl27/test_final.py, tasks/ACL27_FINAL_GPU.md | none | 完成 (CPU parity checks, GPU smoke pending) |

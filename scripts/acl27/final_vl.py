@@ -1,6 +1,6 @@
 """Job 11. Qwen3-VL text decoder with true stream positions and DeepStack features."""
 
-import math, os, time
+import copy, math, os, time
 import numpy as np
 import torch
 from final_common import JOBS, OVO
@@ -237,9 +237,8 @@ class QwenVL:
             assert b == packed.size(1)
         return chunks, offset
 
-    def verify(self, chunks):
-        # Native causal decoder on the identical visual embeddings, before eviction.
-        short = chunks[:3]
+    def _compare(self, lm, short, *, exact):
+        # Compare against one native prefill, with the same multimodal positions.
         ids = torch.cat([self.prefix] + [x[0] for x in short], 1)
         pos = torch.cat(
             [
@@ -251,26 +250,84 @@ class QwenVL:
             2,
         )
         mask = ids == self.model.config.video_token_id
-        pooled, *deep = torch.cat([x[3] for x in short], 1).cuda().unbind(0)
-        embeds = self.lm.embed_tokens(ids)
+        embeds = lm.embed_tokens(ids)
+        pooled, *deep = torch.cat([x[3] for x in short], 1).to(embeds).unbind(0)
         embeds[mask] = pooled
-        ref = self.lm(
+        ref = lm(
             inputs_embeds=embeds,
             position_ids=pos,
             visual_pos_masks=mask,
             deepstack_visual_embeds=deep,
             use_cache=True,
         ).past_key_values
-        cached, store = stream(self.lm, self.prefix, short, "base", 0, True)
-        assert not store.evictions
+        cached, store = stream(lm, self.prefix, short, "base", 0, True)
+        assert not store.evictions and cached.get_seq_length() == ids.size(1)
+        if exact:
+            # Native chunked control: same matrix shapes, no scoring or Store.
+            from transformers import DynamicCache
+
+            native = DynamicCache(config=lm.config)
+            lm(input_ids=self.prefix, past_key_values=native, use_cache=True)
+            for tokens, positions, visual, features in short:
+                x = lm.embed_tokens(tokens)
+                pooled, *extra = features.to(x).unbind(0)
+                x[visual] = pooled
+                lm(
+                    inputs_embeds=x,
+                    position_ids=positions,
+                    past_key_values=native,
+                    use_cache=True,
+                    visual_pos_masks=visual,
+                    deepstack_visual_embeds=extra,
+                )
         diffs = []
-        for a, b in zip(ref.layers, cached.layers, strict=True):
+        for i, (a, b) in enumerate(zip(ref.layers, cached.layers, strict=True)):
             for k in ("keys", "values"):
-                x = getattr(a, k).float()
-                y = getattr(b, k).float()
-                diffs.append(float((x - y).norm() / x.norm().clamp_min(1e-8)))
-        assert max(diffs) < 0.05, max(diffs)
+                tensor = getattr(b, k)
+                if exact:
+                    assert torch.equal(getattr(native.layers[i], k), tensor), (
+                        "chunked KV mismatch",
+                        i,
+                        k,
+                    )
+                x, y = getattr(a, k).float(), tensor.float()
+                assert x.shape == y.shape
+                error = float((x - y).norm() / x.norm().clamp_min(1e-8))
+                assert math.isfinite(error), (i, k, error)
+                diffs.append(error)
         return max(diffs)
+
+    def verify(self, chunks):
+        short = chunks[:3]
+        assert len(short) == 3
+        native_error = self._compare(self.lm, short, exact=True)
+        print(
+            "Job 11 exact native chunked parity passed, production prefill max relative L2",
+            native_error,
+            flush=True,
+        )
+        # BF16 prefill vs chunks changes GEMM shapes and FA2 reductions.
+        # Recheck the same input in FP32 without touching the production model.
+        backend = self.lm.config._attn_implementation
+        dtype = self.lm.embed_tokens.weight.dtype
+        fp = copy.deepcopy(self.lm).float()
+        fp.set_attn_implementation("sdpa")
+        assert fp.config._attn_implementation == "sdpa"
+        assert (
+            self.lm.config._attn_implementation == backend
+            and self.lm.embed_tokens.weight.dtype == dtype
+        )
+        fp_chunks = [(i, p, m, f.float()) for i, p, m, f in short]
+        precision = torch.get_float32_matmul_precision()
+        try:
+            torch.set_float32_matmul_precision("highest")
+            fp_error = self._compare(fp, fp_chunks, exact=False)
+        finally:
+            torch.set_float32_matmul_precision(precision)
+        print("Job 11 FP32 SDPA prefill max relative L2", fp_error, flush=True)
+        assert fp_error < 1e-4, ("FP32 parity", fp_error)
+        assert native_error < 0.15, ("production prefill drift", native_error)
+        return dict(production=native_error, fp32_sdpa=fp_error, chunked_exact=True)
 
     def run(self, v, qs, smoke):
         chunks, offset = self.prepare(qs[0], smoke)

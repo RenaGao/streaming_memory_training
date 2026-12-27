@@ -159,6 +159,54 @@ def tiny_vl():
         ids = torch.tensor([[4, 5, 5, 6]])
         pos = torch.arange(i * 4 + 2, i * 4 + 6).view(1, 1, 4).expand(3, 1, -1)
         chunks.append((ids, pos, ids == 5, torch.randn(4, 2, 64)))
+    probe = final_vl.QwenVL.__new__(final_vl.QwenVL)
+    probe.lm = lm
+    probe.prefix = prefix
+    probe.model = SimpleNamespace(config=SimpleNamespace(video_token_id=5))
+    before = (
+        lm.config._attn_implementation,
+        lm.embed_tokens.weight.dtype,
+        torch.get_float32_matmul_precision(),
+    )
+    metrics = probe.verify(chunks)
+    assert metrics["chunked_exact"] and metrics["fp32_sdpa"] < 1e-4
+    assert before == (
+        lm.config._attn_implementation,
+        lm.embed_tokens.weight.dtype,
+        torch.get_float32_matmul_precision(),
+    )
+    import copy
+    from unittest.mock import patch
+
+    probe.lm = copy.deepcopy(lm).bfloat16()
+    probe.lm.set_attn_implementation("eager")
+    bf_chunks = [(i, p, m, f.bfloat16()) for i, p, m, f in chunks]
+    assert probe.verify(bf_chunks)["chunked_exact"]
+    assert probe.lm.config._attn_implementation == "eager"
+    assert probe.lm.embed_tokens.weight.dtype == torch.bfloat16
+    probe.lm = lm
+    for values in [(0.09817, 8.14e-6), (0.09817, 0.001), (0.2, 8.14e-6)]:
+        with patch.object(probe, "_compare", side_effect=values):
+            try:
+                probe.verify(chunks)
+            except AssertionError:
+                assert values[0] >= 0.15 or values[1] >= 1e-4
+            else:
+                assert values[0] < 0.15 and values[1] < 1e-4
+
+    def corrupt(*a, **kw):
+        cache, store = original(*a, **kw)
+        cache.layers[-1].values[0, 0, 0, 0] += 1
+        return cache, store
+
+    original = final_vl.stream
+    with patch.object(final_vl, "stream", corrupt):
+        try:
+            probe.verify(chunks)
+        except AssertionError as e:
+            assert "chunked KV mismatch" in str(e)
+        else:
+            raise AssertionError("corrupt streamed cache accepted")
     ref = lm(input_ids=prefix, use_cache=True).past_key_values
     for ids, pos, mask, features in chunks[:2]:
         e = lm.embed_tokens(ids)

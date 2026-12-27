@@ -1,6 +1,6 @@
 # Final GPU queue
 
-**Start with Job 11. With two available workers, start 11 and 10 together.** Claim jobs and part ranges in [#20](https://github.com/RenaGao/streaming_memory_training/issues/20) before launch. Use the revision pinned there. Job numbers identify experiments. **Rank sets the order.**
+**Start with Job 11. With two available workers, start 11 and 10 together.** Claim jobs and part ranges in [#20](https://github.com/RenaGao/streaming_memory_training/issues/20) before launch. Use the revision pinned there for each job. Job 11 has a separate smoke fix. Keep every other job on its original revision. Job numbers identify experiments. **Rank sets the order.**
 
 | Rank | Priority | Job | Checkpoint variable | Main policies | Main parts inclusive | GPU-hours incl. smoke |
 |---:|---|---|---|---|---|---:|
@@ -44,7 +44,7 @@ Use the same commands with the corresponding job ID for every other row. For a s
 
 | Job | Automatic smoke check |
 |---|---|
-| 11 | Check chunked decoder against unpruned prefill, then exercise eviction. |
+| 11 | Require bitwise native chunked KV agreement, FP32 SDPA prefill relative L2 < 0.0001 and BF16 prefill relative L2 < 0.15 before eviction. Use a 96 GB H20 for smoke to accommodate the temporary FP32 decoder copy. Main stays BF16 FlashAttention 2. |
 | 10 | Check native Gemma cache against the archived Frozen implementation. |
 | 12 | Compare the base control with the reference and check DSorig eviction. |
 | 6a | Run the shortest full video and check original-order Frozen choices against ovo-115. Hold on disagreement. |
