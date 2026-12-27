@@ -13,7 +13,7 @@
 
 - **Protect P0** (60–110 GPU-hours). Allocate workers in rank order. Once higher ranks are covered or blocked, use spare workers for P1 (another 120–195). Run P2 only with spare capacity. Cut from the bottom up if needed.
 - Allow 184–313 GPU-hours for the six jobs. If measured throughput projects beyond a row's upper estimate, pause that row and report elapsed time and completed parts. Leave other jobs running.
-- **Job 8 is already released** under [its own instructions](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8113447636). Keep its checkout, output directory and allocation separate. Do not restart completed work.
+- **[Job 8 is complete](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8117409914).** All 40 main parts and calibration outputs have returned. No H3 reruns.
 
 ## Prepare each worker
 

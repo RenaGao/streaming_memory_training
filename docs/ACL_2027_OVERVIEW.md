@@ -19,7 +19,7 @@
 
 **P0 covers the main transfer claim. P1 fills a baseline and extends the size comparison. P2 is exploratory.** Assign spare workers down the list once higher ranks are covered or blocked. Estimates include smoke tests. Pause any job projected to exceed its range.
 
-**Claimed separately** · [Job 8, MiniMax-H3](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8113447636) retains its existing checkout and allocation of 9–22 GPU-hours. [The collaborator claimed pilot 0–3 and main 0–39](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8114059243). Main completion awaits returned files. Total including that allowance is **193–335 GPU-hours**, leaving 15 at the upper estimate under a 350-hour planning envelope. No repeats of completed parts, 2B or 9B size experiments. The 0.8B and memory-budget sweeps are out of scope.
+**[Job 8 GPU work is complete](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8117409914).** All 40 H3 clips returned. The main run took 14.606 GPU-hours on H20s. The six new jobs above still require an estimated **184–313 GPU-hours**. No H3 reruns, 2B or 9B size repeats, 0.8B run or capacity sweep are scheduled.
 
 **Writing can proceed now.** [Job 4](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8099529541) and [Job 9](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8095260683) have completed GPU runs for timing and screen recall. The main unresolved data issue is the historical 9B LVBench merge. Keep all new results pending until the paper team checks coverage, controls and paired predictions.
 
@@ -196,7 +196,20 @@ Annotated evidence can reappear. Section 7 controls the absence directly.
 
 **What the result supports.** Frozen beats Recent by 74.67 points [66.67, 82.00]. Arrival leads Frozen. All five losses against Arrival occur with similar activity and there are no wins. Job 9c switches similar and unrelated activity for each target session and reruns only Frozen and Arrival. Compare the change in their gap at 30 minutes within session. Treat this as exploratory.
 
-**Can a generated subject return consistently?** Job 8 uses MiniMax-H3 at 12 chunks. Five visible/absent prompt pairs × four policies give 40 clips. Compare Frozen, Recent, Random and decay (0.85) at 18 frames. Two short Full KV references are for calibration. Keep generation claims pending until the main clips pass checks and the team scores returns blind to policy.
+**Does retaining the introduction help a generated subject return?** Job 8 produced all 40 MiniMax-H3 clips. Each of five subjects has a continuous and a return prompt under four policies, with the same seed for that subject. In the return script, eight garden chunks intervene before the final scene. The model receives the object name again without its colour or accessory. Two short Full KV references cover calibration only.
+
+**What the cache retained.** Immediately before the last chunk, count selected latent frames from introduction chunks 2–3 (indices 17–50). Each policy keeps 18 selected frames. The working set reaches 35 with the incoming chunk. Numbers below count frames, not correct returns.
+
+| Policy | Bicycle | Suitcase | Truck | Teapot | Backpack | Cases with ≥1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Frozen | 2 | 3 | 2 | 2 | 0 | 4/5 |
+| Recent | 0 | 0 | 0 | 0 | 0 | 0/5 |
+| Decay (0.85) | 2 | 1 | 2 | 1 | 1 | 5/5 |
+| Random | 0 | 2 | 1 | 0 | 1 | 3/5 |
+
+[Trace audit](../scripts/acl27/audit_job8.py) verifies the 51 records and logs across both revisions, schedules, matching, frame inventory and cache limits. Peak allocated memory including decode reached 23.05 GB. Main inference took 11.803 GPU-hours. Frozen retains more introduction frames in total than Decay (9 vs 7), but covers fewer subjects. Neither count establishes visual fidelity.
+
+**Remaining evaluation.** Score introduction, intervening absence, return, colour and accessory against the first clear view with policy labels hidden. Failed returns score zero on both attributes. Show every pair, including failed introductions and failed absences. Compare Frozen first with Recent, then Decay and Random.
 
 **Space decision.** Lead with screen recall. Include H3 in the shared 0.75 page only if matched clips and scoring are complete. Otherwise move completed diagnostics to the appendix and omit claims about generation.
 
