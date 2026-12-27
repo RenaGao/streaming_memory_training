@@ -209,9 +209,18 @@ Annotated evidence can reappear. Section 7 controls the absence directly.
 
 [Trace audit](../scripts/acl27/audit_job8.py) verifies the 51 records and logs across both revisions, schedules, matching, frame inventory and cache limits. Peak allocated memory including decode reached 23.05 GB. Main inference took 11.803 GPU-hours. Frozen retains more introduction frames in total than Decay (9 vs 7), but covers fewer subjects. Neither count establishes visual fidelity.
 
-**Remaining evaluation.** Score introduction, intervening absence, return, colour and accessory against the first clear view with policy labels hidden. Failed returns score zero on both attributes. Show every pair, including failed introductions and failed absences. Compare Frozen first with Recent, then Decay and Random.
+**Preliminary visual review.** An AI review sampled 18 frames per clip, including one from each intervening chunk, plus closer checks of ambiguous views. The 40 clips were shuffled and policy labels were joined after scoring. The subject appeared at introduction in all clips. The sampled middle frames followed the intended presence or absence condition. These are exploratory counts pending independent full-clip review.
 
-**Space decision.** Lead with screen recall. Include H3 in the shared 0.75 page only if matched clips and scoring are complete. Otherwise move completed diagnostics to the appendix and omit claims about generation.
+| Policy | Object after absence | Colour | Specified accessory | Both after absence | Both in continuous control |
+|---|---:|---:|---:|---:|---:|
+| Frozen | 5/5 | 2/5 | 0/5 | 0/5 | 3/5 |
+| Recent | 4/5 | 1/5 | 0/5 | 0/5 | 3/5 |
+| Decay | 4/5 | 1/5 | 0/5 | 0/5 | 3/5 |
+| Random | 4/5 | 0/5 | 0/5 | 0/5 | 3/5 |
+
+The final prompt names the object. Frozen’s one extra category match is a black kettle for the green teapot. Its blue suitcase has a pale hanging strip that does not clearly match the yellow tag. Missing or unclear attributes score zero. Shadows, camera distance and cuts limit visibility. The comparison cannot establish a generation advantage or isolate memory loss.
+
+**Space decision.** Lead §7 with screen recall. Keep H3 as an exploratory appendix result. Before citing visual scores, obtain independent blinded full-clip ratings, report all five pairs and flag uncertain cases. No further GPU runs are needed.
 
 ## 8. Conclusion
 
