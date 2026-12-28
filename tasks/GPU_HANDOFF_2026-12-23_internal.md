@@ -17,6 +17,7 @@
 - Merging: copy `handoff_results/job1/r161/lvb/*` into Spartan `results/r161/lvb/` (and logs), `job2/r173/...` into `results/r173/`;
   check every file (CHECK lines in the video rows, counts per part, GPU names) before analysis; then report, ledger row, RUNNING.
   Job 3: Yue's side copies, checks and writes the records.
+  Job 3 done 2026-12-28: two full runs back (CaC033, cklxx), report ovo-190; generic read on Gemma as well.
 
 ## Job 3 (gemma-3): how the result is read (written by Yue before any run)
 Full set only, `raw - plain`, mean of the 4 option orders, 95% video-level CI.
