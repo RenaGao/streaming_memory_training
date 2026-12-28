@@ -15,7 +15,7 @@ Prior check: ovo-182 tested timing on Qwen3.5-9B. ovo-179/180 established Gemma 
 | 1 | ovo-187 | Qwen3-VL Frozen vs Random and Arrival. Check Sum and Recent separately. |
 | 2 | ovo-186 | Gemma Frozen vs Arrival, Sum and latest Rescore. |
 | 3 | ovo-188 | Match DSorig to ovo-171 by question and option order on all 900 videos. |
-| 4 | ovo-185a | Use original order against archived 4B Frozen only after smoke agreement. |
+| 4 | ovo-185a | Run Random and Arrival only. Match original-order predictions to ovo-115 Frozen. Label as cross-run. The diagnostic changed one wrong choice, with 9/14 correct on both runs. |
 | 5 | ovo-185b | Estimate separate 27B gains over Arrival and Random. |
 | 6 | ovo-189 | Pair both activity conditions by session and estimate change in the Frozen–Arrival gap at 30 minutes. |
 
@@ -32,7 +32,7 @@ We expect the timing effect to persist across models. The first two studies test
 
 ## Checks
 
-Run scripts/acl27/test_cpu.py and test_final.py with the repository on PYTHONPATH. Require each GPU smoke before its main parts. Return predictions and logs to the paper team.
+Run scripts/acl27/test_cpu.py and test_final.py with the repository on PYTHONPATH. Job 6a uses the reviewed diagnostic from 9c8de35. The archive agreement check failed, and the authors approved the cross-run comparison. All other jobs retain their smoke gates. Return predictions and logs to the paper team.
 
 ## Prior check output
 

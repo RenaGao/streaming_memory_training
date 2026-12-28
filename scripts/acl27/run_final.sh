@@ -12,7 +12,8 @@ case $job in
   11) model=${QWEN_VL_MODEL:?} ;;
   10) model=${GEMMA_MODEL:?} ;;
   12|9c) model=${QWEN_9B_MODEL:?} ;;
-  6a) model=${QWEN_4B_MODEL:?} ;;
+  6a) [[ $stage == main ]] || { echo "6a smoke already returned. Main controls only."; exit 2; }
+      model=${QWEN_4B_MODEL:?} ;;
   6b) model=${QWEN_27B_MODEL:?} ;;
   *) exit 2 ;;
 esac

@@ -81,6 +81,14 @@ def qwen_gpu(job):
     return qwen
 
 
+# Reviewed diagnostic from issue #20, comment 8134613296. It passed cache
+# parity but differed on one wrong answer. The archive gate did not pass.
+REVIEWED_4B = dict(
+    revision="9c8de3511e8e26282a2031a616b6f3ad2f37417b",
+    job="6a",
+    config="57110848d910672e3ebc6a62c28d0c07b6336b10bee0583e0afca209dfaaa853",
+    protocol="4d643df1234994dad3af75ee9475aadebe2084e4456ffabd977c44357ab70110",
+)
 ARCHIVE_4B = "efee287cff007071c0d125388b8988072d692d4187d0ea250a33886492052407"
 
 
@@ -199,8 +207,6 @@ def main():
     sys.argv = sys.argv[:1]
     job, stage, part = args.job, args.stage, args.part
     smoke = stage == "smoke"
-    if job == "6a" and not smoke:
-        raise SystemExit("Job 6a main is on hold. Only smoke 0 is released.")
     keys, groups = split(job, stage, part)
     if job == "9c":
         import stimuli
@@ -217,13 +223,27 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     gate = parent / "smoke" / "passed.json"
     signature = dict(revision=rev, job=job, config=conf, protocol=digest(groups))
-    if not smoke:
+    if job == "6a" and not smoke:
+        if dict(signature, revision=REVIEWED_4B["revision"]) != REVIEWED_4B:
+            raise SystemExit(
+                "4B config or dataset differs from the reviewed diagnostic"
+            )
+        assert JOBS[job][2] == ("rand", "arrival")
+        signature["reviewed_diagnostic"] = REVIEWED_4B["revision"]
+        print("4B controls only. Frozen is a separate ovo-115 run.", flush=True)
+    elif not smoke:
         assert json.loads(gate.read_text()) == signature, "Run this job's smoke first"
     print("PLAN", job, stage, keys, signature, flush=True)
 
     def verify(v, result):
         assert result["key"] == v and result["signature"] == signature
         validate(job, result, groups[v], stage)
+        if job == "6a" and not smoke:
+            assert result["control"] is None
+            assert (
+                result["policies"]["rand"]["shape"]
+                == result["policies"]["arrival"]["shape"]
+            )
 
     todo = []
     for v in keys:
@@ -278,13 +298,13 @@ def main():
             verify(v, result)
             write(folder / f"{v}.json", result)
             print(
-                "SAVED" if job == "6a" else "PASS",
+                "SAVED" if job == "6a" and smoke else "PASS",
                 v,
                 round(time.monotonic() - start, 2),
                 result["peak_gb"],
                 flush=True,
             )
-    if job == "6a":
+    if job == "6a" and smoke:
         # Always compare the persisted result, including on resume. Never issue a main gate.
         (v,) = keys
         path = folder / f"{v}.json"

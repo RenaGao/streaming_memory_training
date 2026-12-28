@@ -1,4 +1,4 @@
-"""CPU regression for the diagnostic-only 4B launcher, including disk and resume."""
+"""CPU regression for the 4B diagnostic and controls-only release, including disk and resume."""
 
 import json
 import os
@@ -83,9 +83,28 @@ class Diagnostic(unittest.TestCase):
                 run("smoke")
             self.assertFalse(gate.exists())
             gate.write_text(json.dumps(data["signature"]))
-            with self.assertRaisesRegex(SystemExit, "on hold"):
+            with self.assertRaisesRegex(SystemExit, "differs"):
                 run("main")
             gpu.assert_called_once_with("6a")
+            reviewed = dict(data["signature"], revision="previous")
+            for key in ("config", "protocol"):
+                with patch.object(final, "REVIEWED_4B", {**reviewed, key: "mismatch"}):
+                    with self.assertRaisesRegex(SystemExit, "differs"):
+                        run("main")
+            with (
+                patch.object(final, "REVIEWED_4B", reviewed),
+                patch.object(mod, "stream", wraps=mod.stream) as calls,
+            ):
+                run("main")
+                run("main")  # Resume must skip both streams.
+                self.assertEqual(
+                    [c.args[3] for c in calls.call_args_list], ["rand", "arrival"]
+                )
+                main = json.loads((folder.parent / "main" / path.name).read_text())
+                self.assertEqual(set(main["policies"]), {"rand", "arrival"})
+                self.assertIsNone(main["control"])
+                self.assertEqual(main["signature"]["reviewed_diagnostic"], "previous")
+                self.assertEqual(json.loads(path.read_text()), data)
 
 
 if __name__ == "__main__":

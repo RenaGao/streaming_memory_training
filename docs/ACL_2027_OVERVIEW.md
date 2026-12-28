@@ -6,20 +6,20 @@
 
 ## Final GPU queue
 
-**Start Job 11 first. Start Job 10 alongside it if a second worker is available.** Protect these two architecture tests. With fewer resources, drop rows from the bottom. Job IDs stay fixed even when priorities change.
+**Only Job 6a needs a new launch.** Run the two 4B controls on available workers. Job 6b is already running. Jobs 10, 11, 12 and 9c have returned. The table shows planning estimates in original priority order.
 
 | Rank | Priority | Job | Section and decision | New main runs | GPU-hours | Cumulative |
 |---:|---|---|---|---|---:|---:|
 | 1 | P0 | 11 | §5 · Does a dense attention decoder benefit? | Qwen3-VL-8B · Frozen, Recent, Random, Arrival, Sum | 40–80 | 40–80 |
 | 2 | P0 | 10 | §5 · Does the timing result transfer to shared KV? | Gemma 4 E4B · Frozen, Arrival, Sum, latest Rescore | 20–30 | **60–110** |
 | 3 | P1 | 12 | §5 · Fill the 9B Video-MME baseline | Qwen3.5-9B · DeltaS on all 900 videos | 35–60 | 95–170 |
-| 4 | P1 | 6a | §6 appendix · Complete the 4B comparison | Qwen3.5-4B · Random, Arrival | 25–35 | 120–205 |
-| 5 | P1 | 6b | §6 appendix · Test the large endpoint | Qwen3.5-27B · Frozen, Random, Arrival | 60–100 | **180–305** |
-| 6 | P2 | 9c | §7 appendix · Does similar activity interfere? | Qwen3.5-9B · Frozen, Arrival with activity reversed | 4–8 | **184–313** |
+| 4 | P1 | 6a | §6 appendix · Complete the 4B comparison | Qwen3.5-4B · Random, Arrival | 18–22 | 113–192 |
+| 5 | P1 | 6b | §6 appendix · Test the large endpoint | Qwen3.5-27B · Frozen, Random, Arrival | 60–100 | **173–292** |
+| 6 | P2 | 9c | §7 appendix · Does similar activity interfere? | Qwen3.5-9B · Frozen, Arrival with activity reversed | 4–8 | **177–300** |
 
 **P0 covers the main transfer claim. P1 fills a baseline and extends the size comparison. P2 is exploratory.** Assign spare workers down the list once higher ranks are covered or blocked. Estimates include smoke tests. Pause any job projected to exceed its range.
 
-**[Job 8 GPU work is complete](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8117409914).** All 40 H3 clips returned. The main run took 14.606 GPU-hours on H20s. The six new jobs above still require an estimated **184–313 GPU-hours**. No H3 reruns, 2B or 9B size repeats, 0.8B run or capacity sweep are scheduled.
+**[Job 8 GPU work is complete](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8117409914).** All 40 H3 clips returned. The main run took 14.606 GPU-hours on H20s. The full six-job planning estimate is **177–300 GPU-hours**. No H3 reruns, 2B or 9B size repeats, 0.8B run or capacity sweep are scheduled.
 
 **Writing can proceed now.** [Job 4](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8099529541) and [Job 9](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8095260683) have completed GPU runs for timing and screen recall. The main unresolved data issue is the historical 9B LVBench merge. Keep all new results pending until the paper team checks coverage, controls and paired predictions.
 
@@ -182,7 +182,7 @@ Once the last frame containing a detail leaves the Recent cache, we expect recal
 
 **Preliminary delay result.** On the 69-video return, the ≥60-minute delay bin contains 258 questions from 42 videos. Frozen gains 8.53 points [4.47, 12.81] over Random and 15.89 [10.80, 21.10] over Recent. Verify the last annotated evidence span and matched IDs before extending this result to the benchmark. Report video and question counts per bin.
 
-**Appendix on model size.** Test whether waiting helps independently of beating Random. Reuse the separate 2B and 9B contrasts with their own references. At 4B, compare new original-order answers against archived ovo-115 Frozen (877/1,549, 56.62%) only after the shortest-video agreement check. Label this a cross-run comparison. At 27B collect all three policies together. Report reversals and uncertainty. These runs cannot establish a monotonic scaling law.
+**Appendix on model size.** Test whether waiting helps independently of beating Random. Reuse the separate 2B and 9B contrasts with their own references. At 4B, compare new original-order answers against archived ovo-115 Frozen (877/1,549, 56.62%) from the A100 run. The [H20 diagnostic](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8134613296) reproduced 13/14 answers. Question 3021 changed from C to B, both wrong. Both runs scored 9/14. Label this as a cross-run comparison and treat small differences cautiously. Only the new controls have four answer orders. At 27B collect all three policies together. Report reversals and uncertainty. These runs cannot establish a monotonic scaling law.
 
 Annotated evidence can reappear. Section 7 controls the absence directly.
 
