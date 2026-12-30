@@ -35,6 +35,7 @@ life cycle or another line of work, as in `experiments/direction_groups.csv`.
 | T020 | H3 subject reappearance (ovo-183) | Incomplete | High | evaluation, controls and diagnosis | [Job 8 GPU complete](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8117409914), independent full-clip scoring pending | Paper team | [T020_job8.md](T020_job8.md) |
 | T021 | Delayed screen recall (ovo-184) | Incomplete | High | evaluation, controls and diagnosis | [Job 9 GPU complete](https://github.com/RenaGao/streaming_memory_training/issues/20#issuecomment-8095260683), report pending | Paper team | [T021_job9.md](T021_job9.md) |
 | T022 | Final transfer and controls (ovo-185–189) | Incomplete | High | evaluation, controls and diagnosis | [GPU handoff](ACL27_FINAL_GPU.md) · [#20](https://github.com/RenaGao/streaming_memory_training/issues/20) | Paper team | [T022_final.md](T022_final.md) |
+| T023 | Arrival plus subsequent attention on 9B (ovo-191) | Incomplete | High | scoring | [#20](https://github.com/RenaGao/streaming_memory_training/issues/20) | Paper team | [T023_inclusive.md](T023_inclusive.md) |
 
 ### Deleted (not run)
 | id | idea | status | reason |

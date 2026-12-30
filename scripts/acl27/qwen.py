@@ -1,6 +1,7 @@
-"""Paired Jobs 4 and 9. Reuse ovo-161's exact backbone and answer path."""
+"""Jobs 4, 9 and 13. Reuse ovo-161's exact backbone and answer path."""
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -40,7 +41,8 @@ def update(policy, old, recent, attention, age, prefix, lag=None):
         delta = votes(prefix, boundary)
         old = delta if policy == "rescore" else old + delta
     own = votes(boundary + count, attention.size(-1))
-    incoming = own if policy == "arrival" else torch.zeros_like(own)
+    # Inclusive starts with own-chunk mass and uses the base update thereafter.
+    incoming = own if policy in ("arrival", "inclusive") else torch.zeros_like(own)
     return old, torch.cat((recent, incoming), 1), own
 
 
@@ -146,7 +148,7 @@ def stream(S, seed, features, policy, callback, log, smoke):
                     keep = torch.arange(cap, device=dev).expand(h, -1)
                 ids[li] = candidates.gather(1, keep)
                 old[li] = scores.gather(1, keep)
-                if smoke and policy == "base":
+                if smoke and policy in ("base", "inclusive"):
                     assert torch.equal(old[li], trace[1, j].gather(1, ids[li]))
                 if smoke and not evicted:
                     assert torch.equal(
@@ -253,6 +255,8 @@ def evaluate(args, key, target):
             questions = questions[:3]
         checkpoints = {len(frames) // 2 - 1: "end"}
         policies = WINDOWS
+        if args.job == 13:
+            policies = ("base", "inclusive") if smoke else ("inclusive",)
     n = len(frames) // 2
     inp = ref.build_inp(frames, list(range(n)), n)
     del frames
@@ -275,6 +279,8 @@ def evaluate(args, key, target):
     if screen and getattr(args, "reverse", False):
         stats["activity"] = spec["activity"]
         stats["reversed_activity"] = True
+    if args.job == 13:
+        stats["protocol"] = args.protocol
     trace = {}
     for policy in policies:
         torch.cuda.synchronize()
@@ -286,15 +292,35 @@ def evaluate(args, key, target):
             if k in checkpoints:
                 answers[checkpoints[k]] = read(c, S, k, questions, 1 if screen else 4)
 
+        diagnostic = {} if smoke and policy == "inclusive" else None
         cache, kept, evicted = stream(
             S,
             seed,
             features,
             policy,
             probe,
-            trace if policy == "base" and (smoke or not screen) else None,
+            trace if policy == "base" and (smoke or not screen) else diagnostic,
             smoke,
         )
+        if diagnostic is not None:
+            # Through the first eviction the two streams have identical input KV.
+            # Independently check own + future for every token already scored.
+            first = next(i for i, (_, b) in enumerate(S["spans"]) if b > 8192)
+            mask = (trace["exit_second"] >= 0) & (trace["exit_second"] <= first)
+            own, future = trace["scores"]
+            assert (
+                mask.any()
+                and np.any(own[..., mask] > 0)
+                and np.any(future[..., mask] > 0)
+            )
+            np.testing.assert_allclose(
+                diagnostic["scores"][1][..., mask],
+                (own + future)[..., mask],
+                rtol=1e-5,
+                atol=1e-7,
+            )
+            trace["inclusive_scores"] = diagnostic["scores"]
+            print("INCLUSIVE_CHECK", key, first, int(mask.sum()), flush=True)
         if policy != "full":
             assert evicted
             trace[policy + "_ids"] = kept
@@ -337,6 +363,8 @@ def evaluate(args, key, target):
                 return float(np.mean(values))
 
             stats["overlap"] = {p: overlap(trace[p + "_ids"]) for p in policies}
+        if args.job == 13 and not smoke:
+            trace.update(spans=np.array(S["spans"]), prefix=S["P"])
         tmp = target.with_suffix(".tmp.npz")
         np.savez_compressed(tmp, **trace)
         tmp.replace(target.with_suffix(".npz"))
@@ -346,10 +374,25 @@ def evaluate(args, key, target):
     print("PASS", target, flush=True)
 
 
+def protocol():
+    return dict(
+        revision=os.environ["REV"],
+        model=os.environ["MEMC_MODEL"],
+        **{
+            k: hashlib.sha256(Path(v).read_bytes()).hexdigest()
+            for k, v in (
+                ("config", Path(os.environ["MEMC_MODEL"]) / "config.json"),
+                ("questions", paths.LVB_QFILE),
+                ("seeds", paths.SEED_INDEX),
+            )
+        },
+    )
+
+
 def main():
     global ref
     ap = argparse.ArgumentParser()
-    ap.add_argument("job", type=int, choices=[4, 9])
+    ap.add_argument("job", type=int, choices=[4, 9, 13])
     ap.add_argument("stage", choices=["smoke", "main", "read", "pilot"])
     ap.add_argument("part", type=int)
     ap.add_argument("--out", required=True, type=Path)
@@ -361,7 +404,15 @@ def main():
     import m100lib as ref
 
     assert ref.FULL == [3, 7, 11, 15, 19, 23, 27, 31] and ref.FACL == [2] * 4 + [0] * 4
-    if args.job == 4:
+    if args.job == 13:
+        assert ref.model.config.text_config.hidden_size == 4096
+        args.protocol = protocol()
+        marker = args.out / "job13" / "passed.json"
+        if args.stage == "main":
+            assert (
+                marker.is_file() and json.loads(marker.read_text()) == args.protocol
+            ), "Job 13 requires a successful smoke on this revision, model and dataset"
+    if args.job in (4, 13):
         assert args.stage in ("smoke", "main")
         lengths = {}
         for x in ref.QALL.values():
@@ -370,7 +421,7 @@ def main():
         assert len(lengths) == 103 and len(ref.QALL) == 1549
         keys = sorted(lengths, key=lambda v: (lengths[v], v))
         parts = (
-            [[keys[i] for i in (0, 51, 102)]]
+            [[keys[51]] if args.job == 13 else [keys[i] for i in (0, 51, 102)]]
             if args.stage == "smoke"
             else [keys[i::32] for i in range(32)]
         )
@@ -389,10 +440,21 @@ def main():
     for key in parts[args.part]:
         target = folder / f"{key}.json"
         if target.exists() and (args.job == 9 or target.with_suffix(".npz").exists()):
-            assert json.loads(target.read_text())["revision"] == os.environ["REV"]
+            saved = json.loads(target.read_text())
+            assert saved["revision"] == os.environ["REV"]
+            if args.job == 13:
+                assert saved["protocol"] == args.protocol and saved["key"] == key
+                assert saved["stage"] == args.stage
+                assert set(saved["policies"]) == (
+                    {"inclusive", "base"} if args.stage == "smoke" else {"inclusive"}
+                )
             print("RESUME", target)
             continue
         evaluate(args, key, target)
+    if args.job == 13 and args.stage == "smoke":
+        tmp = marker.with_suffix(".tmp")
+        tmp.write_text(json.dumps(args.protocol))
+        tmp.replace(marker)
     print("ALL_DONE", args.job, args.stage, args.part)
 
 

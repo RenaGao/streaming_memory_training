@@ -120,8 +120,9 @@ def test_windows(nlayers=8):
     ref = env["stream100"](
         S, 5, vc, [min(b, 8192) for _, b in spans], [0] * len(spans)
     )[0]
-    for p in set(qwen.WINDOWS + qwen.SCREEN):
-        log = {} if p == "base" else None
+    traces = {}
+    for p in set(qwen.WINDOWS + qwen.SCREEN + ("inclusive",)):
+        log = traces.setdefault(p, {}) if p in ("base", "inclusive") else None
         c, ids, evicted = qwen.stream(S, 5, vc, p, lambda *x: None, log, True)
         if p == "base":
             for a, b in zip(c.layers, ref.layers):
@@ -129,7 +130,17 @@ def test_windows(nlayers=8):
             assert log["lag_mass_count"][1].sum() > 0
         if p != "full":
             assert evicted and np.all(np.diff(ids, axis=-1) > 0)
+    # Fake attention is independent of retained history, so check every exit.
+    own, future = traces["base"]["scores"]
+    exited = traces["base"]["exit_second"] >= 0
+    np.testing.assert_allclose(
+        traces["inclusive"]["scores"][1][..., exited],
+        (own + future)[..., exited],
+        rtol=1e-5,
+        atol=1e-7,
+    )
     for p, expected in dict(
+        inclusive=[5, 6, 4],
         arrival=[3, 3, 4],
         base=[5, 6, 0],
         w1=[5, 3, 0],

@@ -178,3 +178,4 @@
 | 2026-12-27 | Codex: Job 11 smoke numerical parity | ovo-187 | scripts/acl27/final_vl.py, scripts/acl27/test_final.py, tasks/ACL27_FINAL_GPU.md | none | 完成 (CPU parity checks, GPU smoke pending) |
 | 2026-12-28 09:34 | Codex: 4B diagnostic smoke | ovo-185a | scripts/acl27/final.py, scripts/acl27/test_6a.py, tasks/ACL27_FINAL_GPU.md | none | 完成 (diagnostic only, main held) |
 | 2026-12-28 | Codex: 4B controls release | ovo-185a | scripts/acl27, tasks/ACL27_FINAL_GPU.md, tasks/T022_final.md, docs/ACL_2027_OVERVIEW.md | none | 完成 (controls-only release) |
+| 2026-12-30 17:51 | Codex: Job 13 inclusive 9B | ovo-191 | scripts/acl27/qwen.py, run.sh, test_cpu.py, tasks/T023_inclusive.md, tasks/README.md | none | 完成 (CPU tests and review passed, GPU pending) |
