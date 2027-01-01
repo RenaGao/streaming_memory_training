@@ -138,7 +138,7 @@ tr.ours td { font-family: var(--semi); } tr.ours td:first-child { color: var(--a
 <main class="wrap">
 
 <section id="demo" class="panel">
-  <div class="stage"><iframe id="demoFrame" title="First-Impression Memory demo" data-src="demo/index.html" loading="lazy"></iframe></div>
+  <div class="stage"><iframe id="demoFrame" title="First-Impression Memory demo"></iframe></div>
   <p class="cap">Qwen3.5-2B: one LVBench video (63.8 min) streams through three memories of the same size. At the end each memory is asked what colour
   the two kids' hair is, which is shown at 01:12. <a href="demo/index.html" target="_blank" rel="noopener">Open full screen</a></p>
 </section>
@@ -256,7 +256,7 @@ window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 
 /* ---------------- demo ---------------- */
 onShow.demo = () => { const f = $('#demoFrame'); if (f.dataset.loaded) return; f.dataset.loaded = 1;
-  if (window.DEMO_HTML) { f.srcdoc = window.DEMO_HTML; } else f.src = f.dataset.src; };
+  const sc = document.createElement('script'); sc.src = 'demo/demo.js'; sc.onload = () => { f.srcdoc = window.DEMO_HTML; }; document.head.appendChild(sc); };
 
 /* ---------------- method: formulas + stream diagram ---------------- */
 let HL = null;
