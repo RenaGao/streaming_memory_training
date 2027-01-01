@@ -1,17 +1,14 @@
-"""ovo-150 (2026-11-19, no training, no segments): ablations of the 2B detail store on full LVBench (103 videos, 1,549 q). Per video the frames,
-the prompt and the vision features are built once (m130 / m38lib Vid + build_inp + build_gpu + vision_all) and the stream is run five times with
-stream150 = m100lib.stream100 copied verbatim plus two switches (placement FACL and retention score), no segment section (nsec = 0):
-  base  = B1 analogue: long store in full-attention layers 3/7/11 at 2x budget, 15/19/23 prefix + recent window only; retention = frozen later-use
-          attention score, top-k per (layer, KV head)  [= m100lib default]
-  A1    = long store in all 6 full-attention layers at 1x budget (same total entries)
-  A2    = long store only in layers 15/19/23 at 2x budget
-  Brand = base placement, retention score = uniform random number drawn once when the entry leaves the recent window
-  Brec  = base placement, retention score = token position (keeps the newest entries)
-Reads (4 cyclic option orders, letter scores as m130 rd): each stream's store alone; plus on the base stream
-  C     = read-time bias on the stored entries of each store layer: b = log(score + 1e-6) - mean over that head's stored entries (beta = 1, not tuned),
-          added to the attention logits of all question tokens for those columns only (per KV head, shared by its query heads)
-  Q     = question only: offline prompt-prefix cache pq + question (no video), as m130's cq.
-Smoke (--smoke N): shortest video, N questions; checks stream150(base) == stream100 bitwise (keys/values of all 6 layers) and C with zero bias ==
+"""Qwen3.5-2B on full LVBench (103 videos, 1,549 questions): main comparison and storage-layout ablations, all streams in one job per video.
+  base  = the method: long-term store in full-attention layers 3/7/11 at 2x budget, 15/19/23 prefix + recent window only; retention = frozen
+          attention score, top-k per (layer, KV head)
+  A1    = store in all 6 full-attention layers at 1x budget (same total entries)
+  A2    = store only in layers 15/19/23 at 2x budget
+  Brand = Random: base layout, one uniform random number drawn when the entry leaves the recent window
+  Brec  = Recent: base layout, score = token position (keeps the newest entries)
+Reads (4 cyclic option orders): each stream's store; plus on the base stream
+  C     = read-time bias on the stored entries: b = log(score + 1e-6) - mean over that head's stored entries, added to the attention logits
+  Q     = question only (no video)
+Smoke (--smoke N): shortest video, N questions; checks that the base stream equals m100lib.stream100 bitwise and that C with zero bias equals the
 base read bitwise."""
 import os, sys, json, time, argparse
 ap = argparse.ArgumentParser(); ap.add_argument('--part', type=int, default=0); ap.add_argument('--nparts', type=int, default=1); ap.add_argument('--outdir', default='results/r150/lvb'); ap.add_argument('--smoke', type=int, default=0)

@@ -1,9 +1,7 @@
-"""T001 B1 store for a model split across CUDA devices.
+"""stream100 for a model split across several CUDA devices (long full-KV runs).
 
 Keep the selection state and RNG on CUDA:0 as in stream100. Move the indices
-and query scoring to the device that holds each layer's cache.
-"""
-
+and query scoring to the device that holds each layer's cache."""
 import torch
 
 from m100lib import CAP, DEV, FACL, FULL, NL, NKVH, WN, att_, fwd, lm

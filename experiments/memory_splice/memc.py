@@ -4,7 +4,7 @@ from transformers import AutoProcessor, AutoModelForImageTextToText
 from transformers.video_utils import VideoMetadata
 from transformers.models.qwen3_5.modeling_qwen3_5 import apply_rotary_pos_emb
 from decord import VideoReader, cpu
-MODEL = os.environ.get('MEMC_MODEL', '/data/gpfs/projects/punim2888/models/Qwen3.5-9B')   # ovo-100: env override (default unchanged)
+MODEL = os.environ.get('MEMC_MODEL', 'models/Qwen3.5-9B')
 VIDEOS = 'data/nextqa/NExTVideo'
 LETTERS = 'ABCDE'; DEV = 'cuda'
 proc = AutoProcessor.from_pretrained(MODEL)

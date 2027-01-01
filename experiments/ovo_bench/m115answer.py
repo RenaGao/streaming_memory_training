@@ -1,5 +1,4 @@
-"""Restore T001's answer cache by removing the question suffix from each layer."""
-
+"""Restore the answer cache by removing the question suffix from each layer (saves memory on full-KV reads)."""
 import torch
 from transformers.cache_utils import DynamicLayer
 

@@ -1,5 +1,4 @@
-"""ovo-78 shared code (segment-premise diagnostic): attention wrapper for reads (explicit causal mask + SDPA, as m75.attn68 without
-shares), option-token spans, reads that return answer scores and option-token mean states, entry insertion, key re-rotation."""
+"""Shared code: attention wrapper for question reads, option-token spans, entry insertion and key re-rotation."""
 import os, sys, math, copy, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from m38lib import *

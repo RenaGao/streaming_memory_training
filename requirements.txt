@@ -1,0 +1,14 @@
+# torch==2.10.0 from https://download.pytorch.org/whl/cu128
+transformers==5.5.4
+accelerate==1.13.0
+safetensors==0.7.0
+flash-attn==2.8.3
+flash-linear-attention==0.5.2
+fla-core==0.5.2
+decord==0.6.0
+einops==0.8.0
+numpy==1.26.3
+pillow==10.2.0
+pandas
+scipy
+opencv-python-headless

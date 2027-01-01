@@ -1,7 +1,7 @@
-"""ovo-150 analysis -> results/r150/an150_out.md. Full LVBench. Main = original option order (o0); supplementary = mean of 4 cyclic orders.
-Every row vs base in the same job, video-clustered bootstrap (10,000, seed 0). Cross-job reference: ovo-115 full KV 583 / B1 686 (T001, GCP, m115a)."""
+"""Table for m150.py -> results/r150/an150_out.md. Main = original option order; also the mean over 4 cyclic orders. Every row against base in the
+same job, video-clustered bootstrap (10,000 draws, seed 0)."""
 import os, json, glob, collections, numpy as np
-B = os.environ.get('SMT_ROOT', '/data/gpfs/projects/punim2888/InteractionMEM-TTT') + '/experiments/ovo_bench'; R = f'{B}/results/r150'; OUT = []; P = lambda *a: OUT.append(' '.join(str(x) for x in a))
+B = os.environ.get('SMT_ROOT', os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))) + '/experiments/ovo_bench'; R = f'{B}/results/r150'; OUT = []; P = lambda *a: OUT.append(' '.join(str(x) for x in a))
 Q = {}; V = {}
 for f in glob.glob(f'{R}/lvb/*.jsonl'):
     for l in open(f):
@@ -15,22 +15,22 @@ def boot(d, n=10000):
     u = sorted(set(vid)); ix = {w: [j for j, z in enumerate(vid) if z == w] for w in u}; S = np.array([d[ix[w]].sum() for w in u]); r = np.random.default_rng(0)
     b = S[r.integers(0, len(u), (n, len(u)))].sum(1); return float(d.sum()), float(np.percentile(b, 2.5)), float(np.percentile(b, 97.5))
 fm = lambda t: f'{t[0]:+.1f} [{t[1]:+.1f}, {t[2]:+.1f}]'
-ROWS = [('base', '细节库原版（B1：前 3 层 + 按注意力打分留存）'), ('A1', 'A1 长期细节放全部 6 层'), ('A2', 'A2 长期细节只放后 3 层'), ('Brand', 'B1 随机留存'), ('Brec', 'B2 只留最新'),
-        ('C', 'C 原版 + 读取时按留存分数加成'), ('Q', 'Q 只看问题')]
-P('# ovo-150 汇总（an150.py 输出）\n'); P(f'题数 {len(ids)} / 1549；视频 {len(V)} / 103；GPU：' + '、'.join(f'{g} {n}' for g, n in collections.Counter(x['gpu'].replace('NVIDIA ', '') for x in V.values()).items()) + '\n')
-for nm, OR in (('原选项顺序（主数）', [0]), ('4 种选项顺序平均（补充）', [0, 1, 2, 3])):
-    b0 = vec('base', OR); P(f'## {nm}\n'); P('| 读法 | 答对 | 准确率 | 对原版的差 [95% 区间] |' + (' 选第 1 个显示选项 |' if OR == [0] else '')); P('|---|---|---|---|' + ('---|' if OR == [0] else ''))
+ROWS = [('base', 'base: the method'), ('A1', 'A1: store in all 6 layers'), ('A2', 'A2: store in the last 3 layers'), ('Brand', 'Random'), ('Brec', 'Recent'),
+        ('C', 'C: base + score bias at read'), ('Q', 'Question only')]
+P('# m150 summary (an150.py output)\n'); P(f'Questions {len(ids)} / 1549; videos {len(V)} / 103; GPU: ' + ', '.join(f'{g} {n}' for g, n in collections.Counter(x['gpu'].replace('NVIDIA ', '') for x in V.values()).items()) + '\n')
+for nm, OR in (('Original option order (main)', [0]), ('Mean over 4 option orders', [0, 1, 2, 3])):
+    b0 = vec('base', OR); P(f'## {nm}\n'); P('| Row | Correct | Accuracy | Difference to base [95% CI] |' + (' First shown option |' if OR == [0] else '')); P('|---|---|---|---|' + ('---|' if OR == [0] else ''))
     for k, lab in ROWS:
         x = vec(k, OR); d = '–' if k == 'base' else fm(boot(x - b0)); fo = f' {sum(am(Q[i]["lg"][k + "@o0"]) == 0 for i in ids)} |' if OR == [0] else ''
         P(f'| {lab} | {x.sum():.1f} | {100 * x.sum() / len(ids):.2f}% | {d} |' + fo)
     P('')
 T = collections.defaultdict(list)
 for j, i in enumerate(ids): T[Q[i]['task']].append(j)
-P('## 按题型（原顺序答对数）\n'); P('| 题型 | 题数 | ' + ' | '.join(k for k, _ in ROWS) + ' |'); P('|---|---|' + '---|' * len(ROWS))
+P('## By question type (correct, original order)\n'); P('| Type | Questions | ' + ' | '.join(k for k, _ in ROWS) + ' |'); P('|---|---|' + '---|' * len(ROWS))
 M = {k: vec(k, [0]) for k, _ in ROWS}
 for t in sorted(T, key=lambda t: -len(T[t])): P(f'| {t} | {len(T[t])} | ' + ' | '.join(str(int(M[k][T[t]].sum())) for k, _ in ROWS) + ' |')
-P('\n跨作业参照（ovo-115，T001，GCP，m115a 脚本）：全部 KV 583，B1 686。')
-sm = [x['smoke'] for x in V.values() if x.get('smoke')]; P(f'冒烟核对（首个视频）：{json.dumps(sm[:1], ensure_ascii=False)}')
-P(f'各变体每层长期条目数（中位视频）：' + json.dumps({k: sorted((x["old_per_layer"][k] for x in V.values()), key=sum)[len(V) // 2] for k in ("base", "A1", "A2", "Brand", "Brec")}))
-P(f'单视频计时合计 {sum(x["total"] for x in V.values()) / 3600:.2f} 小时')
+P('\nSeparate run (m115a.py): Full KV 583, the method 686.')
+sm = [x['smoke'] for x in V.values() if x.get('smoke')]; P(f'Checks (first video): {json.dumps(sm[:1], ensure_ascii=False)}')
+P(f'Stored entries per layer (median video): ' + json.dumps({k: sorted((x["old_per_layer"][k] for x in V.values()), key=sum)[len(V) // 2] for k in ("base", "A1", "A2", "Brand", "Brec")}))
+P(f'Sum of per-video times {sum(x["total"] for x in V.values()) / 3600:.2f} h')
 open(f'{R}/an150_out.md', 'w').write('\n'.join(OUT) + '\n'); print('\n'.join(OUT))

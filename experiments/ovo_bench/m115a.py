@@ -1,4 +1,6 @@
-"""T001 (ovo-115): evaluate paired full KV and B1 reads on LVBench."""
+"""Full KV against the method, paired per video on LVBench (Qwen3.5-0.8B / 2B / 4B; MEMC_MODEL selects the checkpoint).
+Paper: Full KV and the archived 4B predictions of the method.
+--vlist = JSON list of video ids (default: the 20-video subset in data/qsel51.json; the paper uses all 103 videos)."""
 import os, sys, json, time, argparse, hashlib
 from pathlib import Path
 ap = argparse.ArgumentParser(); ap.add_argument('--part', type=int, default=0); ap.add_argument('--nparts', type=int, default=1)

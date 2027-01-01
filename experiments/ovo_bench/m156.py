@@ -1,37 +1,12 @@
-"""ovo-156 (2026-11-21, no training, no segments): DeltaS (arXiv 2609.27470) ported to the 2B stream framework, full LVBench (103 videos,
-1,549 q). Code = m155.py with only: the variant list, a 'deltas' retention mode and no extra masked reads. Four streams per video, same job:
-  base   = B1 (frozen later-use score, top-k per (layer, KV head), store in layers 3/7/11 at 2x, 15/19/23 prefix + window)
-  A1     = later-use score, store in all 6 full-attention layers at 1x
-  DSorig = DeltaS as in the 9B reproduction (ovo-02/03, ovo_stream3.py): chunk score = mean over linear-attention layers of
-           ||S_after - S_before||_F / ||S_before||_F (recurrent state only), shared by all tokens of the chunk; candidates split into
-           4 equal spans of chunk arrival time, equal quota each, highest score first, unused quota to the highest remaining; all 6 layers at 1x
-  DSours = the same DeltaS score and 4-span selection inside the B1 layout
-Prefix + recent window (1,024) kept as in all our streams. Q (question only) read as before. Original m155 docstring follows."""
-"""ovo-155 (2026-11-21, no training, no segments): 2B versions of the 9B score-design and read-layer ablations, full LVBench (103 videos,
-1,549 q). Code = m150.py (ovo-150) with only: the variant list, three retention modes and two masked reads. Five streams per video, same job:
-  base    = B1 (ovo-150 base, frozen later-use score, top-k per (layer, KV head))
-  Aage    = score keeps accumulating while the entry stays in the cache (recent window and store); ranking = accumulated / age in chunks
-            since the token's chunk arrived (ovo-06 age-normalised, 9B -9.0)
-  Adecay  = same accumulation, every chunk all accumulated scores x 2^(-1/300) (half-life 300 s; ovo-06 decay, 9B -2.3)
-  Ashared = frozen score summed over the two KV heads; one selection shared by both heads (ovo-66 per-head vs shared, 9B +1.1)
-  A1      = store in all 6 full-attention layers at 1x (ovo-150 A1); extra reads on this stream: A1mF = stored entries masked (-inf)
-            for the question in layers 3/7/11, A1mB = masked in 15/19/23 (2B analogue of ovo-67, 9B: first 4 layers -20.3, last 4 +0.0)
-Q (question only) is read as in ovo-150; the C read is dropped (done in ovo-150). Original m150 docstring follows."""
-"""ovo-150 (2026-11-19, no training, no segments): ablations of the 2B detail store on full LVBench (103 videos, 1,549 q). Per video the frames,
-the prompt and the vision features are built once (m130 / m38lib Vid + build_inp + build_gpu + vision_all) and the stream is run five times with
-stream150 = m100lib.stream100 copied verbatim plus two switches (placement FACL and retention score), no segment section (nsec = 0):
-  base  = B1 analogue: long store in full-attention layers 3/7/11 at 2x budget, 15/19/23 prefix + recent window only; retention = frozen later-use
-          attention score, top-k per (layer, KV head)  [= m100lib default]
-  A1    = long store in all 6 full-attention layers at 1x budget (same total entries)
-  A2    = long store only in layers 15/19/23 at 2x budget
-  Brand = base placement, retention score = uniform random number drawn once when the entry leaves the recent window
-  Brec  = base placement, retention score = token position (keeps the newest entries)
-Reads (4 cyclic option orders, letter scores as m130 rd): each stream's store alone; plus on the base stream
-  C     = read-time bias on the stored entries of each store layer: b = log(score + 1e-6) - mean over that head's stored entries (beta = 1, not tuned),
-          added to the attention logits of all question tokens for those columns only (per KV head, shared by its query heads)
-  Q     = question only: offline prompt-prefix cache pq + question (no video), as m130's cq.
-Smoke (--smoke N): shortest video, N questions; checks stream150(base) == stream100 bitwise (keys/values of all 6 layers) and C with zero bias ==
-base read bitwise."""
+"""DeltaS (arXiv 2609.27470, our implementation) on Qwen3.5-2B, full LVBench, all streams in one job per video.
+  base   = the method
+  A1     = the method's score, store in all 6 full-attention layers at 1x
+  DSorig = DeltaS: chunk score = mean over the linear-attention layers of ||S_after - S_before||_F / ||S_before||_F (recurrent state only), shared
+           by all tokens of the chunk; candidates split into 4 equal spans of arrival time, equal quota each, highest score first, unused quota to
+           the highest remaining; all 6 layers at 1x
+  DSours = the same DeltaS score and 4-span selection inside the layout of the method
+  Q      = question only
+Prefix and recent window (1,024) are kept in every stream."""
 import os, sys, json, time, argparse
 ap = argparse.ArgumentParser(); ap.add_argument('--part', type=int, default=0); ap.add_argument('--nparts', type=int, default=1); ap.add_argument('--outdir', default='results/r156/lvb'); ap.add_argument('--smoke', type=int, default=0)
 args = ap.parse_args(); sys.argv = [sys.argv[0]]
@@ -178,7 +153,7 @@ def one(v):
             if name == 'base':
                 if FIRST[0]:
                     set_bias(lay, oscr, zero=True); eq = sum(int(rd(cache, mp, SID[(i, 0)]) == LG[i]['base@o0']) for i in qs); BIAS.clear(); SM['C_zero_bias_eq_base'] = f'{eq}/{len(qs)}'
-            if False:   # ovo-155 masked reads, off here
+            if False:   # masked reads, off here
                 for tag, lis in (('A1mF', FULL[:NL // 2]), ('A1mB', FULL[NL // 2:])):
                     BIAS.clear()
                     for j, li in enumerate(FULL):

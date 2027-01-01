@@ -5,7 +5,7 @@ retention interventions on Gemma 4 E4B (google/gemma-4-E4B-it) under the exact
 same streaming budget (M = 8,192 per owning full-attention layer 5/11/17/23;
 recent window WN = 1,024; 1 fps; 4 cyclic option orders) as gemma1.py.
 
-Diagnostic motivation (5-video LVBench audit of vanilla Later-Use on Gemma 4 E4B):
+Diagnostic motivation (5-video LVBench audit of vanilla First-Impression on Gemma 4 E4B):
   1. Gemma 4 applies parameter-free V-RMSNorm to all value vectors, so ||V||_2 is
      constant (~sqrt(512) = 22.63) across visual and non-visual tokens; value-norm
      weighting is architecturally inert on Gemma 4.
@@ -16,11 +16,11 @@ Diagnostic motivation (5-video LVBench audit of vanilla Later-Use on Gemma 4 E4B
      remains the cleanest visual evidence store (85-92% visual).
   3. Across the 4 owning layers and 2 KV heads, independent selection expands
      4-layer visual union by 2.4-3.5x over a single layer, explaining why naive
-     cross-layer sharing hurts Gemma 4 E4B (-3.2 pp in ovo-176).
+     cross-layer sharing hurts Gemma 4 E4B (-3.2 pp, gemma2b.py).
 
 Same-budget retention rules (all paired in one video decode + ViT pass):
   Q                    Question only (no video).
-  ours                 Vanilla Later-Use Memory (bitwise identical to gemma1.py).
+  ours                 Vanilla First-Impression Memory (bitwise identical to gemma1.py).
   rand                 Uniform random score at window exit (same seed 0 as gemma1.py).
   rc_delim             Mask BOI/EOI structural delimiters to -1e9; keep MM:SS timestamps
                        and per-layer/per-head independence.
@@ -100,7 +100,7 @@ def score_leaving_gemma(rule, ruse_leaving, lv_ids, vid_id, boi_id, eoi_id, rand
 
     Args:
       rule: One of VALID_RULES.
-      ruse_leaving: List of 4 tensors of shape (NKV, nf), raw later-use sums for OWN_G=[5,11,17,23].
+      ruse_leaving: List of 4 tensors of shape (NKV, nf), raw first-impression sums for OWN_G=[5,11,17,23].
       lv_ids: 1D LongTensor of length nf, token IDs of the leaving tokens.
       vid_id, boi_id, eoi_id: Integer token IDs for VID, BOI, EOI.
       rand_gen: Optional torch.Generator for rule == 'rand'.
@@ -127,7 +127,7 @@ def score_leaving_gemma(rule, ruse_leaving, lv_ids, vid_id, boi_id, eoi_id, rand
         out = [r.masked_fill(is_delim[None], SINK_FLOOR) for r in ruse_leaving]
         if n_layers >= 4:
             # Rescue readout-shared L23 (index 3) via clean middle-layer consensus (L11=1, L17=2).
-            # Both L11 and L17 have exactly 1 reader layer, so their raw later-use sums share
+            # Both L11 and L17 have exactly 1 reader layer, so their raw first-impression sums share
             # identical natural scale and preserve inter-frame salience.
             cons = 0.5 * (ruse_leaving[1] + ruse_leaving[2])
             out[3] = cons.masked_fill(is_delim[None], SINK_FLOOR)
@@ -343,7 +343,7 @@ def main():
     from transformers.video_utils import VideoMetadata
 
     B = os.path.dirname(os.path.abspath(__file__))
-    MP = os.environ.get('GEMMA_MODEL', '/data02/later-use/models/gemma-4-E4B-it')
+    MP = os.environ.get('GEMMA_MODEL', 'models/gemma-4-E4B-it')
     DEV = 'cuda'
     WN = 1024
     NCHK = 32

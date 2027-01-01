@@ -1,0 +1,199 @@
+{
+ "Qwen3.5-9B, LVBench": {
+  "Full KV": {
+   "n_questions": 1549,
+   "orig": 61.07,
+   "mean4": 61.3
+  },
+  "DeltaS, M=8192": {
+   "n_questions": 1549,
+   "orig": 46.87,
+   "mean4": 47.93
+  },
+  "Recent, M=8192": {
+   "n_questions": 1549,
+   "orig": 37.83,
+   "mean4": 39.54
+  },
+  "Random, M=8192": {
+   "n_questions": 1549,
+   "orig": 48.29,
+   "mean4": 48.92
+  },
+  "First-Impression, M=8192": {
+   "n_questions": 1549,
+   "orig": 57.0,
+   "mean4": 56.89
+  },
+  "Recent, M=4096": {
+   "n_questions": 1549,
+   "orig": 37.38,
+   "mean4": 38.4
+  },
+  "Random, M=4096": {
+   "n_questions": 1549,
+   "orig": 44.67,
+   "mean4": 44.8
+  },
+  "First-Impression, M=4096": {
+   "n_questions": 1549,
+   "orig": 53.91,
+   "mean4": 54.0
+  },
+  "Recent, M=2048": {
+   "n_questions": 1549,
+   "orig": 36.28,
+   "mean4": 36.8
+  },
+  "Random, M=2048": {
+   "n_questions": 1549,
+   "orig": 41.06,
+   "mean4": 41.09
+  },
+  "First-Impression, M=2048": {
+   "n_questions": 1549,
+   "orig": 49.64,
+   "mean4": 49.56
+  },
+  "First-Impression, only visual tokens stored, M=8192": {
+   "n_questions": 1549,
+   "orig": 56.42,
+   "mean4": 57.47
+  }
+ },
+ "Qwen3.5-2B, LVBench": {
+  "Recent": {
+   "n_questions": 1549,
+   "orig": 31.83,
+   "mean4": 32.55
+  },
+  "Random": {
+   "n_questions": 1549,
+   "orig": 37.96,
+   "mean4": 40.87
+  },
+  "First-Impression": {
+   "n_questions": 1549,
+   "orig": 43.77,
+   "mean4": 45.53
+  },
+  "First-Impression, only visual tokens stored": {
+   "n_questions": 1549,
+   "orig": 48.55,
+   "mean4": 49.9
+  }
+ },
+ "Gemma 4 E4B, LVBench": {
+  "Random": {
+   "n_questions": 1549,
+   "orig": 34.09,
+   "mean4": 34.62
+  },
+  "First-Impression": {
+   "n_questions": 1549,
+   "orig": 43.32,
+   "mean4": 44.34
+  },
+  "First-Impression, only visual tokens stored": {
+   "n_questions": 1549,
+   "orig": 41.51,
+   "mean4": 42.49
+  }
+ },
+ "Qwen3.5-9B, Video-MME, all": {
+  "Random": {
+   "n_questions": 2700,
+   "orig": 71.37,
+   "mean4": 71.48
+  },
+  "First-Impression": {
+   "n_questions": 2700,
+   "orig": 73.81,
+   "mean4": 73.35
+  }
+ },
+ "Qwen3.5-9B, Video-MME, long": {
+  "Random": {
+   "n_questions": 900,
+   "orig": 59.67,
+   "mean4": 60.17
+  },
+  "First-Impression": {
+   "n_questions": 900,
+   "orig": 64.22,
+   "mean4": 64.47
+  }
+ },
+ "Qwen3.5-9B, Video-MME, medium": {
+  "Random": {
+   "n_questions": 900,
+   "orig": 72.22,
+   "mean4": 73.11
+  },
+  "First-Impression": {
+   "n_questions": 900,
+   "orig": 75.0,
+   "mean4": 74.42
+  }
+ },
+ "Qwen3.5-9B, Video-MME, short": {
+  "Random": {
+   "n_questions": 900,
+   "orig": 82.22,
+   "mean4": 81.17
+  },
+  "First-Impression": {
+   "n_questions": 900,
+   "orig": 82.22,
+   "mean4": 81.17
+  }
+ },
+ "Qwen3.5-2B, Video-MME, all": {
+  "Random": {
+   "n_questions": 2700,
+   "orig": 60.81,
+   "mean4": 60.31
+  },
+  "First-Impression": {
+   "n_questions": 2700,
+   "orig": 61.48,
+   "mean4": 61.06
+  }
+ },
+ "Qwen3.5-2B, Video-MME, long": {
+  "Random": {
+   "n_questions": 900,
+   "orig": 46.0,
+   "mean4": 46.17
+  },
+  "First-Impression": {
+   "n_questions": 900,
+   "orig": 47.0,
+   "mean4": 47.58
+  }
+ },
+ "Qwen3.5-2B, Video-MME, medium": {
+  "Random": {
+   "n_questions": 900,
+   "orig": 62.78,
+   "mean4": 61.22
+  },
+  "First-Impression": {
+   "n_questions": 900,
+   "orig": 63.78,
+   "mean4": 62.03
+  }
+ },
+ "Qwen3.5-2B, Video-MME, short": {
+  "Random": {
+   "n_questions": 900,
+   "orig": 73.67,
+   "mean4": 73.56
+  },
+  "First-Impression": {
+   "n_questions": 900,
+   "orig": 73.67,
+   "mean4": 73.56
+  }
+ }
+}

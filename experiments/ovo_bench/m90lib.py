@@ -1,7 +1,4 @@
-"""ovo-90 shared code: splice-stream decode for long_train (NExT-QA clips), B1 stream with a carved-out segment budget (virtual base
-counter: each early layer's detail capacity = min(2*base, base stream's detail count) - 2*ns, ns = segment entries per layer),
-isolated segment KV (fixed stream prompt prefix + m soft tokens, no vision markers; K re-rotated to the tile's stream position),
-5-letter scoring, trainable question pass (segment section appended, per-column logit bias with grad)."""
+"""Shared code: vision encoding of a stream, first-impression attention (att_), letter scores for 4 and 5 options, and the question pass (qpass)."""
 import os, sys, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from m78lib import *
@@ -9,7 +6,7 @@ import m78lib
 import torch, numpy as np, torch.nn as nn, torch.nn.functional as Fn
 from decord import VideoReader, cpu as dcpu
 from transformers.video_utils import VideoMetadata
-B = os.environ.get('SMT_ROOT', '/data/gpfs/projects/punim2888/InteractionMEM-TTT') + '/experiments/ovo_bench'; MS = os.environ.get('SMT_ROOT', '/data/gpfs/projects/punim2888/InteractionMEM-TTT') + '/experiments/memory_splice'   # SMT_ROOT: repo root
+B = os.environ.get('SMT_ROOT', os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))) + '/experiments/ovo_bench'; MS = os.environ.get('SMT_ROOT', os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))) + '/experiments/memory_splice'   # SMT_ROOT: repo root
 VID = f'{MS}/data/nextqa/NExTVideo'; NL8 = len(FULL); FAC = [2] * 4 + [0] * 4; WN = 1024; MBUD = 8192; EMB = model.get_input_embeddings()
 LET5 = [sorted({proc.tokenizer.encode(L, add_special_tokens=False)[0], proc.tokenizer.encode(' ' + L, add_special_tokens=False)[0]}) for L in 'ABCDE']
 def lscore5(hn):
@@ -59,7 +56,7 @@ def att_(qv, K):
     return torch.softmax(qv.float() @ K.repeat_interleave(rep, 1).float().transpose(-1, -2) / math.sqrt(qv.shape[-1]), -1)[0]
 @torch.no_grad()
 def stream90(S, seed, VCc, nsched, nsec, track=None, hook=None):
-    """B1 (ovo-70) stream; nsec[k] = segment entries per layer after chunk k's writes (0 everywhere = base). Early-layer detail capacity
+    """B1 stream (m70.py); nsec[k] = segment entries per layer after chunk k's writes (0 everywhere = base). Early-layer detail capacity
     = max(0, min(2*base, vcnt) - 2*nsec[k]); vcnt = the base stream's detail count (min(2*base, vcnt + leaving)). Asserts at every chunk
     stream entries + 8*nsec[k] <= base entries. track: list to receive per-chunk (vcnt, old counts) for the smoke check."""
     torch.manual_seed(seed)
@@ -103,7 +100,7 @@ def stream90(S, seed, VCc, nsched, nsec, track=None, hook=None):
                 Lr.keys = torch.gather(Lr.keys, 2, ix.expand(-1, -1, -1, Lr.keys.shape[-1])); Lr.values = torch.gather(Lr.values, 2, ix.expand(-1, -1, -1, Lr.values.shape[-1]))
             otok[j] = ctok.gather(1, ki); oscr[j] = cscr.gather(1, ki); ruse[j] = ruse[j][:, nf:]; tot += Lr.keys.shape[2]
         rtok = rtok[nf:]; rchk = rchk[nf:]
-        if hook is not None: hook(k, cache)      # ovo-91: side forward from the current stream state (stream restored by the hook)
+        if hook is not None: hook(k, cache)      # side forward from the current stream state (stream restored by the hook)
         btot = 4 * (P + vcnt + len(rtok)) + 4 * (P + len(rtok)); tot += NL8 * ns
         assert tot <= btot, ('budget', k, tot, btot); st['over_base_max'] = max(st['over_base_max'], tot - btot)
         if track is not None: track.append((vcnt, [int(otok[j].shape[1]) for j in range(4)], tot, btot))
@@ -116,7 +113,7 @@ def nsec_schedule(kends, nC, m, cap):
     for ke in kends: cnt[ke:] += 1
     return (m * np.minimum(cnt, cap // m)).tolist()
 def merge_groups(W, gmax):
-    """online adjacent merge by WeMM cosine (as ovo-86/88 SegSec) on the vectors only; returns member lists in time order."""
+    """online adjacent merge by WeMM cosine on the vectors only; returns member lists in time order."""
     G = []
     for t in range(len(W)):
         G.append(dict(w=np.asarray(W[t], np.float64), m=[t]))
@@ -125,7 +122,7 @@ def merge_groups(W, gmax):
             a, b = G[g_], G[g_ + 1]; c1, c2 = len(a['m']), len(b['m'])
             G[g_] = dict(w=(c1 * a['w'] + c2 * b['w']) / (c1 + c2), m=a['m'] + b['m']); del G[g_ + 1]
     return [g['m'] for g in G]
-# ---------------- projector (ovo-85 distill) with m output tokens
+# ---------------- projector with m output tokens
 D_ = 4096
 class Proj(nn.Module):
     def __init__(s, scale, m, hid=2048):

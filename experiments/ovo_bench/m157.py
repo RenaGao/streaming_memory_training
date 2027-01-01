@@ -1,271 +1,152 @@
-"""ovo-157: same-budget KV retention evaluation on full LVBench (103 videos, 1,549 q).
-
-Four streams, one placement (m150 base / B1: m100lib.FACL, 8K per layer on average), no segment
-section (nsec = 0). Only the retention rule for entries leaving the recent window changes:
-
-  base  = Later-Use (store), the paper score. Mode 'score': frozen later-use sum u_j, unchanged.
-  Brand = Random. Mode 'rand': one uniform number per KV head when the entry leaves the window.
-  Brec  = Recent. Mode 'recent': the token position (keeps the newest entries).
-  Bsub  = Selected --kv-algo method (see kv_algo.py). With default --kv-algo base, Bsub is
-          bitwise identical to base (stream100). With --kv-algo visual_shared, suppresses
-          parasitic mid-stream non-visual delimiter sinks (ids != VTOK), pins the opening
-          prompt header (--kv-sink-tokens 8), and shares ranking across active store layers
-          (plus optional --kv-gate-vnorm, --kv-snorm-pow, and same-sum --kv-facl).
-
-          --reuse-baselines DIR runs only Bsub and copies base/Brand/Brec logits and
-          store sizes from a finished jsonl directory (same budget check still runs).
-          --kv-smoke-all with --smoke N runs base plus all kv methods in one process.
-
-stream157 is m100lib.stream100 patched via kv_algo.patch_stream_kv: hooks are enabled only for
-the selected --kv-algo stream, so base / Brand / Brec stay hook-free and bitwise identical to
-m100lib.stream100.
-
-Smoke (--smoke N): shortest video, N questions. On the first video of the process:
-  stream157(mode=score, kv_algo=base) == stream100 bitwise (keys and values, every full layer)
-  base / Brand / Brec / Bsub keep the same number of stored entries per layer (same budget).
-  For ada_budget or custom --kv-facl, per-layer sizes may differ while total slots stay identical.
-
-    export SMT_ROOT=$PWD MEMC_MODEL=$PWD/models/Qwen3.5-2B
-    export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-    cd experiments/ovo_bench
-    python kv_algo.py                # CPU unit tests, no checkpoint and no dataset
-    python m157.py --smoke 3 --kv-algo visual_shared
-    python m157.py --smoke 1 --kv-smoke-all
-    python m157.py --part 0 --nparts 8 --kv-algo visual_shared --outdir results/r157_vs_s8/lvb
-    python an157.py results/r157_vs_s8
-"""
+"""Qwen3.5-2B on full LVBench: per-(layer, KV head) selection (base) against one selection shared by all storing layers and heads (Sall: rank =
+score summed over the 6 units). Both streams run in one job per video. Q = question only."""
 import os, sys, json, time, argparse
+ap = argparse.ArgumentParser(); ap.add_argument('--part', type=int, default=0); ap.add_argument('--nparts', type=int, default=1); ap.add_argument('--outdir', default='results/r157/lvb'); ap.add_argument('--smoke', type=int, default=0)
+args = ap.parse_args(); sys.argv = [sys.argv[0]]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kv_algo
-ap = argparse.ArgumentParser()
-ap.add_argument('--part', type=int, default=0)
-ap.add_argument('--nparts', type=int, default=1)
-ap.add_argument('--outdir', default='results/r157/lvb')
-ap.add_argument('--smoke', type=int, default=0)
-ap.add_argument('--mbud', type=int, default=0, help='Average KV budget per full-attention layer (default 0 uses m104lib.MBUD=8192; e.g. 4096 or 2048).')
-ap.add_argument('--videos', default='', help='Optional comma-separated video IDs to evaluate instead of --part/--nparts.')
-ap.add_argument('--reuse-baselines', default='', help='Directory of finished jsonl (e.g. results/r157_base/lvb). If set, only Bsub is run and base/Brand/Brec logits are copied.')
-ap.add_argument('--kv-algo', choices=['base'] + list(kv_algo.ALGOS), default='base',
-                help='Same-budget KV retention method used for the Bsub slot. base (default) is bitwise identical to stream100.')
-ap.add_argument('--kv-merge-tau', type=float, default=kv_algo.DEFAULT_TAU)
-ap.add_argument('--kv-cov-frac', type=float, default=kv_algo.DEFAULT_COV_FRAC)
-ap.add_argument('--kv-ada-lo', type=float, default=kv_algo.DEFAULT_ADA_LO)
-ap.add_argument('--kv-ada-hi', type=float, default=kv_algo.DEFAULT_ADA_HI)
-ap.add_argument('--kv-nonvis-scale', type=float, default=kv_algo.DEFAULT_NONVIS_SCALE,
-                help='For visual_shared: score multiplier on non-visual tokens (ids != VTOK). Default 0.0.')
-ap.add_argument('--kv-sink-tokens', type=int, default=kv_algo.DEFAULT_SINK_TOKENS,
-                help='For visual_shared: pin the first K stream tokens as attention sinks. Default 8.')
-ap.add_argument('--kv-no-shared-all', action='store_true',
-                help='For visual_shared: disable cross-layer/head shared ranking (per-head ablation).')
-ap.add_argument('--kv-facl', default='',
-                help='For visual_shared: optional colon-separated layer budget factors summing to sum(FACL), e.g. 2:3:1:0:0:0.')
-ap.add_argument('--kv-gate-vnorm', action='store_true',
-                help='For visual_shared: shorthand for --kv-gate-pow 1.0 --kv-vnorm-pow 1.0 (gate_vn).')
-ap.add_argument('--kv-gate-pow', type=float, default=kv_algo.DEFAULT_GATE_POW,
-                help='For visual_shared: exponent on mean(sigmoid(q_gate)) query weight. Default 0.0 (off).')
-ap.add_argument('--kv-vnorm-pow', type=float, default=kv_algo.DEFAULT_VNORM_POW,
-                help='For visual_shared: exponent on leaving-token ||V||_2 weight. Default 0.0 (off).')
-ap.add_argument('--kv-snorm-pow', type=float, default=kv_algo.DEFAULT_SNORM_POW,
-                help='For visual_shared: exponent on soft recent-window attention renormalization (e.g. 0.5 for gvn_sn05). Default 0.0 (off).')
-ap.add_argument('--kv-delim-only', action='store_true',
-                help='For visual_shared: suppress only <|vision_start|>/<|vision_end|> delimiters while preserving <t.2 seconds> timestamps.')
-ap.add_argument('--kv-asym-l3', action='store_true',
-                help='For visual_shared: clean L3 via deep-layer consensus while keeping deeper store layers independent per-head for high visual union.')
-ap.add_argument('--kv-kf-skel', type=float, default=kv_algo.DEFAULT_KF_SKEL,
-                help='For visual_shared: reserve this fraction of store slots for causal Timestamped Keyframe Skeleton (e.g. 0.15). Default 0.0 (off).')
-ap.add_argument('--kv-kf-vis', type=int, default=kv_algo.DEFAULT_KF_VIS,
-                help='For visual_shared with --kv-kf-skel: spatially-strided visual patches protected per skeleton keyframe. Default 16.')
-ap.add_argument('--mcq-cal-log', action='store_true',
-                help='Optional inference-side MCQ calibration logging (orthogonal to KV retention): record per-question neutral-option prior logits (q_cal_na/opt/emp) without altering raw logits.')
-ap.add_argument('--kv-smoke-all', action='store_true', help='With --smoke, run base plus all kv methods in one process.')
-args = ap.parse_args()
-KV_GATE_POW = 1.0 if args.kv_gate_vnorm and args.kv_gate_pow == 0.0 else float(args.kv_gate_pow)
-KV_VNORM_POW = 1.0 if args.kv_gate_vnorm and args.kv_vnorm_pow == 0.0 else float(args.kv_vnorm_pow)
-KV_SNORM_POW = float(args.kv_snorm_pow)
-if KV_GATE_POW < 0 or KV_VNORM_POW < 0 or KV_SNORM_POW < 0:
-    raise SystemExit('kv-gate-pow / kv-vnorm-pow / kv-snorm-pow must be >= 0')
-if args.kv_smoke_all and not args.smoke:
-    raise SystemExit('--kv-smoke-all requires --smoke N')
-if args.kv_smoke_all and args.kv_algo != 'base':
-    raise SystemExit('--kv-smoke-all cannot be combined with a single --kv-algo')
-sys.argv = [sys.argv[0]]
 from m104lib import *
-from memc3 import _rope as _KV_ROPE
-import m100lib, inspect
-OD = args.outdir if os.path.isabs(args.outdir) else f'{B}/{args.outdir}'; os.makedirs(OD, exist_ok=True)
-REUSE = args.reuse_baselines.strip()
-if REUSE and not os.path.isabs(REUSE):
-    REUSE = f'{B}/{REUSE}'
-if REUSE and not os.path.isdir(REUSE):
-    raise SystemExit(f'--reuse-baselines is not a directory: {REUSE}')
-KV_ALGO = args.kv_algo
-KV_SMOKE_ALL = bool(args.kv_smoke_all)
-GPU = torch.cuda.get_device_name(0); JOB = os.environ.get('SLURM_JOB_ID', ''); NODE = os.environ.get('SLURMD_NODENAME', '')
+import m100lib, m90lib
+OD = f'{B}/{args.outdir}'; os.makedirs(OD, exist_ok=True); GPU = torch.cuda.get_device_name(0); JOB = os.environ.get('SLURM_JOB_ID', ''); NODE = os.environ.get('SLURMD_NODENAME', '')
 VALL = sorted({QALL[i]['video_rel'] for i in QALL}); SIDX = json.load(open(f'{B}/r47_seed_index.json'))
 need = {v: max(nvis(QALL[i]['realtime']) for i in QALL if QALL[i]['video_rel'] == v) for v in VALL}
 order = sorted(VALL, key=lambda v: (-need[v], v)); load_ = [0] * args.nparts; assign = [[] for _ in range(args.nparts)]
-for v in order:
-    j = int(np.argmin(load_)); assign[j].append(v); load_[j] += need[v]
-# Load-balance is longest-first greedy; process shortest-first within each part.
-for j in range(args.nparts):
-    assign[j].sort(key=lambda v: (need[v], v))
-if args.videos.strip():
-    want = [x.strip() for x in args.videos.split(',') if x.strip()]
-    unknown = [x for x in want if x not in set(VALL)]
-    if unknown:
-        raise SystemExit(f'--videos not in LVBench set: {unknown}')
-    vids = want
-else:
-    vids = [sorted(VALL, key=lambda v: need[v])[0]] if args.smoke else assign[args.part]
+for v in order: j = int(np.argmin(load_)); assign[j].append(v); load_[j] += need[v]
+vids = [sorted(VALL, key=lambda v: need[v])[0]] if args.smoke else assign[args.part]
 qof = lambda v: sorted(i for i in QALL if QALL[i]['video_rel'] == v)
-FBASE = list(m100lib.FACL)
-KV_FACL = kv_algo.parse_facl(args.kv_facl, len(FBASE), sum(FBASE)) if args.kv_facl.strip() else None
-if KV_SMOKE_ALL:
-    VARS = [('base', 'score')] + [(name, 'score') for name in kv_algo.ALGOS]
-else:
-    VARS = [('Bsub', 'score')] if REUSE else [('base', 'score'), ('Brand', 'rand'), ('Brec', 'recent'), ('Bsub', 'score')]
-_src = kv_algo.patch_stream_source(inspect.getsource(m100lib.stream100))
-if KV_ALGO != 'base' or KV_SMOKE_ALL:
-    _src = kv_algo.patch_stream_kv(_src)
-m100lib.RETS = kv_algo.RETS; m100lib.RETSC = kv_algo.RETSC
-exec(_src, m100lib.__dict__); stream157 = m100lib.stream157
-assert kv_algo.RETS['mode'] == 'score'
+NL = len(FULL); FBASE = list(m100lib.FACL)
+VARS = [('base', FBASE, 'score'), ('Sall', FBASE, 'sharedall')]
+DEC = 2.0 ** (-1.0 / 300)
 def rd(cache, mp, sid): return [round(float(a), 4) for a in qpass(cache, mp, sid, None, None, lens=False, scorer=lscore)[0]]
 def rot(x, k): return dict(x, options=x['options'][k:] + x['options'][:k], gt=(x['gt'] - k) % 4)
-def _eq(a, b):
-    return bool(all(torch.equal(a.layers[li].keys, b.layers[li].keys) and torch.equal(a.layers[li].values, b.layers[li].values) for li in FULL))
-def _same_budget(lay_a, lay_b, algo):
-    if lay_a is None or lay_b is None:
-        return False
-    if algo == 'ada_budget' or (algo == 'visual_shared' and KV_FACL is not None and KV_FACL != FBASE):
-        return sum(lay_a) == sum(lay_b)
-    return list(lay_a) == list(lay_b)
-def _enable_kv(name, ids=None, spans=None):
-    """Hooks on only for the kv method stream; paper / Brand / Brec stay hook-free."""
-    kv_algo.clear_hooks(kv_algo.RETS)
-    use = None
-    if KV_SMOKE_ALL and name in kv_algo.ALGOS:
-        use = name
-    elif (not KV_SMOKE_ALL) and KV_ALGO != 'base' and name == 'Bsub':
-        use = KV_ALGO
-    if use:
-        kv_algo.enable(kv_algo.RETS, use, kv_algo.RETSC, tau=args.kv_merge_tau, cov_frac=args.kv_cov_frac,
-                       ada_lo=args.kv_ada_lo, ada_hi=args.kv_ada_hi,
-                       nonvis_scale=args.kv_nonvis_scale, sink_tokens=args.kv_sink_tokens,
-                       shared_all=(not args.kv_no_shared_all), facl=KV_FACL, ids=ids, vtok=VTOK,
-                       gate_pow=KV_GATE_POW, vnorm_pow=KV_VNORM_POW, snorm_pow=KV_SNORM_POW,
-                       delim_only=bool(args.kv_delim_only), delim_ids=(VSTART, VEND),
-                       asym_l3=bool(args.kv_asym_l3), kf_skel_frac=float(args.kv_kf_skel),
-                       kf_vis=int(args.kv_kf_vis), spans=spans,
-                       lm=lm, rope_fn=_KV_ROPE)
-    return use
-def load_baseline(v):
-    fp = f'{REUSE}/{v}.jsonl'
-    if not os.path.exists(fp):
-        raise SystemExit(f'reuse-baselines missing {fp}')
-    qs_lg, vrow = {}, None
-    for line in open(fp):
-        r = json.loads(line)
-        if r.get('kind') == 'q':
-            qs_lg[r['id']] = r['lg']
-        elif r.get('kind') == 'video':
-            vrow = r
-    if vrow is None:
-        raise SystemExit(f'reuse-baselines has no video row in {fp}')
-    return qs_lg, vrow
+@torch.no_grad()
+def stream150(S, seed, VCc, nsched, nsec, facl, ret):
+    """m100lib.stream100 verbatim (hook/track removed) + ret switch on the score of entries leaving the recent window; returns oscr too."""
+    FACL_ = facl; nstore = sum(1 for f in FACL_ if f > 0); torch.manual_seed(seed)
+    nC = len(S['spans']); P = S['P']; cache = fwd(S, 0, P, None); NKV = cache.layers[FULL[0]].keys.shape[1]; NKVH['n'] = NKV
+    otok = [torch.zeros(NKV, 0, dtype=torch.long, device=DEV) for _ in FULL]; oscr = [torch.zeros(NKV, 0, device=DEV) for _ in FULL]
+    rtok = torch.zeros(0, dtype=torch.long, device=DEV); rchk = torch.zeros(0, dtype=torch.long, device=DEV); ruse = [torch.zeros(NKV, 0, device=DEV) for _ in FULL]
+    st = dict(over_base_max=-10 ** 9, n_evict=0); vc = {f: 0 for f in set(FACL_) if f > 0}
+    pchk = torch.full((S['spans'][-1][1],), -1, dtype=torch.long, device=DEV)
+    for k_, (a_s, b_s) in enumerate(S['spans']): pchk[a_s:b_s] = k_
+    for k in range(nC):
+        a, b = S['spans'][k]; S['VC'][k] = VCc[k].to(DEV); CAP['on'] = True; CAP['H'] = {}
+        cache = fwd(S, a, b, cache, [k]); CAP['on'] = False; S['VC'].pop(k, None); L = b - a
+        nprev = len(rtok)
+        rtok = torch.cat([rtok, torch.arange(a, b, device=DEV)]); rchk = torch.cat([rchk, torch.full((L,), k, dtype=torch.long, device=DEV)])
+        mrec = torch.cat([torch.ones(nprev, dtype=torch.bool, device=DEV), torch.zeros(L, dtype=torch.bool, device=DEV)])
+        H = CAP['H']
+        if ret == 'decay':
+            for j in range(NL): ruse[j] = ruse[j] * DEC; oscr[j] = oscr[j] * DEC
+        for j, li in enumerate(FULL):
+            ruse[j] = torch.cat([ruse[j], torch.zeros(NKV, L, device=DEV)], 1)
+            if FACL_[j] == 0: continue
+            a_ = att_(queries(H, li, S['pos'][:, :, a:b], n=128), cache.layers[li].keys)
+            if nprev:
+                o = P + otok[j].shape[1]; ix = o + mrec.nonzero().squeeze(1)
+                ruse[j][:, mrec] += a_[:, :, ix].sum(1).view(NKV, -1, nprev).sum(1)
+            no_ = otok[j].shape[1]
+            if ret in ('age', 'decay') and no_:   # unfrozen: stored entries keep collecting attention from later chunks
+                oscr[j] = oscr[j] + a_[:, :, P:P + no_].sum(1).view(NKV, -1, no_).sum(1)
+            del a_
+        nf = 0
+        while True:
+            rc = rchk[nf:]; rchunks = torch.unique(rc)
+            if len(rc) <= WN or len(rchunks) <= 1: break
+            kk = int(rchunks.min()); nf += int((rc == kk).sum())
+        lv = rtok[:nf]; nrec = len(rtok) - nf; base = max(0, nsched[k] - P - nrec)
+        for f in vc: vc[f] = min(f * base, vc[f] + nf)
+        ns = int(nsec[k]); carve = (NL * ns + nstore - 1) // nstore; tot = 0
+        if ret == 'rand': newsc = [torch.rand(NKV, nf, device=DEV) for _ in FULL]
+        elif ret == 'recent': newsc = [lv[None].expand(NKV, -1).float() for _ in FULL]
+        else: newsc = [ruse[j][:, :nf] for j in range(NL)]
+        if ret == 'sharedall':   # one ranking for all store units: score summed over store layers and KV heads
+            SJ = [j for j in range(NL) if FACL_[j] > 0]; j0 = SJ[0]
+            for j in SJ: assert otok[j].shape == otok[j0].shape and bool((otok[j] == otok[j0]).all()) and FACL_[j] == FACL_[j0]
+            SALL = sum(torch.cat([oscr[j], newsc[j]], 1).sum(0) for j in SJ)
+        for j, li in enumerate(FULL):
+            Lr = cache.layers[li]; no = otok[j].shape[1]; N_ = Lr.keys.shape[2]; assert N_ == P + no + len(rtok)
+            r0 = P + no
+            ctok = torch.cat([otok[j], lv[None].expand(NKV, -1)], 1); ccol = torch.cat([P + torch.arange(no, device=DEV)[None].expand(NKV, -1), (r0 + torch.arange(nf, device=DEV))[None].expand(NKV, -1)], 1)
+            cscr = torch.cat([oscr[j], newsc[j]], 1)
+            f = FACL_[j]; capj = 0 if f == 0 else max(0, min(f * base, vc[f]) - carve); nc_ = ctok.shape[1]
+            if nc_ > capj:
+                if ret == 'age': rank = cscr / (k - pchk[ctok] + 1).clamp(min=1).float()
+                elif ret == 'shared': rank = cscr.sum(0, keepdim=True).expand(NKV, -1)
+                elif ret == 'sharedall': rank = SALL[None].expand(NKV, -1)
+                else: rank = cscr
+                ki = rank.topk(capj, dim=1).indices if capj > 0 else torch.zeros(NKV, 0, dtype=torch.long, device=DEV); st['n_evict'] += 1
+            else: ki = torch.arange(nc_, device=DEV)[None].expand(NKV, -1)
+            ki = ki.gather(1, ctok.gather(1, ki).argsort(1))
+            cols = torch.cat([torch.arange(P, device=DEV)[None].expand(NKV, -1), ccol.gather(1, ki), (r0 + nf + torch.arange(nrec, device=DEV))[None].expand(NKV, -1)], 1)
+            if cols.shape[1] != N_ or not bool((cols == torch.arange(N_, device=DEV)[None]).all()):
+                ix = cols[None, :, :, None]
+                Lr.keys = torch.gather(Lr.keys, 2, ix.expand(-1, -1, -1, Lr.keys.shape[-1])); Lr.values = torch.gather(Lr.values, 2, ix.expand(-1, -1, -1, Lr.values.shape[-1]))
+            otok[j] = ctok.gather(1, ki); oscr[j] = cscr.gather(1, ki); ruse[j] = ruse[j][:, nf:]; tot += Lr.keys.shape[2]
+        rtok = rtok[nf:]; rchk = rchk[nf:]
+        btot = sum(P + len(rtok) + (min(f * base, vc[f]) if f > 0 else 0) for f in FACL_); tot += NL * ns
+        assert tot <= btot, ('budget', k, tot, btot); st['over_base_max'] = max(st['over_base_max'], tot - btot)
+    for j in range(NL): assert bool((otok[j][:, 1:] > otok[j][:, :-1]).all())
+    lay = [dict(P=P, old=int(otok[j].shape[1]), rec=len(rtok)) for j in range(NL)]
+    return cache, lay, st, oscr
+# ---- C: per-head read-time bias on the stored columns of each store layer
+BIAS = {}
+_att90 = m90lib.ALL_ATTENTION_FUNCTIONS[model.config._attn_implementation]
+def attn150(module, query, key, value, attention_mask, **kw):
+    li = getattr(module, 'layer_idx', None)
+    if not (m90lib.TRN['on'] and li in BIAS): return _att90(module, query, key, value, attention_mask, **kw)
+    nq, nk = query.shape[2], key.shape[2]; nc = nk - nq; Hq, Hk = query.shape[1], key.shape[1]; rep = Hq // Hk
+    i = torch.arange(nq, device=query.device)[:, None]; j = torch.arange(nk, device=query.device)[None, :]
+    m = torch.zeros(nq, nk, dtype=torch.float32, device=query.device).masked_fill(j > nc + i, float('-inf'))
+    s0, Bh = BIAS[li]; no = Bh.shape[1]; M = m[None].repeat(Hq, 1, 1); M[:, :, s0:s0 + no] += Bh.float().repeat_interleave(rep, 0)[:, None, :]
+    m90lib.TRN['calls'] += 1; sc_ = kw.get('scaling', getattr(module, 'scaling', None))
+    return m90lib.m78lib._sdpa(module, query, key, value, M.to(query.dtype)[None], dropout=0.0, scaling=sc_, is_causal=False)
+m90lib.ALL_ATTENTION_FUNCTIONS[model.config._attn_implementation] = attn150
+def set_bias(lay, oscr, zero=False):
+    BIAS.clear()
+    for j, li in enumerate(FULL):
+        if lay[j]['old'] == 0: continue
+        s = oscr[j].float(); b = torch.log(s + 1e-6); b = b - b.mean(1, keepdim=True)
+        BIAS[li] = (lay[j]['P'], torch.zeros_like(b) if zero else b)
+with torch.no_grad(): cq = lm(input_ids=pq[None], position_ids=torch.arange(len(pq), device=DEV).view(1, 1, -1).expand(3, 1, -1), use_cache=True).past_key_values
 FIRST = [True]
 def one(v):
-    t0 = time.time(); V = Vid(v, all_frames=True); assert V.nC == need[v]; Bc = build_inp(V.arr, list(range(V.nC)), V.nC)
-    V.arr = None
+    t0 = time.time(); V = Vid(v, all_frames=True); assert V.nC == need[v]; Bc = build_inp(V.arr, list(range(V.nC)), V.nC); V.arr = None
     S = build_gpu(Bc); S['ks'] = Bc['ks']; nC = len(S['spans']); P = S['P']; mp = maxpos(S, nC - 1); tim = {'prep': 0.0}; VCc = vision_all(S); tim['prep'] = round(time.time() - t0, 1)
-    qs = qof(v)[:args.smoke] if args.smoke else qof(v); LG = {i: {} for i in qs}; QCAL = {i: {} for i in qs}; mbud_use = int(args.mbud) if args.mbud > 0 else MBUD; SM = {'segments': 0, 'mbud': mbud_use, 'kv_algo': KV_ALGO if not KV_SMOKE_ALL else 'all', 'kv_nonvis_scale': args.kv_nonvis_scale, 'kv_sink_tokens': args.kv_sink_tokens, 'kv_shared_all': (not args.kv_no_shared_all) and (not args.kv_asym_l3), 'kv_delim_only': bool(args.kv_delim_only), 'kv_asym_l3': bool(args.kv_asym_l3), 'kv_kf_skel': float(args.kv_kf_skel), 'kv_kf_vis': int(args.kv_kf_vis), 'kv_facl': KV_FACL, 'kv_gate_pow': KV_GATE_POW, 'kv_vnorm_pow': KV_VNORM_POW, 'kv_snorm_pow': KV_SNORM_POW, 'mcq_cal_log': bool(args.mcq_cal_log)}; LAY = {}; OVR = {}; KVSTAT = {}
-    if REUSE:
-        SM['reused_baselines'] = REUSE
-        base_lg, base_v = load_baseline(v)
-        if int(base_v.get('nC', -1)) != int(nC):
-            raise SystemExit(f'reuse-baselines nC mismatch for {v}: {base_v.get("nC")} vs {nC}')
-        for i in qs:
-            if i not in base_lg:
-                raise SystemExit(f'reuse-baselines missing question {i} in {v}')
-            for name in ('base', 'Brand', 'Brec'):
-                for k in range(4):
-                    key = f'{name}@o{k}'
-                    if key not in base_lg[i]:
-                        raise SystemExit(f'reuse-baselines missing {key} for {v} q {i}')
-                    LG[i][key] = base_lg[i][key]
-        opl = base_v.get('old_per_layer') or {}
-        for name in ('base', 'Brand', 'Brec'):
-            if name not in opl:
-                raise SystemExit(f'reuse-baselines missing old_per_layer.{name} for {v}')
-            LAY[name] = opl[name]
-            tim[f'stream_{name}'] = 0.0
-        ovr0 = (base_v.get('smoke') or {}).get('over_base_max') or {}
-        for name in ('base', 'Brand', 'Brec'):
-            OVR[name] = ovr0.get(name, 0)
+    qs = qof(v)[:args.smoke] if args.smoke else qof(v); LG = {i: {} for i in qs}; SM = {}; LAY = {}
     SID = {(i, k): suffix(rot(QALL[i], k), post_q) for i in qs for k in range(4)}
-    QCAL_SID = ({i: {nm: suffix(dict(question=QALL[i]['question'], options=[opt] * 4), post_q)
-                     for nm, opt in (('na', 'N/A'), ('opt', 'Option'), ('emp', ''))}
-                 for i in qs} if args.mcq_cal_log else {})
-    nsched = [min(mbud_use, S['spans'][k_][1]) for k_ in range(nC)]; nsec = [0] * nC
+    nsched = [min(MBUD, S['spans'][k_][1]) for k_ in range(nC)]; nsec = [0] * nC
     with torch.no_grad():
-        for name, mode in VARS:
-            kv_algo.RETS.update(mode=mode)
-            used = _enable_kv(name, ids=S['ids'], spans=S['spans'])
-            t1 = time.time(); cache, lay, st = stream157(S, int(SIDX[v]), VCc, nsched, nsec, facl=FBASE)
-            tim[f'stream_{name}'] = round(time.time() - t1, 1); LAY[name] = [d['old'] for d in lay]; OVR[name] = st['over_base_max']
-            if used:
-                KVSTAT[name] = dict(kv_algo.RETS.get('kv_stats') or {})
-                KVSTAT[name]['kv_algo'] = used
+        for i in qs:
+            for k in range(4): LG[i][f'Q@o{k}'] = rd(cq, len(pq) - 1, SID[(i, k)])
+        for name, facl, ret in VARS:
+            t1 = time.time(); cache, lay, st, oscr = stream150(S, int(SIDX[v]), VCc, nsched, nsec, facl, ret); tim[f'stream_{name}'] = round(time.time() - t1, 1); LAY[name] = [d['old'] for d in lay]
             if FIRST[0] and name == 'base':
-                ref, _, _ = stream100(S, int(SIDX[v]), VCc, nsched, nsec, facl=FBASE)
-                SM['score_eq_stream100'] = _eq(cache, ref); del ref; torch.cuda.empty_cache()
+                ref, lay0, st0 = stream100(S, int(SIDX[v]), VCc, nsched, nsec)
+                SM['stream150_base_eq_stream100'] = bool(all(torch.equal(cache.layers[li].keys, ref.layers[li].keys) and torch.equal(cache.layers[li].values, ref.layers[li].values) for li in FULL)); del ref
             for i in qs:
                 for k in range(4): LG[i][f'{name}@o{k}'] = rd(cache, mp, SID[(i, k)])
-                if args.mcq_cal_log and name in ('base', 'Bsub'):
-                    QCAL[i][name] = {nm: rd(cache, mp, QCAL_SID[i][nm]) for nm in ('na', 'opt', 'emp')}
-            del cache; torch.cuda.empty_cache()
-        if KV_SMOKE_ALL:
-            SM['same_store_size'] = bool('base' in LAY and all(_same_budget(LAY[n], LAY['base'], n) for n in kv_algo.ALGOS))
-        else:
-            if 'base' in LAY and 'Bsub' in LAY:
-                SM['same_store_size'] = _same_budget(LAY['Bsub'], LAY['base'], KV_ALGO)
-                if KV_ALGO == 'base' and 'Brand' in LAY and 'Brec' in LAY:
-                    SM['same_store_size'] = bool(SM['same_store_size'] and LAY['Brand'] == LAY['base'] and LAY['Brec'] == LAY['base'])
-            else:
-                sizes = [LAY[n] for n in ('base', 'Brand', 'Brec', 'Bsub') if n in LAY]
-                SM['same_store_size'] = bool(len(sizes) >= 2 and all(s == sizes[0] for s in sizes))
-        SM['over_base_max'] = OVR
-        SM['old_sum'] = {n: sum(v) for n, v in LAY.items()}
-        SM['kv_stats'] = KVSTAT
-        if FIRST[0]:
-            if REUSE:
-                SM['pass'] = bool(SM['same_store_size'] and OVR.get('Bsub', 0) <= 0)
-            else:
-                SM['pass'] = bool(SM.get('score_eq_stream100') and SM['same_store_size'] and all(x <= 0 for x in OVR.values()))
-            print('CHECK', json.dumps(SM, default=str), flush=True); FIRST[0] = False
-    rows = []
-    for i in qs:
-        rw = dict(kind='q', id=i, video=v, task=QALL[i]['task'], gt=QALL[i]['gt'], nC=nC, lg=LG[i])
-        if args.mcq_cal_log and QCAL[i]:
-            rw['q_cal'] = QCAL[i]
-            pri = QCAL[i].get('Bsub') or QCAL[i].get('base')
-            if pri:
-                rw['q_cal_na'], rw['q_cal_opt'], rw['q_cal_emp'] = pri['na'], pri['opt'], pri['emp']
-        rows.append(rw)
-    vrow = dict(kind='video', video=v, nC=nC, P=P, mp=mp, sec=tim, old_per_layer=LAY, smoke=SM, kv_algo=SM['kv_algo'], kv_stats=KVSTAT, gb_peak=round(torch.cuda.max_memory_allocated() / 1e9, 1), gpu=GPU, job=JOB, node=NODE, total=round(time.time() - t0, 1))
+            if name == 'base':
+                if FIRST[0]:
+                    set_bias(lay, oscr, zero=True); eq = sum(int(rd(cache, mp, SID[(i, 0)]) == LG[i]['base@o0']) for i in qs); BIAS.clear(); SM['C_zero_bias_eq_base'] = f'{eq}/{len(qs)}'
+            if False:   # masked reads, off here
+                for tag, lis in (('A1mF', FULL[:NL // 2]), ('A1mB', FULL[NL // 2:])):
+                    BIAS.clear()
+                    for j, li in enumerate(FULL):
+                        if li in lis and lay[j]['old'] > 0: BIAS[li] = (lay[j]['P'], torch.full((NKVH['n'], lay[j]['old']), float('-inf'), device=DEV))
+                    try:
+                        for i in qs:
+                            for k in range(4): LG[i][f'{tag}@o{k}'] = rd(cache, mp, SID[(i, k)])
+                    finally: BIAS.clear()
+            del cache, oscr; torch.cuda.empty_cache()
+        if FIRST[0]: SM['pass'] = bool(SM['stream150_base_eq_stream100'] and SM['C_zero_bias_eq_base'] == f'{len(qs)}/{len(qs)}'); print('CHECK', json.dumps(SM), flush=True); FIRST[0] = False
+    rows = [dict(kind='q', id=i, video=v, task=QALL[i]['task'], gt=QALL[i]['gt'], nC=nC, lg=LG[i]) for i in qs]
+    vrow = dict(kind='video', video=v, nC=nC, P=P, mp=mp, sec=tim, old_per_layer=LAY, smoke=SM, gb_peak=round(torch.cuda.max_memory_allocated() / 1e9, 1), gpu=GPU, job=JOB, node=NODE, total=round(time.time() - t0, 1))
     with open(f'{OD}/{v}.jsonl.tmp', 'w') as fo:
-        for r_ in rows + [vrow]: fo.write(json.dumps(r_, default=str) + '\n')
+        for r_ in rows + [vrow]: fo.write(json.dumps(r_) + '\n')
     os.replace(f'{OD}/{v}.jsonl.tmp', f'{OD}/{v}.jsonl')
-    names = [n for n, _ in VARS]
-    if REUSE:
-        for n in ('base', 'Brand', 'Brec'):
-            if n not in names:
-                names = [n] + names if n == 'base' else names + [n]
-        if 'Bsub' not in names:
-            names.append('Bsub')
-    print(v, 'chunks', nC, 'q', len(qs), 'sec', tim, 'total', round(time.time() - t0, 1), 'right_o0', {n: sum(int(np.argmax(r['lg'][n + '@o0'])) == r['gt'] for r in rows) for n in names if all((n + '@o0') in r['lg'] for r in rows)}, 'kv', {k: {kk: vv for kk, vv in d.items() if kk in ('algo', 'n_merged', 'n_prepare', 'last_caps')} for k, d in KVSTAT.items()}, flush=True)
+    print(v, 'chunks', nC, 'q', len(qs), 'sec', tim, 'total', round(time.time() - t0, 1), 'right_o0', {n: sum(int(np.argmax(r['lg'][n + '@o0'])) == r['gt'] for r in rows) for n in ['Q'] + [x[0] for x in VARS]}, flush=True)
     del S; torch.cuda.empty_cache(); torch.cuda.reset_peak_memory_stats()
-print('videos', vids, 'reuse', REUSE or False, 'kv_algo', 'all' if KV_SMOKE_ALL else KV_ALGO, flush=True)
+print('videos', vids, flush=True)
 for v in vids:
     if not os.path.exists(f'{OD}/{v}.jsonl'): one(v)
 print('ALL_DONE157', flush=True); sys.stdout.flush(); os._exit(0)

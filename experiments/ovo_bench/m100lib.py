@@ -1,9 +1,9 @@
-"""ovo-100 shared code: m90lib on any Qwen3.5 size (MEMC_MODEL env picks the checkpoint; memc reads it).
-FACL = per full-attention-layer store factor (env M100_FAC, ':'-separated): 2 = long detail store with twice the per-layer budget,
-1 = per-head store at the normal per-layer budget, 0 = prefix + recent window only. Default = the B1 analogue (first half 2, rest 0).
-stream100 = m90lib.stream90 generalised to any FACL: per layer capacity = max(0, min(f * base, vcnt_f) - carve) with carve =
-NL * ns / (#store layers) (segment entries are carved from the store layers only, equal bytes), and the per-chunk budget check against
-the base stream of the same FACL (sum over layers of P + recent + min(f * base, vcnt_f))."""
+"""Shared code of the method, for any Qwen3.5 size (MEMC_MODEL selects the checkpoint).
+FACL = per full-attention-layer store factor (env M100_FAC, ':'-separated): 2 = long-term store with twice the per-layer budget, 1 = store at the
+normal per-layer budget, 0 = prefix + recent window only. Default = the layout used in the paper (first half 2, second half 0).
+stream100 = the streaming loop: every chunk is encoded once, each token collects the attention it receives from later chunks while it is in the
+recent window, the score is frozen when it leaves, and each (layer, KV head) keeps its top entries. Per-layer capacity is
+min(f * base, tokens seen so far) and the total is checked against the budget after every chunk."""
 import os
 from m90lib import *
 import m90lib
@@ -67,26 +67,4 @@ def stream100(S, seed, VCc, nsched, nsec, hook=None, track=None, facl=None):
     for j in range(NL): assert bool((otok[j][:, 1:] > otok[j][:, :-1]).all())
     lay = [dict(P=P, old=int(otok[j].shape[1]), rec=len(rtok)) for j in range(NL)]
     return cache, lay, st
-class Proj100(nn.Module):
-    """WeMM vector (din) -> 2-layer MLP -> m soft tokens in the Qwen hidden size, rescaled to the visual-token RMS (scale) x learned gain."""
-    def __init__(s, scale, m=8, din=2048, hid=2048, dout=None):
-        super().__init__(); dout = dout or HID; s.m = m; s.dout = dout; s.ln = nn.LayerNorm(din, elementwise_affine=False); s.l1 = nn.Linear(din, hid); s.l2 = nn.Linear(hid, m * dout)
-        s.gain = nn.Parameter(torch.ones(dout)); s.drop = nn.Dropout(0.1); s.scale = scale
-    def forward(s, x):
-        h = s.l2(s.drop(Fn.gelu(s.l1(s.ln(x))))).view(-1, s.m, s.dout)
-        return (h / h.pow(2).mean(-1, keepdim=True).add(1e-6).sqrt() * s.scale * s.gain).to(torch.bfloat16)
-def load_proj100(path):
-    ck = torch.load(path, map_location='cpu'); sc = float(ck.pop('VIS_RMS')); sd = {k: v.float() for k, v in ck.items()}
-    p = Proj100(sc).to(DEV); p.load_state_dict(sd); return p
-def qpass_seq(cache, mp, ids, E=None, BZ=None):
-    """like m90lib.qpass but returns the final-norm hidden states of every token of ids (for teacher-forced description KL)."""
-    st = lin_states(cache); orig = kv_of(cache)
-    if E is not None:
-        set_kv(cache, {li: (torch.cat([orig[li][0], E[li][0]], 2), torch.cat([orig[li][1], E[li][1]], 2)) for li in FULL}); m90lib.TRN['bias'] = dict(BZ)
-    m90lib.TRN['on'] = True; m90lib.TRN['calls'] = 0
-    try:
-        L = len(ids); e = EMB(ids[None]); p = (mp + 1 + torch.arange(L, device=DEV)).view(1, 1, -1).expand(3, 1, -1)
-        out = lm(inputs_embeds=e, position_ids=p, past_key_values=cache, use_cache=True)
-        assert m90lib.TRN['calls'] == NL, m90lib.TRN['calls']; return out.last_hidden_state[0]
-    finally:
-        m90lib.TRN['on'] = False; m90lib.TRN['bias'] = {}; set_kv(cache, orig); set_lin(cache, st)
+# ---- end of stream100

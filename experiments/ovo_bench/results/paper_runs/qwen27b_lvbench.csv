@@ -1,0 +1,1550 @@
+question_id,video,task,correct,First-Impression,Random,Arrival,First-Impression [shift 1],First-Impression [shift 2],First-Impression [shift 3],Random [shift 1],Random [shift 2],Random [shift 3],Arrival [shift 1],Arrival [shift 2],Arrival [shift 3]
+2,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+8,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,entity recognition,B,C,C,B,B,D,B,D,A,D,D,A,D
+9,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,entity recognition,C,B,A,B,C,D,A,D,A,B,A,D,A
+10,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,reasoning,C,C,C,C,C,A,C,C,A,C,C,A,C
+13,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,temporal grounding,C,B,B,B,D,A,B,A,A,B,D,A,B
+15,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,key information retrieval,D,D,B,D,D,D,D,B,A,A,A,A,A
+17,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+19,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,event understanding,D,A,A,A,A,A,A,A,A,A,A,A,A
+20,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,entity recognition,C,B,B,B,B,B,B,B,B,B,B,B,B
+21,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+22,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,event understanding,C,C,C,C,D,D,C,D,D,D,D,D,C
+23,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,event understanding,A,C,C,C,C,C,C,B,B,C,C,C,C
+25,__VIDEO_DIR__/qAIRFyR6NyQ.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+26,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+28,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,reasoning,B,A,A,A,A,A,A,A,A,A,A,A,A
+35,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,event understanding,B,D,D,C,B,D,D,D,D,D,D,C,D
+36,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,event understanding,D,B,B,B,B,D,B,D,D,B,D,D,B
+37,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,event understanding,C,A,A,A,A,A,A,A,A,A,A,A,A
+38,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,entity recognition,B,C,A,C,D,C,B,B,A,A,D,C,B
+41,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,event understanding,B,B,B,B,B,B,B,A,B,B,B,B,B
+42,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,temporal grounding,C,D,D,D,D,C,C,D,A,C,D,D,C
+43,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,event understanding,A,D,D,D,D,A,A,D,D,D,D,D,D
+44,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,entity recognition,B,B,B,B,B,B,B,B,A,B,B,B,B
+45,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,entity recognition,A,A,A,A,A,A,B,C,B,B,B,B,B
+46,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+47,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,event understanding,B,D,D,D,D,A,D,D,A,D,D,D,D
+50,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,reasoning,D,D,D,D,D,D,A,D,A,A,D,A,A
+51,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,event understanding,A,C,C,C,D,A,C,C,A,C,C,A,C
+52,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,summarization,A,B,D,B,D,A,A,D,A,A,D,A,A
+54,__VIDEO_DIR__/Za2Z_JRxCuk.mp4,event understanding,A,C,C,C,D,D,C,D,D,C,D,D,D
+55,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,key information retrieval,D,D,A,D,C,D,D,C,D,A,D,D,D
+56,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+61,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,summarization,A,A,A,A,C,A,C,B,A,C,C,A,C
+62,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,event understanding,B,B,B,B,A,B,B,A,B,B,A,B,B
+63,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,entity recognition,D,A,A,A,D,A,B,D,A,B,A,A,B
+65,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,reasoning,A,D,D,B,D,D,B,D,D,D,D,D,B
+67,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,entity recognition,C,A,A,A,A,A,A,A,A,A,A,A,A
+68,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+71,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,event understanding,D,C,A,D,D,C,C,C,C,D,D,C,D
+72,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,event understanding,C,A,A,A,A,A,A,A,A,A,A,A,A
+73,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,reasoning,A,C,C,C,C,C,A,C,C,A,C,C,A
+75,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,entity recognition,A,B,B,A,A,A,A,A,A,A,A,A,A
+78,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,reasoning,D,D,D,D,D,D,D,D,D,D,D,D,D
+79,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,event understanding,D,B,B,B,D,D,B,D,D,D,D,D,B
+80,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+82,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,event understanding,A,B,B,B,B,A,A,B,A,A,A,A,A
+83,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,entity recognition,D,C,C,C,C,C,C,C,D,C,C,C,C
+84,__VIDEO_DIR__/Cm73ma6Ibcs.mp4,event understanding,D,C,A,C,D,C,D,D,C,D,D,C,D
+113,__VIDEO_DIR__/q01CUy_gwdU.mp4,event understanding,D,B,A,B,D,A,D,A,A,A,D,A,A
+115,__VIDEO_DIR__/q01CUy_gwdU.mp4,summarization,D,A,A,A,C,D,A,A,D,D,C,D,D
+117,__VIDEO_DIR__/q01CUy_gwdU.mp4,event understanding,C,B,B,C,B,B,B,B,B,B,B,B,B
+120,__VIDEO_DIR__/q01CUy_gwdU.mp4,event understanding,A,C,C,C,C,A,A,C,A,A,C,A,A
+121,__VIDEO_DIR__/q01CUy_gwdU.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+123,__VIDEO_DIR__/q01CUy_gwdU.mp4,event understanding,C,D,D,D,D,C,D,D,C,D,D,C,D
+125,__VIDEO_DIR__/q01CUy_gwdU.mp4,entity recognition,A,A,A,A,A,A,A,C,A,A,A,A,A
+126,__VIDEO_DIR__/q01CUy_gwdU.mp4,entity recognition,C,B,B,B,D,D,B,B,B,B,D,D,B
+127,__VIDEO_DIR__/q01CUy_gwdU.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+128,__VIDEO_DIR__/q01CUy_gwdU.mp4,entity recognition,A,C,C,C,C,B,C,C,B,C,C,B,C
+130,__VIDEO_DIR__/q01CUy_gwdU.mp4,event understanding,C,B,C,C,C,C,B,C,C,B,C,C,B
+132,__VIDEO_DIR__/q01CUy_gwdU.mp4,event understanding,B,B,B,B,B,D,B,B,D,B,B,D,B
+133,__VIDEO_DIR__/q01CUy_gwdU.mp4,summarization,B,A,A,A,A,A,A,A,A,A,A,A,A
+134,__VIDEO_DIR__/q01CUy_gwdU.mp4,event understanding,A,A,D,D,A,A,A,A,A,A,A,A,A
+135,__VIDEO_DIR__/q01CUy_gwdU.mp4,temporal grounding,A,C,C,C,C,C,C,C,C,C,C,C,C
+136,__VIDEO_DIR__/q01CUy_gwdU.mp4,event understanding,C,A,A,A,B,B,B,B,B,B,B,B,B
+137,__VIDEO_DIR__/q01CUy_gwdU.mp4,event understanding,C,C,C,C,C,D,D,D,D,D,D,D,D
+200,__VIDEO_DIR__/28CIeC8cZks.mp4,entity recognition,C,C,A,A,C,C,B,A,A,A,A,A,A
+201,__VIDEO_DIR__/28CIeC8cZks.mp4,reasoning,A,C,A,A,A,A,A,A,A,A,A,A,A
+202,__VIDEO_DIR__/28CIeC8cZks.mp4,entity recognition,A,A,A,C,D,A,A,D,C,A,D,A,B
+203,__VIDEO_DIR__/28CIeC8cZks.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+208,__VIDEO_DIR__/28CIeC8cZks.mp4,entity recognition,A,A,A,A,D,A,A,D,A,A,D,A,A
+210,__VIDEO_DIR__/28CIeC8cZks.mp4,entity recognition,B,B,B,B,B,B,B,B,D,B,B,B,B
+213,__VIDEO_DIR__/28CIeC8cZks.mp4,temporal grounding,D,D,D,D,D,D,D,D,D,D,D,D,D
+214,__VIDEO_DIR__/28CIeC8cZks.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+218,__VIDEO_DIR__/28CIeC8cZks.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+219,__VIDEO_DIR__/28CIeC8cZks.mp4,temporal grounding,A,A,A,A,A,A,A,A,A,A,A,A,A
+221,__VIDEO_DIR__/28CIeC8cZks.mp4,event understanding,D,A,A,A,D,A,A,D,D,A,D,A,A
+223,__VIDEO_DIR__/28CIeC8cZks.mp4,event understanding,C,C,D,C,D,C,A,D,D,C,D,D,C
+250,__VIDEO_DIR__/TJR1oYDDTwg.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,C,B,B
+251,__VIDEO_DIR__/TJR1oYDDTwg.mp4,entity recognition,C,A,A,A,A,A,B,A,A,A,A,A,A
+252,__VIDEO_DIR__/TJR1oYDDTwg.mp4,entity recognition,C,A,B,A,A,D,A,A,D,D,A,A,A
+253,__VIDEO_DIR__/TJR1oYDDTwg.mp4,event understanding,A,D,D,D,D,D,D,D,D,D,D,D,D
+254,__VIDEO_DIR__/TJR1oYDDTwg.mp4,entity recognition,C,C,C,C,C,C,A,C,C,D,C,C,D
+255,__VIDEO_DIR__/TJR1oYDDTwg.mp4,reasoning,C,C,C,C,C,B,C,C,B,C,C,B,C
+257,__VIDEO_DIR__/TJR1oYDDTwg.mp4,entity recognition,A,C,D,C,C,C,D,D,C,D,D,D,D
+258,__VIDEO_DIR__/TJR1oYDDTwg.mp4,entity recognition,A,A,C,A,A,A,B,D,A,A,A,A,A
+259,__VIDEO_DIR__/TJR1oYDDTwg.mp4,entity recognition,D,D,D,D,D,A,D,D,A,D,D,A,D
+264,__VIDEO_DIR__/TJR1oYDDTwg.mp4,event understanding,D,A,A,A,A,A,A,A,A,A,A,A,A
+266,__VIDEO_DIR__/TJR1oYDDTwg.mp4,entity recognition,B,C,C,C,C,D,C,D,D,B,C,B,C
+267,__VIDEO_DIR__/TJR1oYDDTwg.mp4,entity recognition,B,D,D,D,D,B,B,D,B,A,B,B,B
+268,__VIDEO_DIR__/TJR1oYDDTwg.mp4,event understanding,C,B,B,B,B,B,B,B,B,B,B,B,B
+273,__VIDEO_DIR__/TJR1oYDDTwg.mp4,entity recognition,D,B,D,B,B,D,B,D,D,B,D,D,B
+274,__VIDEO_DIR__/TJR1oYDDTwg.mp4,entity recognition,D,C,C,C,C,C,C,C,C,C,C,C,C
+277,__VIDEO_DIR__/TJR1oYDDTwg.mp4,event understanding,D,B,B,B,D,D,D,D,D,D,D,D,D
+278,__VIDEO_DIR__/TJR1oYDDTwg.mp4,reasoning,B,B,B,B,B,B,B,B,B,B,B,B,B
+279,__VIDEO_DIR__/TJR1oYDDTwg.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+281,__VIDEO_DIR__/qYMnM5blZIE.mp4,event understanding,C,C,A,C,C,C,C,C,C,D,C,B,D
+282,__VIDEO_DIR__/qYMnM5blZIE.mp4,entity recognition,C,B,B,B,A,A,A,A,A,A,A,A,A
+284,__VIDEO_DIR__/qYMnM5blZIE.mp4,event understanding,A,B,B,D,D,B,B,D,B,B,D,B,B
+285,__VIDEO_DIR__/qYMnM5blZIE.mp4,key information retrieval,A,C,C,C,A,A,A,A,A,A,A,A,C
+286,__VIDEO_DIR__/qYMnM5blZIE.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+287,__VIDEO_DIR__/qYMnM5blZIE.mp4,event understanding,B,D,D,D,D,D,D,D,D,D,D,D,D
+288,__VIDEO_DIR__/qYMnM5blZIE.mp4,entity recognition,D,B,B,B,D,D,B,D,A,B,D,A,B
+292,__VIDEO_DIR__/qYMnM5blZIE.mp4,event understanding,D,C,D,C,D,A,C,D,A,A,D,A,C
+294,__VIDEO_DIR__/qYMnM5blZIE.mp4,summarization,C,B,B,B,B,B,B,B,B,B,B,B,B
+296,__VIDEO_DIR__/qYMnM5blZIE.mp4,reasoning,D,A,A,A,D,A,B,D,A,B,D,A,B
+297,__VIDEO_DIR__/qYMnM5blZIE.mp4,event understanding,D,A,A,B,A,A,A,A,A,A,A,A,A
+301,__VIDEO_DIR__/qYMnM5blZIE.mp4,event understanding,C,C,C,C,C,C,D,C,C,D,C,A,D
+302,__VIDEO_DIR__/qYMnM5blZIE.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+303,__VIDEO_DIR__/qYMnM5blZIE.mp4,entity recognition,C,D,B,D,D,D,D,D,D,D,D,D,C
+304,__VIDEO_DIR__/qYMnM5blZIE.mp4,event understanding,D,C,C,C,C,D,C,C,D,C,C,D,C
+305,__VIDEO_DIR__/qYMnM5blZIE.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+307,__VIDEO_DIR__/qYMnM5blZIE.mp4,entity recognition,C,D,D,D,D,D,A,D,D,B,D,D,A
+308,__VIDEO_DIR__/qYMnM5blZIE.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+341,__VIDEO_DIR__/gXnhqF0TqqI.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+343,__VIDEO_DIR__/gXnhqF0TqqI.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+344,__VIDEO_DIR__/gXnhqF0TqqI.mp4,reasoning,A,B,B,B,B,B,B,B,B,B,A,A,B
+346,__VIDEO_DIR__/gXnhqF0TqqI.mp4,entity recognition,B,A,C,C,A,A,A,B,A,B,C,A,B
+349,__VIDEO_DIR__/gXnhqF0TqqI.mp4,event understanding,D,B,B,B,B,D,B,B,D,B,B,D,B
+353,__VIDEO_DIR__/gXnhqF0TqqI.mp4,event understanding,B,C,C,C,A,A,B,A,B,B,A,A,B
+354,__VIDEO_DIR__/gXnhqF0TqqI.mp4,event understanding,D,C,D,D,C,A,A,C,A,A,C,A,A
+357,__VIDEO_DIR__/gXnhqF0TqqI.mp4,event understanding,A,A,B,B,B,A,A,B,A,B,B,A,B
+359,__VIDEO_DIR__/gXnhqF0TqqI.mp4,event understanding,D,B,B,B,D,B,B,B,B,B,B,B,B
+362,__VIDEO_DIR__/gXnhqF0TqqI.mp4,event understanding,A,D,D,A,A,A,A,A,A,A,A,A,A
+363,__VIDEO_DIR__/gXnhqF0TqqI.mp4,event understanding,B,D,D,D,D,D,B,D,D,B,D,D,B
+369,__VIDEO_DIR__/gXnhqF0TqqI.mp4,event understanding,C,C,C,C,D,A,D,D,A,B,D,A,D
+398,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,entity recognition,B,C,C,C,D,D,D,D,D,B,D,D,B
+399,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,reasoning,D,A,A,A,A,A,A,A,A,A,A,A,A
+401,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,key information retrieval,A,C,C,C,D,C,C,D,C,C,D,C,C
+402,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,event understanding,D,B,C,B,A,A,A,C,C,B,A,A,B
+403,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,event understanding,D,B,C,C,C,A,D,C,A,A,C,A,D
+407,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,reasoning,B,D,D,D,D,D,B,D,D,B,D,D,B
+410,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,reasoning,B,B,B,B,B,A,B,B,A,B,B,A,B
+412,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,event understanding,D,C,C,C,C,B,B,C,B,B,C,B,B
+414,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,summarization,D,A,A,A,B,D,D,B,C,D,B,D,D
+416,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+417,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,entity recognition,D,C,C,C,C,D,A,C,D,C,C,D,A
+419,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,entity recognition,D,B,D,B,D,B,B,D,B,B,D,B,B
+421,__VIDEO_DIR__/HfEVEGf1A8Q.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+477,__VIDEO_DIR__/SRq0weUKskM.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+478,__VIDEO_DIR__/SRq0weUKskM.mp4,reasoning,B,B,B,B,B,B,B,B,B,B,B,B,B
+479,__VIDEO_DIR__/SRq0weUKskM.mp4,entity recognition,B,B,B,B,B,B,B,C,B,B,B,B,B
+480,__VIDEO_DIR__/SRq0weUKskM.mp4,entity recognition,A,C,A,C,A,A,A,A,A,A,A,A,A
+484,__VIDEO_DIR__/SRq0weUKskM.mp4,entity recognition,B,B,B,B,B,B,B,B,D,B,B,B,B
+487,__VIDEO_DIR__/SRq0weUKskM.mp4,entity recognition,B,A,C,C,D,D,D,D,C,D,B,C,D
+488,__VIDEO_DIR__/SRq0weUKskM.mp4,entity recognition,D,B,C,B,B,C,B,B,C,C,B,C,B
+490,__VIDEO_DIR__/SRq0weUKskM.mp4,event understanding,C,A,A,A,A,A,A,A,A,A,A,A,A
+491,__VIDEO_DIR__/SRq0weUKskM.mp4,event understanding,D,C,C,C,C,C,C,C,C,C,C,C,C
+493,__VIDEO_DIR__/SRq0weUKskM.mp4,entity recognition,D,A,A,A,D,A,A,D,A,D,D,A,A
+494,__VIDEO_DIR__/SRq0weUKskM.mp4,event understanding,D,A,A,A,A,A,A,A,A,A,A,A,A
+498,__VIDEO_DIR__/SRq0weUKskM.mp4,entity recognition,D,C,B,B,B,B,B,B,B,B,B,B,B
+499,__VIDEO_DIR__/SRq0weUKskM.mp4,entity recognition,C,C,C,C,C,A,A,C,C,A,C,A,A
+503,__VIDEO_DIR__/2sriHX3PbXw.mp4,entity recognition,A,C,C,C,A,A,C,A,A,C,A,A,C
+506,__VIDEO_DIR__/2sriHX3PbXw.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+508,__VIDEO_DIR__/2sriHX3PbXw.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+509,__VIDEO_DIR__/2sriHX3PbXw.mp4,entity recognition,B,C,C,C,C,C,C,C,C,B,C,C,C
+510,__VIDEO_DIR__/2sriHX3PbXw.mp4,entity recognition,B,B,B,B,B,C,B,B,B,B,B,B,B
+511,__VIDEO_DIR__/2sriHX3PbXw.mp4,event understanding,C,B,C,B,B,B,B,B,B,B,B,B,B
+513,__VIDEO_DIR__/2sriHX3PbXw.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+514,__VIDEO_DIR__/2sriHX3PbXw.mp4,entity recognition,A,A,A,A,A,C,C,A,C,C,A,C,C
+516,__VIDEO_DIR__/2sriHX3PbXw.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+517,__VIDEO_DIR__/2sriHX3PbXw.mp4,entity recognition,A,B,B,B,B,B,A,A,A,A,D,A,A
+522,__VIDEO_DIR__/2sriHX3PbXw.mp4,entity recognition,A,D,C,D,D,D,A,A,A,A,A,D,A
+527,__VIDEO_DIR__/2sriHX3PbXw.mp4,entity recognition,B,D,D,D,B,B,D,B,B,D,B,B,D
+528,__VIDEO_DIR__/2sriHX3PbXw.mp4,event understanding,B,C,C,B,C,C,A,C,C,B,C,C,B
+529,__VIDEO_DIR__/2sriHX3PbXw.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+531,__VIDEO_DIR__/2sriHX3PbXw.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+532,__VIDEO_DIR__/2sriHX3PbXw.mp4,entity recognition,C,D,D,D,A,A,A,D,D,D,D,A,A
+534,__VIDEO_DIR__/81SbCR6p3Z0.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+538,__VIDEO_DIR__/81SbCR6p3Z0.mp4,event understanding,C,C,C,C,C,D,C,C,C,C,C,C,C
+539,__VIDEO_DIR__/81SbCR6p3Z0.mp4,entity recognition,C,A,A,A,A,A,A,A,A,A,A,A,A
+540,__VIDEO_DIR__/81SbCR6p3Z0.mp4,entity recognition,A,B,C,C,B,C,B,B,C,C,C,C,C
+542,__VIDEO_DIR__/81SbCR6p3Z0.mp4,reasoning,A,C,C,C,A,A,A,A,A,A,A,A,A
+543,__VIDEO_DIR__/81SbCR6p3Z0.mp4,event understanding,B,C,C,C,C,C,C,C,C,C,C,C,C
+546,__VIDEO_DIR__/81SbCR6p3Z0.mp4,event understanding,B,C,C,C,C,A,C,C,A,C,C,A,C
+550,__VIDEO_DIR__/81SbCR6p3Z0.mp4,entity recognition,A,D,D,D,A,A,A,A,A,A,A,A,A
+551,__VIDEO_DIR__/81SbCR6p3Z0.mp4,event understanding,B,C,B,B,C,B,C,C,D,C,C,D,C
+552,__VIDEO_DIR__/81SbCR6p3Z0.mp4,reasoning,C,C,C,C,D,D,C,D,B,C,C,D,C
+553,__VIDEO_DIR__/81SbCR6p3Z0.mp4,entity recognition,A,B,C,B,A,A,B,A,A,A,A,A,B
+554,__VIDEO_DIR__/81SbCR6p3Z0.mp4,entity recognition,C,B,B,B,B,B,B,B,B,B,B,B,B
+555,__VIDEO_DIR__/81SbCR6p3Z0.mp4,event understanding,A,A,C,C,A,A,A,D,A,A,A,A,A
+556,__VIDEO_DIR__/81SbCR6p3Z0.mp4,reasoning,D,C,C,C,D,D,D,D,D,D,D,D,D
+560,__VIDEO_DIR__/81SbCR6p3Z0.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+561,__VIDEO_DIR__/81SbCR6p3Z0.mp4,entity recognition,A,A,A,A,B,A,D,B,C,D,B,C,A
+594,__VIDEO_DIR__/S8vPx-u9p_A.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+595,__VIDEO_DIR__/S8vPx-u9p_A.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+596,__VIDEO_DIR__/S8vPx-u9p_A.mp4,entity recognition,B,D,D,A,B,D,B,D,C,D,D,D,B
+598,__VIDEO_DIR__/S8vPx-u9p_A.mp4,event understanding,A,D,A,D,A,A,D,B,A,D,A,A,A
+599,__VIDEO_DIR__/S8vPx-u9p_A.mp4,entity recognition,B,B,B,B,D,B,B,D,B,B,B,B,B
+600,__VIDEO_DIR__/S8vPx-u9p_A.mp4,entity recognition,A,A,B,B,A,A,A,A,A,A,A,A,A
+601,__VIDEO_DIR__/S8vPx-u9p_A.mp4,event understanding,D,D,B,D,D,D,D,D,D,B,D,D,D
+602,__VIDEO_DIR__/S8vPx-u9p_A.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+603,__VIDEO_DIR__/S8vPx-u9p_A.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+604,__VIDEO_DIR__/S8vPx-u9p_A.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+608,__VIDEO_DIR__/S8vPx-u9p_A.mp4,event understanding,C,B,B,B,D,D,B,D,D,B,D,D,B
+609,__VIDEO_DIR__/S8vPx-u9p_A.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+611,__VIDEO_DIR__/S8vPx-u9p_A.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+612,__VIDEO_DIR__/S8vPx-u9p_A.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+614,__VIDEO_DIR__/S8vPx-u9p_A.mp4,entity recognition,D,C,C,C,C,C,B,C,C,B,C,C,B
+616,__VIDEO_DIR__/S8vPx-u9p_A.mp4,entity recognition,C,B,B,B,B,B,B,B,B,B,B,B,B
+617,__VIDEO_DIR__/S8vPx-u9p_A.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,D,A,A
+620,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+623,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,entity recognition,A,B,A,B,A,A,B,A,A,A,A,B,B
+625,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,event understanding,C,B,A,B,C,C,D,C,C,D,C,C,D
+626,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,event understanding,C,C,C,C,C,A,C,A,A,A,D,A,A
+627,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,entity recognition,A,C,C,C,C,A,C,C,C,C,A,A,C
+628,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,reasoning,D,D,D,D,D,D,C,C,C,C,D,D,C
+629,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,entity recognition,D,B,B,B,D,B,B,D,B,B,D,D,B
+633,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,entity recognition,B,C,C,C,C,B,B,B,B,B,C,B,B
+634,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,entity recognition,D,C,C,D,D,B,C,D,B,D,D,D,D
+635,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,temporal grounding,D,A,A,A,D,A,D,D,A,D,D,D,D
+637,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,temporal grounding,D,D,D,D,D,D,D,D,D,D,D,D,D
+638,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,temporal grounding,C,C,C,C,C,D,B,C,D,B,D,D,B
+642,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,event understanding,A,C,D,C,D,D,C,D,D,C,D,D,C
+646,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,entity recognition,A,C,A,A,A,A,A,A,A,A,A,A,A
+648,__VIDEO_DIR__/QgWRyDV9Ozs.mp4,entity recognition,C,A,A,A,A,A,A,A,A,A,A,A,A
+651,__VIDEO_DIR__/_zrgbA3FMVE.mp4,entity recognition,C,C,C,C,C,C,C,C,A,A,C,C,C
+653,__VIDEO_DIR__/_zrgbA3FMVE.mp4,event understanding,C,C,C,C,C,C,B,C,C,C,C,C,C
+654,__VIDEO_DIR__/_zrgbA3FMVE.mp4,entity recognition,A,C,C,C,C,A,A,C,C,C,C,C,C
+657,__VIDEO_DIR__/_zrgbA3FMVE.mp4,event understanding,B,B,B,B,B,D,B,B,D,B,B,D,B
+658,__VIDEO_DIR__/_zrgbA3FMVE.mp4,event understanding,D,A,A,C,B,D,B,B,D,D,D,D,B
+659,__VIDEO_DIR__/_zrgbA3FMVE.mp4,key information retrieval,A,A,A,A,B,A,D,B,C,A,A,A,A
+660,__VIDEO_DIR__/_zrgbA3FMVE.mp4,entity recognition,D,B,B,B,D,B,B,C,B,B,C,B,B
+661,__VIDEO_DIR__/_zrgbA3FMVE.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+663,__VIDEO_DIR__/_zrgbA3FMVE.mp4,event understanding,D,C,C,C,C,A,C,C,C,C,C,D,C
+664,__VIDEO_DIR__/_zrgbA3FMVE.mp4,event understanding,D,A,A,A,B,B,D,D,C,D,B,C,D
+665,__VIDEO_DIR__/_zrgbA3FMVE.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,D,D,D,D
+666,__VIDEO_DIR__/_zrgbA3FMVE.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+667,__VIDEO_DIR__/_zrgbA3FMVE.mp4,event understanding,C,A,A,A,A,A,A,A,A,A,A,A,A
+668,__VIDEO_DIR__/_zrgbA3FMVE.mp4,entity recognition,D,B,B,B,B,C,D,B,B,D,B,B,B
+670,__VIDEO_DIR__/_zrgbA3FMVE.mp4,event understanding,C,B,C,B,D,C,B,B,C,B,B,C,D
+671,__VIDEO_DIR__/_zrgbA3FMVE.mp4,temporal grounding,B,A,A,B,B,A,D,B,A,D,B,C,D
+673,__VIDEO_DIR__/_zrgbA3FMVE.mp4,entity recognition,B,C,C,B,B,C,C,B,C,B,B,C,B
+674,__VIDEO_DIR__/_zrgbA3FMVE.mp4,entity recognition,A,C,C,C,D,C,D,C,C,D,D,C,D
+727,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,D,A,A,A,D,D,D,D,D,D,D,D,D
+728,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,D,B,B,B,B,A,B,D,D,D,B,D,B
+729,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,A,B,B,B,B,D,B,B,B,B,B,B,B
+730,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,B,C,B,C,C,C,D,C,C,D,C,C,D
+734,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,D,B,B,B,D,D,D,D,D,B,D,D,D
+735,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,B,A,A,A,B,A,D,B,A,D,B,A,D
+736,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,A,B,C,C,C,C,D,C,C,C,C,C,C
+737,__VIDEO_DIR__/pXD3txG2bVQ.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+738,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,B,D,D,D,D,D,B,D,D,B,D,B,D
+740,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,A,C,C,C,C,C,B,B,C,B,C,C,B
+743,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+746,__VIDEO_DIR__/pXD3txG2bVQ.mp4,reasoning,C,A,A,A,A,A,C,A,A,C,A,A,C
+747,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,C,C,C,C,C,C,C,D,C,C,C,C,C
+749,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,C,C,C,C,C,C,B,C,C,B,C,C,B
+750,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,D,A,A,A,A,A,A,A,A,A,A,A,A
+751,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,A,B,B,B,A,A,B,A,A,C,A,A,B
+752,__VIDEO_DIR__/pXD3txG2bVQ.mp4,entity recognition,D,C,C,C,C,D,A,C,A,A,C,D,A
+753,__VIDEO_DIR__/pXD3txG2bVQ.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+757,__VIDEO_DIR__/RjDrZkBwzho.mp4,entity recognition,D,C,C,C,C,C,B,B,C,B,C,A,B
+758,__VIDEO_DIR__/RjDrZkBwzho.mp4,event understanding,B,C,C,B,D,D,B,D,D,D,D,B,B
+760,__VIDEO_DIR__/RjDrZkBwzho.mp4,reasoning,A,C,D,C,D,D,D,D,D,D,C,C,C
+764,__VIDEO_DIR__/RjDrZkBwzho.mp4,temporal grounding,A,A,A,A,A,A,C,A,A,C,A,A,C
+766,__VIDEO_DIR__/RjDrZkBwzho.mp4,event understanding,B,A,A,A,A,A,A,A,A,A,A,A,A
+767,__VIDEO_DIR__/RjDrZkBwzho.mp4,entity recognition,C,D,D,D,D,D,D,D,D,D,D,A,A
+769,__VIDEO_DIR__/RjDrZkBwzho.mp4,entity recognition,B,C,C,C,C,C,C,C,C,C,C,C,C
+771,__VIDEO_DIR__/RjDrZkBwzho.mp4,event understanding,D,A,A,A,D,A,D,D,C,D,C,C,D
+772,__VIDEO_DIR__/RjDrZkBwzho.mp4,entity recognition,B,B,B,A,B,B,B,B,B,B,B,B,B
+773,__VIDEO_DIR__/RjDrZkBwzho.mp4,entity recognition,D,C,C,D,D,A,A,C,A,D,C,A,A
+778,__VIDEO_DIR__/RjDrZkBwzho.mp4,entity recognition,B,A,A,A,A,A,A,D,A,A,A,A,A
+779,__VIDEO_DIR__/RjDrZkBwzho.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+780,__VIDEO_DIR__/RjDrZkBwzho.mp4,temporal grounding,A,A,A,A,A,A,A,A,A,A,A,A,A
+783,__VIDEO_DIR__/RjDrZkBwzho.mp4,event understanding,B,B,B,B,D,B,B,B,B,B,D,B,B
+784,__VIDEO_DIR__/RjDrZkBwzho.mp4,entity recognition,C,C,C,A,C,C,C,C,A,C,C,A,C
+786,__VIDEO_DIR__/XNtNNplAwiI.mp4,reasoning,B,B,B,B,D,B,B,C,B,B,D,B,B
+795,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+796,__VIDEO_DIR__/XNtNNplAwiI.mp4,temporal grounding,C,A,B,A,B,C,D,A,C,D,B,C,D
+797,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,D,D,D,D,D,D,D,D,D,B,D,D,D
+799,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,D,D,D,D,B,B,B,B,B,C,B,B,C
+800,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,C,C,C,C,C,A,B,C,A,A,C,A,B
+801,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,D,B,B,B,B,D,D,B,D,D,D,D,D
+802,__VIDEO_DIR__/XNtNNplAwiI.mp4,entity recognition,D,C,D,C,D,D,A,D,A,A,D,D,A
+803,__VIDEO_DIR__/XNtNNplAwiI.mp4,entity recognition,A,A,D,B,B,C,B,C,B,D,B,C,B
+804,__VIDEO_DIR__/XNtNNplAwiI.mp4,entity recognition,A,C,C,C,C,A,A,C,A,A,C,A,A
+806,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+807,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,D,C,C,A,A,C,C,A,C,C,A,C,C
+808,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,B,B,B,B,B,C,B,C,B,B,B,D,B
+810,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,C,D,D,D,D,D,A,D,D,A,D,D,B
+811,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+812,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+813,__VIDEO_DIR__/XNtNNplAwiI.mp4,event understanding,C,B,B,C,D,D,B,D,D,B,D,D,C
+842,__VIDEO_DIR__/TiQBTesZUJQ.mp4,entity recognition,A,D,D,B,B,A,A,D,A,A,A,A,A
+843,__VIDEO_DIR__/TiQBTesZUJQ.mp4,reasoning,B,C,D,C,D,D,B,D,D,B,D,B,B
+847,__VIDEO_DIR__/TiQBTesZUJQ.mp4,event understanding,D,D,C,D,D,D,D,D,D,C,D,D,D
+848,__VIDEO_DIR__/TiQBTesZUJQ.mp4,event understanding,C,C,C,C,C,C,C,C,C,D,C,C,D
+850,__VIDEO_DIR__/TiQBTesZUJQ.mp4,entity recognition,A,A,D,C,A,A,A,A,A,A,A,A,A
+851,__VIDEO_DIR__/TiQBTesZUJQ.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+854,__VIDEO_DIR__/TiQBTesZUJQ.mp4,entity recognition,C,C,C,C,C,C,C,C,C,B,C,C,C
+855,__VIDEO_DIR__/TiQBTesZUJQ.mp4,summarization,C,B,B,B,B,C,B,B,C,B,B,C,B
+856,__VIDEO_DIR__/TiQBTesZUJQ.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+857,__VIDEO_DIR__/TiQBTesZUJQ.mp4,entity recognition,D,C,C,C,C,C,C,C,C,C,C,C,C
+858,__VIDEO_DIR__/TiQBTesZUJQ.mp4,event understanding,A,D,D,D,D,D,D,D,D,D,D,D,D
+859,__VIDEO_DIR__/TiQBTesZUJQ.mp4,entity recognition,B,A,A,A,A,A,A,A,A,A,A,A,A
+860,__VIDEO_DIR__/TiQBTesZUJQ.mp4,entity recognition,D,C,C,C,A,A,A,A,A,A,A,A,A
+869,__VIDEO_DIR__/TiQBTesZUJQ.mp4,reasoning,D,A,A,A,A,A,A,A,A,A,A,A,A
+898,__VIDEO_DIR__/5dZ_lvDgevk.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+899,__VIDEO_DIR__/5dZ_lvDgevk.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+900,__VIDEO_DIR__/5dZ_lvDgevk.mp4,key information retrieval,A,A,C,A,A,A,A,C,A,A,A,A,A
+901,__VIDEO_DIR__/5dZ_lvDgevk.mp4,reasoning,A,B,B,B,B,B,B,B,B,B,B,B,B
+903,__VIDEO_DIR__/5dZ_lvDgevk.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+908,__VIDEO_DIR__/5dZ_lvDgevk.mp4,event understanding,B,A,A,A,D,B,B,D,B,B,D,B,B
+911,__VIDEO_DIR__/5dZ_lvDgevk.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+912,__VIDEO_DIR__/5dZ_lvDgevk.mp4,event understanding,D,D,A,D,D,D,D,D,A,A,D,A,A
+913,__VIDEO_DIR__/5dZ_lvDgevk.mp4,key information retrieval,D,C,C,D,D,D,A,C,A,B,D,D,D
+914,__VIDEO_DIR__/5dZ_lvDgevk.mp4,event understanding,B,C,C,B,C,B,B,B,C,B,C,B,C
+916,__VIDEO_DIR__/5dZ_lvDgevk.mp4,reasoning,C,B,B,B,C,B,B,C,B,B,C,B,B
+917,__VIDEO_DIR__/5dZ_lvDgevk.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+918,__VIDEO_DIR__/5dZ_lvDgevk.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+977,__VIDEO_DIR__/GcRKREorGSc.mp4,entity recognition,D,A,A,A,C,A,A,C,A,A,A,A,A
+978,__VIDEO_DIR__/GcRKREorGSc.mp4,entity recognition,D,C,C,C,D,D,D,C,C,D,D,D,D
+979,__VIDEO_DIR__/GcRKREorGSc.mp4,reasoning,A,C,C,C,C,C,C,C,B,B,C,C,C
+983,__VIDEO_DIR__/GcRKREorGSc.mp4,entity recognition,D,C,C,C,D,D,D,D,D,D,C,D,D
+984,__VIDEO_DIR__/GcRKREorGSc.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+985,__VIDEO_DIR__/GcRKREorGSc.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+989,__VIDEO_DIR__/GcRKREorGSc.mp4,temporal grounding,B,B,B,B,A,A,A,B,C,B,A,D,A
+991,__VIDEO_DIR__/GcRKREorGSc.mp4,event understanding,C,D,D,D,D,D,D,D,D,D,D,D,D
+992,__VIDEO_DIR__/GcRKREorGSc.mp4,event understanding,A,D,D,D,D,D,D,D,D,D,D,D,D
+993,__VIDEO_DIR__/GcRKREorGSc.mp4,event understanding,D,B,B,B,D,D,B,D,D,B,D,D,B
+995,__VIDEO_DIR__/GcRKREorGSc.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+996,__VIDEO_DIR__/GcRKREorGSc.mp4,event understanding,C,B,B,B,D,A,B,A,A,B,D,A,B
+998,__VIDEO_DIR__/GcRKREorGSc.mp4,event understanding,A,C,C,C,C,A,C,C,D,C,C,A,A
+999,__VIDEO_DIR__/GcRKREorGSc.mp4,event understanding,C,C,C,C,C,C,C,B,C,C,C,C,C
+1000,__VIDEO_DIR__/GcRKREorGSc.mp4,event understanding,D,B,B,A,D,A,A,B,A,A,B,A,A
+1001,__VIDEO_DIR__/GcRKREorGSc.mp4,entity recognition,C,B,B,B,B,B,B,C,B,B,B,B,B
+1002,__VIDEO_DIR__/GcRKREorGSc.mp4,event understanding,D,A,B,C,D,D,C,B,B,D,D,D,C
+1055,__VIDEO_DIR__/xi6r3hZe5Tg.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+1069,__VIDEO_DIR__/xi6r3hZe5Tg.mp4,entity recognition,B,B,A,B,A,A,A,A,A,A,B,B,B
+1070,__VIDEO_DIR__/xi6r3hZe5Tg.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+1071,__VIDEO_DIR__/xi6r3hZe5Tg.mp4,reasoning,D,D,C,D,D,D,D,C,C,C,D,D,D
+1076,__VIDEO_DIR__/xi6r3hZe5Tg.mp4,entity recognition,A,D,D,D,D,D,D,D,D,D,D,D,D
+1077,__VIDEO_DIR__/xi6r3hZe5Tg.mp4,entity recognition,D,C,C,C,C,C,C,C,C,B,C,C,C
+1079,__VIDEO_DIR__/xi6r3hZe5Tg.mp4,entity recognition,B,B,B,B,B,A,B,B,A,B,B,A,A
+1080,__VIDEO_DIR__/xi6r3hZe5Tg.mp4,entity recognition,C,C,B,B,C,C,C,C,A,B,B,C,B
+1082,__VIDEO_DIR__/xi6r3hZe5Tg.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+1083,__VIDEO_DIR__/xi6r3hZe5Tg.mp4,entity recognition,A,C,C,C,A,A,A,A,A,A,A,A,A
+1089,__VIDEO_DIR__/EpMLAQbSYAw.mp4,reasoning,A,A,A,A,A,A,B,A,A,B,A,A,B
+1090,__VIDEO_DIR__/EpMLAQbSYAw.mp4,key information retrieval,A,A,B,A,C,A,A,C,C,A,A,A,A
+1092,__VIDEO_DIR__/EpMLAQbSYAw.mp4,entity recognition,C,B,B,B,C,C,B,C,C,B,C,C,C
+1095,__VIDEO_DIR__/EpMLAQbSYAw.mp4,event understanding,D,A,A,A,A,A,A,A,A,A,A,A,A
+1097,__VIDEO_DIR__/EpMLAQbSYAw.mp4,entity recognition,A,C,C,C,C,C,C,C,C,C,C,C,C
+1098,__VIDEO_DIR__/EpMLAQbSYAw.mp4,entity recognition,D,A,A,D,D,A,A,D,D,A,D,A,A
+1099,__VIDEO_DIR__/EpMLAQbSYAw.mp4,key information retrieval,C,B,B,B,B,B,B,B,B,B,B,B,B
+1102,__VIDEO_DIR__/EpMLAQbSYAw.mp4,entity recognition,D,C,C,D,C,D,D,C,C,C,D,D,D
+1106,__VIDEO_DIR__/EpMLAQbSYAw.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+1107,__VIDEO_DIR__/EpMLAQbSYAw.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+1108,__VIDEO_DIR__/EpMLAQbSYAw.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+1109,__VIDEO_DIR__/EpMLAQbSYAw.mp4,entity recognition,C,C,A,A,C,A,A,A,A,A,A,A,A
+1112,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,entity recognition,D,D,D,D,D,D,D,D,D,A,D,D,D
+1113,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,key information retrieval,A,A,A,A,B,A,A,B,A,A,B,A,A
+1114,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,event understanding,A,A,C,C,B,A,A,B,A,A,C,D,A
+1115,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,event understanding,C,A,C,C,C,A,A,C,A,A,C,A,A
+1117,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,entity recognition,D,C,C,C,C,C,C,C,C,C,C,D,C
+1118,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+1120,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,entity recognition,A,A,A,B,B,A,A,B,A,A,B,A,B
+1122,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,entity recognition,D,C,C,C,C,D,C,C,D,C,C,D,C
+1123,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,entity recognition,A,A,A,C,A,A,A,A,A,A,A,A,A
+1125,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,event understanding,B,D,D,D,D,D,D,D,D,D,D,D,D
+1126,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,event understanding,D,B,B,B,B,B,B,B,B,B,B,B,B
+1128,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,entity recognition,C,D,D,D,D,D,D,D,D,D,D,D,D
+1129,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+1130,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,event understanding,D,D,A,D,D,D,A,D,A,A,D,D,A
+1132,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,D,A,B
+1133,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+1134,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,entity recognition,A,B,A,B,A,A,B,A,A,A,A,A,A
+1135,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,entity recognition,D,D,A,D,D,D,A,D,D,A,D,D,A
+1136,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,summarization,D,D,D,D,D,D,D,D,D,D,D,D,D
+1137,__VIDEO_DIR__/Z4HGQL_McDQ.mp4,entity recognition,A,C,C,C,C,C,C,C,C,C,C,C,C
+1167,__VIDEO_DIR__/KktLi3UifPY.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+1170,__VIDEO_DIR__/KktLi3UifPY.mp4,key information retrieval,C,C,C,C,C,B,C,C,B,C,C,B,C
+1174,__VIDEO_DIR__/KktLi3UifPY.mp4,key information retrieval,A,C,C,C,C,A,A,C,A,C,C,A,A
+1176,__VIDEO_DIR__/KktLi3UifPY.mp4,key information retrieval,B,B,A,B,B,B,B,B,C,B,D,B,B
+1177,__VIDEO_DIR__/KktLi3UifPY.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+1179,__VIDEO_DIR__/KktLi3UifPY.mp4,reasoning,D,B,B,B,B,B,B,B,B,B,B,B,B
+1180,__VIDEO_DIR__/KktLi3UifPY.mp4,event understanding,C,D,D,D,D,D,D,D,D,D,D,D,D
+1184,__VIDEO_DIR__/KktLi3UifPY.mp4,summarization,A,B,B,B,A,A,A,A,B,B,A,B,B
+1187,__VIDEO_DIR__/KktLi3UifPY.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+1188,__VIDEO_DIR__/KktLi3UifPY.mp4,key information retrieval,D,C,C,D,D,D,D,D,D,D,D,D,D
+1192,__VIDEO_DIR__/KktLi3UifPY.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+1193,__VIDEO_DIR__/KktLi3UifPY.mp4,event understanding,B,D,B,D,D,D,D,D,D,B,D,D,B
+1194,__VIDEO_DIR__/KktLi3UifPY.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+1225,__VIDEO_DIR__/aJI8XTa_DII.mp4,entity recognition,B,B,B,C,C,B,B,C,B,B,C,B,B
+1227,__VIDEO_DIR__/aJI8XTa_DII.mp4,entity recognition,A,C,C,C,C,C,D,C,C,D,C,C,D
+1229,__VIDEO_DIR__/aJI8XTa_DII.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+1231,__VIDEO_DIR__/aJI8XTa_DII.mp4,event understanding,D,B,B,B,D,C,B,C,C,B,B,C,B
+1232,__VIDEO_DIR__/aJI8XTa_DII.mp4,entity recognition,D,C,C,C,D,D,D,C,D,C,D,A,C
+1233,__VIDEO_DIR__/aJI8XTa_DII.mp4,entity recognition,B,B,B,B,A,A,B,A,A,B,B,A,B
+1234,__VIDEO_DIR__/aJI8XTa_DII.mp4,entity recognition,C,C,C,C,C,B,B,C,B,B,C,B,B
+1235,__VIDEO_DIR__/aJI8XTa_DII.mp4,entity recognition,C,A,C,A,A,A,A,A,A,C,A,A,A
+1237,__VIDEO_DIR__/aJI8XTa_DII.mp4,entity recognition,D,B,B,B,D,D,D,D,D,B,D,D,B
+1240,__VIDEO_DIR__/aJI8XTa_DII.mp4,entity recognition,D,B,B,B,B,B,B,B,B,B,B,B,B
+1241,__VIDEO_DIR__/aJI8XTa_DII.mp4,entity recognition,D,C,C,C,D,D,B,C,A,B,D,D,B
+1243,__VIDEO_DIR__/aJI8XTa_DII.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+1246,__VIDEO_DIR__/aJI8XTa_DII.mp4,event understanding,D,D,D,D,D,B,B,B,C,A,D,C,A
+1247,__VIDEO_DIR__/aJI8XTa_DII.mp4,key information retrieval,C,A,A,A,D,C,D,D,C,D,D,C,D
+1248,__VIDEO_DIR__/aJI8XTa_DII.mp4,event understanding,C,C,D,C,C,D,B,C,D,B,C,D,B
+1249,__VIDEO_DIR__/aJI8XTa_DII.mp4,entity recognition,A,A,C,A,A,A,A,A,A,A,A,A,A
+1316,__VIDEO_DIR__/wNCPgIVz15c.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+1319,__VIDEO_DIR__/wNCPgIVz15c.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+1320,__VIDEO_DIR__/wNCPgIVz15c.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+1322,__VIDEO_DIR__/wNCPgIVz15c.mp4,entity recognition,B,D,D,D,D,B,B,D,B,B,D,B,B
+1323,__VIDEO_DIR__/wNCPgIVz15c.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+1324,__VIDEO_DIR__/wNCPgIVz15c.mp4,entity recognition,A,D,D,D,A,A,A,A,A,A,A,A,A
+1326,__VIDEO_DIR__/wNCPgIVz15c.mp4,entity recognition,C,D,D,D,D,A,A,D,D,A,D,D,A
+1330,__VIDEO_DIR__/wNCPgIVz15c.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+1333,__VIDEO_DIR__/wNCPgIVz15c.mp4,entity recognition,C,D,D,D,D,D,D,D,D,D,D,D,D
+1334,__VIDEO_DIR__/wNCPgIVz15c.mp4,event understanding,A,A,D,A,D,A,A,D,D,D,A,A,A
+1335,__VIDEO_DIR__/wNCPgIVz15c.mp4,event understanding,A,D,A,D,A,A,D,A,A,D,A,A,D
+1337,__VIDEO_DIR__/wNCPgIVz15c.mp4,reasoning,D,D,D,D,D,D,D,D,D,D,D,D,D
+1338,__VIDEO_DIR__/wNCPgIVz15c.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+1339,__VIDEO_DIR__/wNCPgIVz15c.mp4,entity recognition,A,D,D,D,D,D,D,D,D,D,D,D,D
+1341,__VIDEO_DIR__/uW9mcG0rdLY.mp4,summarization,D,D,D,D,D,D,D,D,D,D,D,D,D
+1342,__VIDEO_DIR__/uW9mcG0rdLY.mp4,reasoning,B,C,C,C,C,B,B,C,C,B,C,C,B
+1344,__VIDEO_DIR__/uW9mcG0rdLY.mp4,event understanding,D,D,D,D,D,D,B,D,D,B,D,D,B
+1348,__VIDEO_DIR__/uW9mcG0rdLY.mp4,reasoning,C,C,B,B,C,C,C,B,C,B,C,C,B
+1352,__VIDEO_DIR__/uW9mcG0rdLY.mp4,temporal grounding,D,D,D,D,D,D,D,D,D,D,D,D,D
+1353,__VIDEO_DIR__/uW9mcG0rdLY.mp4,event understanding,C,C,C,C,C,A,B,C,A,B,C,A,B
+1354,__VIDEO_DIR__/uW9mcG0rdLY.mp4,reasoning,A,A,A,A,D,A,A,D,A,A,A,A,A
+1360,__VIDEO_DIR__/uW9mcG0rdLY.mp4,reasoning,D,D,D,D,D,D,D,D,D,D,D,D,D
+1364,__VIDEO_DIR__/uW9mcG0rdLY.mp4,key information retrieval,D,B,A,B,A,A,A,A,A,A,A,A,B
+1416,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,event understanding,B,C,C,C,C,C,B,C,C,C,C,B,B
+1417,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+1418,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+1419,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+1420,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,entity recognition,C,D,A,D,D,A,A,A,A,A,A,A,A
+1425,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,event understanding,C,B,D,B,B,D,B,D,D,B,D,D,B
+1426,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+1428,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,reasoning,B,A,A,B,A,A,A,A,A,A,A,A,A
+1429,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,entity recognition,C,C,B,C,C,C,C,C,C,B,C,C,C
+1430,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,key information retrieval,D,A,A,A,B,C,B,B,C,D,B,C,B
+1432,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+1433,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+1434,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+1436,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,key information retrieval,B,B,B,B,C,B,B,C,B,B,B,B,B
+1437,__VIDEO_DIR__/TZ0j6kr4ZJ0.mp4,entity recognition,D,D,D,D,D,A,A,D,A,A,D,D,D
+1558,__VIDEO_DIR__/IsdbCjlZ5cQ.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+1562,__VIDEO_DIR__/IsdbCjlZ5cQ.mp4,entity recognition,D,B,B,B,B,B,B,B,B,B,B,B,B
+1564,__VIDEO_DIR__/IsdbCjlZ5cQ.mp4,reasoning,B,B,B,B,B,B,B,B,B,B,B,B,B
+1567,__VIDEO_DIR__/IsdbCjlZ5cQ.mp4,key information retrieval,A,B,B,C,C,D,B,B,B,B,C,C,B
+1569,__VIDEO_DIR__/IsdbCjlZ5cQ.mp4,entity recognition,B,B,A,B,A,B,B,A,B,B,A,B,B
+1570,__VIDEO_DIR__/IsdbCjlZ5cQ.mp4,reasoning,B,A,A,A,A,A,A,A,A,A,A,A,A
+1572,__VIDEO_DIR__/IsdbCjlZ5cQ.mp4,summarization,A,B,B,B,B,B,B,B,C,D,B,B,B
+1575,__VIDEO_DIR__/IsdbCjlZ5cQ.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+1576,__VIDEO_DIR__/IsdbCjlZ5cQ.mp4,entity recognition,C,B,A,B,A,A,B,A,A,A,B,A,B
+1581,__VIDEO_DIR__/ihfjEFGdZdc.mp4,key information retrieval,D,D,D,D,D,D,D,C,D,A,D,D,D
+1583,__VIDEO_DIR__/ihfjEFGdZdc.mp4,entity recognition,D,D,D,D,A,A,A,D,A,A,A,A,A
+1584,__VIDEO_DIR__/ihfjEFGdZdc.mp4,event understanding,D,B,B,B,B,B,B,B,B,B,B,B,B
+1586,__VIDEO_DIR__/ihfjEFGdZdc.mp4,temporal grounding,D,D,D,D,D,D,D,D,D,B,D,D,B
+1588,__VIDEO_DIR__/ihfjEFGdZdc.mp4,event understanding,A,A,B,A,A,A,A,B,A,A,A,A,A
+1589,__VIDEO_DIR__/ihfjEFGdZdc.mp4,entity recognition,A,C,C,C,C,C,C,C,C,C,C,C,C
+1591,__VIDEO_DIR__/ihfjEFGdZdc.mp4,entity recognition,D,A,A,A,A,A,D,A,A,D,D,A,D
+1592,__VIDEO_DIR__/ihfjEFGdZdc.mp4,key information retrieval,D,C,B,C,C,A,A,C,A,A,D,D,A
+1593,__VIDEO_DIR__/ihfjEFGdZdc.mp4,reasoning,C,C,C,C,D,C,C,D,D,C,D,C,C
+1595,__VIDEO_DIR__/ihfjEFGdZdc.mp4,entity recognition,B,B,B,B,A,B,B,A,A,A,A,B,B
+1596,__VIDEO_DIR__/ihfjEFGdZdc.mp4,entity recognition,C,A,A,A,D,C,B,D,C,B,D,C,B
+1598,__VIDEO_DIR__/ihfjEFGdZdc.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+1599,__VIDEO_DIR__/ihfjEFGdZdc.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+1600,__VIDEO_DIR__/ihfjEFGdZdc.mp4,entity recognition,D,A,A,A,D,A,A,D,A,A,A,A,A
+1601,__VIDEO_DIR__/ihfjEFGdZdc.mp4,reasoning,A,B,B,B,C,B,B,C,B,B,B,B,B
+1603,__VIDEO_DIR__/ihfjEFGdZdc.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+1605,__VIDEO_DIR__/ihfjEFGdZdc.mp4,entity recognition,B,A,A,A,C,C,A,C,C,A,C,C,A
+1611,__VIDEO_DIR__/vaL_vSdZKZo.mp4,entity recognition,C,C,A,C,C,C,C,D,D,D,C,D,D
+1612,__VIDEO_DIR__/vaL_vSdZKZo.mp4,event understanding,D,B,B,B,B,A,D,B,A,D,A,A,D
+1617,__VIDEO_DIR__/vaL_vSdZKZo.mp4,entity recognition,D,A,A,A,D,A,B,A,A,B,A,A,A
+1619,__VIDEO_DIR__/vaL_vSdZKZo.mp4,entity recognition,A,B,B,B,B,A,B,B,C,A,B,A,A
+1620,__VIDEO_DIR__/vaL_vSdZKZo.mp4,entity recognition,D,B,A,D,D,B,D,D,A,D,D,D,D
+1621,__VIDEO_DIR__/vaL_vSdZKZo.mp4,key information retrieval,A,C,C,C,C,A,C,C,C,C,B,C,C
+1622,__VIDEO_DIR__/vaL_vSdZKZo.mp4,entity recognition,C,C,C,C,C,B,C,C,B,C,C,B,C
+1624,__VIDEO_DIR__/vaL_vSdZKZo.mp4,key information retrieval,B,B,A,B,C,A,A,C,A,A,B,A,A
+1625,__VIDEO_DIR__/vaL_vSdZKZo.mp4,entity recognition,B,C,C,C,C,C,C,C,C,D,C,C,D
+1626,__VIDEO_DIR__/vaL_vSdZKZo.mp4,entity recognition,D,C,C,C,C,A,A,C,A,A,C,A,A
+1627,__VIDEO_DIR__/vaL_vSdZKZo.mp4,event understanding,B,B,B,B,A,A,A,C,A,A,A,A,A
+1628,__VIDEO_DIR__/vaL_vSdZKZo.mp4,entity recognition,D,B,B,D,D,D,A,A,D,A,A,D,A
+1629,__VIDEO_DIR__/vaL_vSdZKZo.mp4,event understanding,A,C,C,C,C,C,C,C,C,C,C,C,C
+1630,__VIDEO_DIR__/vaL_vSdZKZo.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+1631,__VIDEO_DIR__/vaL_vSdZKZo.mp4,entity recognition,A,C,C,D,D,A,D,D,A,D,D,A,D
+1632,__VIDEO_DIR__/vaL_vSdZKZo.mp4,key information retrieval,A,A,C,A,A,A,A,C,C,A,A,A,A
+1634,__VIDEO_DIR__/vaL_vSdZKZo.mp4,reasoning,C,B,A,B,B,B,B,B,B,B,B,B,B
+1636,__VIDEO_DIR__/vaL_vSdZKZo.mp4,event understanding,D,D,D,D,B,D,B,C,C,C,B,D,D
+1663,__VIDEO_DIR__/t-RtDI2RWQs.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+1664,__VIDEO_DIR__/t-RtDI2RWQs.mp4,event understanding,C,C,C,C,C,C,D,B,C,D,C,C,D
+1665,__VIDEO_DIR__/t-RtDI2RWQs.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,D,D,D,D
+1666,__VIDEO_DIR__/t-RtDI2RWQs.mp4,key information retrieval,D,A,C,A,A,A,A,C,A,C,A,A,A
+1668,__VIDEO_DIR__/t-RtDI2RWQs.mp4,entity recognition,C,C,C,C,B,C,D,C,C,D,C,C,D
+1669,__VIDEO_DIR__/t-RtDI2RWQs.mp4,event understanding,D,C,A,C,D,A,A,D,A,B,D,A,A
+1670,__VIDEO_DIR__/t-RtDI2RWQs.mp4,entity recognition,B,D,D,D,D,D,D,D,D,D,D,D,D
+1671,__VIDEO_DIR__/t-RtDI2RWQs.mp4,key information retrieval,A,B,B,B,B,D,B,B,D,B,B,D,B
+1673,__VIDEO_DIR__/t-RtDI2RWQs.mp4,event understanding,D,D,D,D,D,D,D,D,D,B,D,D,D
+1676,__VIDEO_DIR__/t-RtDI2RWQs.mp4,entity recognition,C,C,C,C,C,C,C,C,C,B,C,C,C
+1678,__VIDEO_DIR__/t-RtDI2RWQs.mp4,key information retrieval,C,C,C,C,D,A,C,A,A,C,D,A,B
+1679,__VIDEO_DIR__/t-RtDI2RWQs.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+1680,__VIDEO_DIR__/t-RtDI2RWQs.mp4,summarization,B,A,A,A,B,A,A,A,A,A,B,A,A
+1681,__VIDEO_DIR__/t-RtDI2RWQs.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+1682,__VIDEO_DIR__/t-RtDI2RWQs.mp4,temporal grounding,D,A,D,D,D,D,A,D,D,D,D,D,A
+1685,__VIDEO_DIR__/t-RtDI2RWQs.mp4,event understanding,C,A,A,C,A,A,A,A,A,A,A,A,A
+1687,__VIDEO_DIR__/t-RtDI2RWQs.mp4,reasoning,A,A,A,A,B,A,A,B,A,A,B,A,A
+1689,__VIDEO_DIR__/t-RtDI2RWQs.mp4,temporal grounding,C,B,A,A,B,C,D,B,A,D,B,A,D
+1690,__VIDEO_DIR__/t-RtDI2RWQs.mp4,entity recognition,A,A,A,A,A,A,A,A,D,A,A,A,A
+1691,__VIDEO_DIR__/t-RtDI2RWQs.mp4,reasoning,D,C,C,C,D,D,D,D,D,A,D,D,D
+1692,__VIDEO_DIR__/t-RtDI2RWQs.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,C,A
+1696,__VIDEO_DIR__/t-RtDI2RWQs.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+1697,__VIDEO_DIR__/t-RtDI2RWQs.mp4,event understanding,D,D,A,D,D,D,D,D,D,D,D,D,D
+1698,__VIDEO_DIR__/t-RtDI2RWQs.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+1699,__VIDEO_DIR__/t-RtDI2RWQs.mp4,event understanding,B,C,B,C,C,C,B,A,B,B,C,C,B
+1703,__VIDEO_DIR__/t-RtDI2RWQs.mp4,reasoning,A,B,B,B,B,B,B,B,B,B,B,B,B
+1734,__VIDEO_DIR__/-WnyRMZqV1U.mp4,entity recognition,C,C,B,C,C,C,A,A,A,A,C,A,A
+1735,__VIDEO_DIR__/-WnyRMZqV1U.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+1736,__VIDEO_DIR__/-WnyRMZqV1U.mp4,event understanding,A,C,C,C,C,D,C,C,D,C,C,D,C
+1738,__VIDEO_DIR__/-WnyRMZqV1U.mp4,entity recognition,B,B,D,B,B,D,B,D,D,A,B,D,B
+1744,__VIDEO_DIR__/-WnyRMZqV1U.mp4,event understanding,D,D,D,D,D,D,C,D,D,C,D,D,C
+1745,__VIDEO_DIR__/-WnyRMZqV1U.mp4,event understanding,C,C,C,C,C,D,C,C,A,C,C,B,C
+1746,__VIDEO_DIR__/-WnyRMZqV1U.mp4,entity recognition,A,B,B,B,A,B,B,A,A,B,C,C,B
+1749,__VIDEO_DIR__/-WnyRMZqV1U.mp4,event understanding,D,C,C,C,C,C,C,C,C,C,C,D,A
+1750,__VIDEO_DIR__/-WnyRMZqV1U.mp4,summarization,B,B,B,B,B,B,B,B,B,B,B,B,B
+1753,__VIDEO_DIR__/-WnyRMZqV1U.mp4,entity recognition,A,D,D,D,C,D,A,C,A,A,C,A,A
+1756,__VIDEO_DIR__/-WnyRMZqV1U.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,A
+1757,__VIDEO_DIR__/-WnyRMZqV1U.mp4,entity recognition,B,D,B,B,D,B,B,B,B,B,B,B,B
+1758,__VIDEO_DIR__/-WnyRMZqV1U.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+1819,__VIDEO_DIR__/7HjNIPIgUg4.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,D,D,D,D
+1821,__VIDEO_DIR__/7HjNIPIgUg4.mp4,entity recognition,B,D,D,D,D,B,D,D,B,D,D,B,D
+1822,__VIDEO_DIR__/7HjNIPIgUg4.mp4,entity recognition,B,D,D,D,D,B,B,D,B,D,D,B,B
+1823,__VIDEO_DIR__/7HjNIPIgUg4.mp4,entity recognition,D,D,A,A,D,D,D,B,C,C,B,C,B
+1828,__VIDEO_DIR__/7HjNIPIgUg4.mp4,event understanding,B,B,C,B,A,B,B,A,A,A,C,B,B
+1829,__VIDEO_DIR__/7HjNIPIgUg4.mp4,event understanding,A,B,B,B,C,A,A,A,A,A,C,C,A
+1830,__VIDEO_DIR__/7HjNIPIgUg4.mp4,event understanding,C,B,B,B,B,B,B,B,B,B,B,B,B
+1834,__VIDEO_DIR__/7HjNIPIgUg4.mp4,entity recognition,B,C,C,C,C,A,C,C,A,C,A,A,C
+1835,__VIDEO_DIR__/7HjNIPIgUg4.mp4,event understanding,D,B,D,B,D,A,A,D,B,B,D,B,A
+1838,__VIDEO_DIR__/7HjNIPIgUg4.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+1840,__VIDEO_DIR__/7HjNIPIgUg4.mp4,entity recognition,C,C,C,A,A,C,A,A,C,D,A,C,A
+1841,__VIDEO_DIR__/7HjNIPIgUg4.mp4,key information retrieval,C,D,C,C,D,B,C,C,C,D,D,D,C
+1842,__VIDEO_DIR__/7HjNIPIgUg4.mp4,entity recognition,A,B,B,B,A,A,C,A,B,C,A,A,C
+1845,__VIDEO_DIR__/7HjNIPIgUg4.mp4,event understanding,A,A,A,A,B,B,B,C,C,B,B,B,B
+1846,__VIDEO_DIR__/7HjNIPIgUg4.mp4,event understanding,A,A,A,A,A,A,A,C,C,C,A,A,A
+1851,__VIDEO_DIR__/8NHmfpkxTSw.mp4,entity recognition,C,C,C,C,C,C,B,C,C,C,C,C,C
+1853,__VIDEO_DIR__/8NHmfpkxTSw.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+1855,__VIDEO_DIR__/8NHmfpkxTSw.mp4,entity recognition,C,B,B,B,A,B,B,A,B,A,A,B,C
+1856,__VIDEO_DIR__/8NHmfpkxTSw.mp4,entity recognition,C,B,B,B,B,C,D,B,C,C,B,C,D
+1858,__VIDEO_DIR__/8NHmfpkxTSw.mp4,event understanding,D,B,B,B,B,B,B,C,B,C,B,B,B
+1859,__VIDEO_DIR__/8NHmfpkxTSw.mp4,event understanding,D,B,B,B,B,B,B,B,B,B,B,B,B
+1860,__VIDEO_DIR__/8NHmfpkxTSw.mp4,entity recognition,B,B,B,B,B,B,B,B,C,B,B,B,B
+1861,__VIDEO_DIR__/8NHmfpkxTSw.mp4,key information retrieval,D,C,D,D,D,D,D,D,D,D,D,D,D
+1862,__VIDEO_DIR__/8NHmfpkxTSw.mp4,entity recognition,B,A,A,A,B,B,B,B,B,B,B,B,B
+1863,__VIDEO_DIR__/8NHmfpkxTSw.mp4,entity recognition,D,A,A,A,A,A,B,A,A,A,A,A,A
+1865,__VIDEO_DIR__/8NHmfpkxTSw.mp4,reasoning,A,C,C,C,C,C,C,C,C,C,C,C,C
+1878,__VIDEO_DIR__/YlQugR7KSKg.mp4,entity recognition,A,B,B,B,B,B,B,B,B,B,B,B,B
+1885,__VIDEO_DIR__/YlQugR7KSKg.mp4,event understanding,A,B,B,B,A,A,B,A,B,B,A,B,B
+1886,__VIDEO_DIR__/YlQugR7KSKg.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+1890,__VIDEO_DIR__/YlQugR7KSKg.mp4,temporal grounding,D,B,A,A,C,A,A,A,A,A,C,A,A
+1896,__VIDEO_DIR__/YlQugR7KSKg.mp4,entity recognition,B,C,C,C,C,A,A,B,A,A,C,A,C
+1897,__VIDEO_DIR__/YlQugR7KSKg.mp4,event understanding,C,C,C,C,B,A,B,B,B,C,B,B,C
+1898,__VIDEO_DIR__/YlQugR7KSKg.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+1899,__VIDEO_DIR__/YlQugR7KSKg.mp4,reasoning,B,C,C,C,B,B,B,C,B,B,B,B,B
+1900,__VIDEO_DIR__/YlQugR7KSKg.mp4,entity recognition,D,A,B,A,A,C,B,A,D,A,A,D,A
+1903,__VIDEO_DIR__/YlQugR7KSKg.mp4,entity recognition,C,C,C,C,C,A,C,C,A,A,C,A,C
+1904,__VIDEO_DIR__/YlQugR7KSKg.mp4,entity recognition,C,A,A,A,A,A,A,A,A,A,A,D,A
+1907,__VIDEO_DIR__/YlQugR7KSKg.mp4,entity recognition,B,C,C,C,B,B,C,B,B,C,B,B,C
+1909,__VIDEO_DIR__/lDlA7cfNk8A.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+1913,__VIDEO_DIR__/lDlA7cfNk8A.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+1915,__VIDEO_DIR__/lDlA7cfNk8A.mp4,entity recognition,A,A,B,B,A,A,A,B,A,B,A,A,A
+1917,__VIDEO_DIR__/lDlA7cfNk8A.mp4,entity recognition,C,D,D,D,D,D,D,D,C,D,D,D,D
+1921,__VIDEO_DIR__/lDlA7cfNk8A.mp4,event understanding,D,A,A,A,A,A,B,A,A,B,A,A,B
+1922,__VIDEO_DIR__/lDlA7cfNk8A.mp4,event understanding,A,D,D,D,D,A,A,D,D,A,A,A,A
+1923,__VIDEO_DIR__/lDlA7cfNk8A.mp4,event understanding,D,A,A,A,C,C,D,C,C,D,C,C,D
+1926,__VIDEO_DIR__/lDlA7cfNk8A.mp4,key information retrieval,D,B,B,B,D,A,B,A,B,B,A,A,B
+1928,__VIDEO_DIR__/lDlA7cfNk8A.mp4,entity recognition,B,B,B,B,B,D,B,B,B,B,B,D,B
+1929,__VIDEO_DIR__/lDlA7cfNk8A.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,D,D,D,D
+1932,__VIDEO_DIR__/lDlA7cfNk8A.mp4,entity recognition,B,C,C,C,C,C,B,C,C,B,C,C,B
+1934,__VIDEO_DIR__/lDlA7cfNk8A.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+1937,__VIDEO_DIR__/lDlA7cfNk8A.mp4,entity recognition,B,C,C,C,C,A,C,C,B,C,C,A,C
+1938,__VIDEO_DIR__/8QdE--Y-x7U.mp4,entity recognition,D,D,C,D,D,B,C,D,C,C,D,B,B
+1944,__VIDEO_DIR__/8QdE--Y-x7U.mp4,event understanding,C,C,C,C,A,A,A,A,A,A,C,C,A
+1945,__VIDEO_DIR__/8QdE--Y-x7U.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+1947,__VIDEO_DIR__/8QdE--Y-x7U.mp4,event understanding,C,B,D,B,D,D,B,D,D,D,D,D,B
+1948,__VIDEO_DIR__/8QdE--Y-x7U.mp4,entity recognition,A,A,C,A,A,A,A,A,A,A,A,A,A
+1955,__VIDEO_DIR__/8QdE--Y-x7U.mp4,entity recognition,B,D,B,D,B,B,B,B,B,B,B,B,B
+1957,__VIDEO_DIR__/8QdE--Y-x7U.mp4,entity recognition,C,B,B,B,C,B,B,C,C,B,B,B,B
+1958,__VIDEO_DIR__/8QdE--Y-x7U.mp4,event understanding,D,A,A,A,A,D,D,A,A,A,A,A,D
+1959,__VIDEO_DIR__/8QdE--Y-x7U.mp4,event understanding,D,B,B,B,B,D,B,D,D,B,D,D,B
+1961,__VIDEO_DIR__/8QdE--Y-x7U.mp4,entity recognition,A,C,C,C,D,C,C,D,C,C,D,C,C
+1962,__VIDEO_DIR__/8QdE--Y-x7U.mp4,temporal grounding,C,A,C,A,C,A,A,C,A,A,C,A,A
+1963,__VIDEO_DIR__/8QdE--Y-x7U.mp4,event understanding,C,D,D,D,D,A,D,A,A,D,D,D,D
+1964,__VIDEO_DIR__/8QdE--Y-x7U.mp4,reasoning,A,C,C,C,C,C,C,C,A,C,C,B,C
+1965,__VIDEO_DIR__/8QdE--Y-x7U.mp4,event understanding,A,A,B,A,D,A,A,D,D,A,A,A,A
+1966,__VIDEO_DIR__/8QdE--Y-x7U.mp4,event understanding,D,A,A,A,A,A,A,A,A,A,A,A,A
+1967,__VIDEO_DIR__/8QdE--Y-x7U.mp4,entity recognition,D,D,C,D,C,B,B,C,B,B,A,B,B
+2064,__VIDEO_DIR__/f8DKD78BrQA.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+2065,__VIDEO_DIR__/f8DKD78BrQA.mp4,key information retrieval,C,C,C,C,C,C,C,C,B,C,C,C,C
+2067,__VIDEO_DIR__/f8DKD78BrQA.mp4,entity recognition,C,C,C,C,C,A,C,C,A,C,C,A,C
+2069,__VIDEO_DIR__/f8DKD78BrQA.mp4,reasoning,D,B,B,B,D,B,B,B,B,B,D,B,B
+2071,__VIDEO_DIR__/f8DKD78BrQA.mp4,key information retrieval,D,D,D,D,D,C,B,D,B,B,D,C,B
+2072,__VIDEO_DIR__/f8DKD78BrQA.mp4,event understanding,D,B,B,B,B,B,B,B,B,B,B,B,B
+2074,__VIDEO_DIR__/f8DKD78BrQA.mp4,key information retrieval,B,B,B,B,B,A,B,B,B,B,B,B,B
+2076,__VIDEO_DIR__/f8DKD78BrQA.mp4,reasoning,A,D,A,D,D,A,D,A,A,A,D,A,D
+2079,__VIDEO_DIR__/f8DKD78BrQA.mp4,key information retrieval,C,C,C,C,C,C,C,C,C,C,C,C,C
+2082,__VIDEO_DIR__/f8DKD78BrQA.mp4,key information retrieval,B,B,B,C,B,B,B,D,B,B,D,D,B
+2083,__VIDEO_DIR__/f8DKD78BrQA.mp4,key information retrieval,B,B,B,B,B,B,B,A,A,B,B,B,B
+2084,__VIDEO_DIR__/f8DKD78BrQA.mp4,key information retrieval,A,C,C,D,D,A,C,C,C,B,D,D,C
+2087,__VIDEO_DIR__/f8DKD78BrQA.mp4,key information retrieval,B,B,B,B,B,D,B,D,D,D,B,B,B
+2088,__VIDEO_DIR__/f8DKD78BrQA.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+2092,__VIDEO_DIR__/f8DKD78BrQA.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+2093,__VIDEO_DIR__/FaV0tIaWWEg.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+2096,__VIDEO_DIR__/FaV0tIaWWEg.mp4,key information retrieval,B,B,B,B,D,D,D,A,D,D,D,D,D
+2097,__VIDEO_DIR__/FaV0tIaWWEg.mp4,entity recognition,C,A,A,A,A,A,A,D,A,D,A,A,A
+2098,__VIDEO_DIR__/FaV0tIaWWEg.mp4,event understanding,A,D,D,D,C,D,A,C,D,D,C,D,A
+2099,__VIDEO_DIR__/FaV0tIaWWEg.mp4,entity recognition,C,C,B,C,C,C,C,C,C,B,C,C,B
+2112,__VIDEO_DIR__/FaV0tIaWWEg.mp4,entity recognition,B,A,A,B,B,B,D,B,D,D,B,B,D
+2113,__VIDEO_DIR__/FaV0tIaWWEg.mp4,key information retrieval,B,B,A,A,A,A,A,A,A,A,A,A,A
+2117,__VIDEO_DIR__/FaV0tIaWWEg.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+2118,__VIDEO_DIR__/FaV0tIaWWEg.mp4,temporal grounding,A,C,C,C,C,C,C,C,C,C,C,C,C
+2119,__VIDEO_DIR__/FaV0tIaWWEg.mp4,key information retrieval,C,C,C,C,C,C,C,C,C,C,C,C,C
+2120,__VIDEO_DIR__/FaV0tIaWWEg.mp4,entity recognition,D,A,A,A,A,A,A,A,A,A,A,A,A
+2121,__VIDEO_DIR__/FaV0tIaWWEg.mp4,event understanding,B,D,D,D,D,D,D,D,D,D,D,D,D
+2122,__VIDEO_DIR__/FaV0tIaWWEg.mp4,temporal grounding,B,D,A,D,D,B,B,D,D,D,D,B,B
+2153,__VIDEO_DIR__/rk24OUu_kJQ.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+2154,__VIDEO_DIR__/rk24OUu_kJQ.mp4,entity recognition,C,B,B,B,A,A,A,A,B,B,A,A,A
+2156,__VIDEO_DIR__/rk24OUu_kJQ.mp4,entity recognition,B,A,C,A,D,C,A,D,C,A,D,C,A
+2157,__VIDEO_DIR__/rk24OUu_kJQ.mp4,entity recognition,B,C,C,C,C,B,B,C,B,B,C,C,B
+2160,__VIDEO_DIR__/rk24OUu_kJQ.mp4,event understanding,B,D,B,D,D,D,B,D,D,B,D,D,B
+2162,__VIDEO_DIR__/rk24OUu_kJQ.mp4,entity recognition,A,D,D,D,D,C,D,D,A,D,D,C,D
+2164,__VIDEO_DIR__/rk24OUu_kJQ.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+2166,__VIDEO_DIR__/rk24OUu_kJQ.mp4,event understanding,C,D,C,D,D,D,C,D,D,C,D,D,C
+2171,__VIDEO_DIR__/rk24OUu_kJQ.mp4,event understanding,A,B,C,B,B,C,A,C,C,B,B,C,A
+2174,__VIDEO_DIR__/rk24OUu_kJQ.mp4,entity recognition,D,C,C,C,C,C,C,C,C,C,C,D,C
+2175,__VIDEO_DIR__/rk24OUu_kJQ.mp4,event understanding,D,B,B,B,A,A,B,A,B,B,A,B,B
+2176,__VIDEO_DIR__/rk24OUu_kJQ.mp4,entity recognition,B,D,D,D,D,B,B,D,B,B,D,B,B
+2178,__VIDEO_DIR__/rk24OUu_kJQ.mp4,temporal grounding,A,C,C,C,C,C,C,C,A,C,C,A,C
+2179,__VIDEO_DIR__/rk24OUu_kJQ.mp4,entity recognition,D,B,D,B,B,B,B,B,B,B,B,B,B
+2181,__VIDEO_DIR__/rk24OUu_kJQ.mp4,event understanding,B,C,C,C,D,A,B,D,A,B,D,A,B
+2243,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,B,B,C,B,B,B,B,C,C,B,B,B,B
+2244,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,D,C,B,C,A,A,A,A,A,A,C,A,A
+2245,__VIDEO_DIR__/16Z-XQh9jhk.mp4,event understanding,A,A,A,A,B,C,D,B,C,A,B,C,A
+2248,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,C,C,B,C,C,B,B,B,B,B,B,B,B
+2250,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,C,C,D,D,D,D,C,D,D,A,D,D,B
+2251,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,C,C,D,C,C,C,C,C,C,C,C,C,C
+2253,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,C,A,A,A,B,B,B,B,B,B,B,B,B
+2255,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,B,C,D,C,D,D,C,D,D,C,D,D,B
+2256,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,A,C,C,C,C,C,D,C,C,A,C,C,A
+2257,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+2259,__VIDEO_DIR__/16Z-XQh9jhk.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+2260,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,C,A,A,A,A,A,A,A,A,A,A,A,A
+2262,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+2264,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,B,C,C,C,D,B,C,D,D,C,D,B,C
+2265,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,B,D,B,B,D,D,B,D,B,B,D,B,B
+2266,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,B,C,C,C,C,C,C,C,C,C,C,C,C
+2267,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+2268,__VIDEO_DIR__/16Z-XQh9jhk.mp4,entity recognition,B,D,D,D,D,C,D,D,D,C,D,C,C
+2269,__VIDEO_DIR__/16Z-XQh9jhk.mp4,temporal grounding,B,B,A,A,B,C,A,B,C,C,B,C,A
+2270,__VIDEO_DIR__/16Z-XQh9jhk.mp4,event understanding,C,A,D,A,A,A,A,D,A,A,A,A,A
+2271,__VIDEO_DIR__/16Z-XQh9jhk.mp4,reasoning,B,B,B,B,B,B,B,B,B,B,B,B,B
+2273,__VIDEO_DIR__/16Z-XQh9jhk.mp4,summarization,C,C,C,C,C,C,C,C,C,C,C,C,C
+2274,__VIDEO_DIR__/idZkam9zqAs.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+2277,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,D,B,B,B,C,C,B,C,B,B,C,C,B
+2282,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,A,A,A,A,A,A,A,D,A,A,A,A,A
+2283,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,B,B,B,B,B,D,B,B,B,B,B,D,B
+2284,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+2285,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,A,A,C,A,A,A,A,A,A,C,A,A,A
+2286,__VIDEO_DIR__/idZkam9zqAs.mp4,event understanding,A,D,D,D,D,D,D,D,D,D,D,D,D
+2287,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,A,D,D,A,D,A,A,D,D,A,D,A,A
+2288,__VIDEO_DIR__/idZkam9zqAs.mp4,event understanding,D,A,A,A,D,D,A,D,D,D,D,D,A
+2290,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,B,C,C,C,C,B,B,C,B,B,C,B,B
+2291,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,B,D,C,D,C,B,B,C,B,B,C,B,B
+2292,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,B,B,B,B,B,B,B,B,D,A,B,D,A
+2293,__VIDEO_DIR__/idZkam9zqAs.mp4,key information retrieval,D,D,D,D,D,A,D,D,A,D,D,D,D
+2294,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,D,C,C,C,C,A,C,C,C,C,C,A,C
+2296,__VIDEO_DIR__/idZkam9zqAs.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+2297,__VIDEO_DIR__/idZkam9zqAs.mp4,key information retrieval,D,C,C,C,C,C,C,C,C,C,D,C,C
+2301,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,A,D,D,D,D,D,D,D,D,D,D,D,D
+2303,__VIDEO_DIR__/idZkam9zqAs.mp4,entity recognition,D,A,A,B,A,A,B,A,A,B,A,A,B
+2362,__VIDEO_DIR__/xECIRjlxM3U.mp4,event understanding,B,D,A,B,D,A,B,D,A,B,B,B,B
+2367,__VIDEO_DIR__/xECIRjlxM3U.mp4,temporal grounding,A,A,A,A,A,A,B,A,A,B,A,A,B
+2370,__VIDEO_DIR__/xECIRjlxM3U.mp4,entity recognition,B,B,A,B,B,B,B,C,A,B,B,B,B
+2371,__VIDEO_DIR__/xECIRjlxM3U.mp4,event understanding,B,C,C,C,D,C,D,D,B,B,D,B,B
+2372,__VIDEO_DIR__/xECIRjlxM3U.mp4,event understanding,B,D,D,D,D,D,B,D,D,B,D,D,B
+2373,__VIDEO_DIR__/xECIRjlxM3U.mp4,temporal grounding,D,C,A,C,B,A,B,B,D,B,D,A,B
+2375,__VIDEO_DIR__/xECIRjlxM3U.mp4,event understanding,C,C,C,C,C,C,C,C,D,D,C,C,C
+2376,__VIDEO_DIR__/xECIRjlxM3U.mp4,event understanding,C,C,A,A,D,A,A,D,D,A,D,D,A
+2378,__VIDEO_DIR__/xECIRjlxM3U.mp4,temporal grounding,A,D,B,B,A,D,D,A,A,D,D,D,D
+2379,__VIDEO_DIR__/xECIRjlxM3U.mp4,event understanding,C,C,C,C,C,A,A,A,A,A,C,C,C
+2380,__VIDEO_DIR__/xECIRjlxM3U.mp4,event understanding,A,D,D,D,A,A,A,A,D,D,A,A,A
+2381,__VIDEO_DIR__/xECIRjlxM3U.mp4,key information retrieval,A,A,A,A,A,A,A,D,A,A,A,A,A
+2383,__VIDEO_DIR__/xECIRjlxM3U.mp4,temporal grounding,A,B,A,B,D,A,A,D,D,A,D,A,A
+2385,__VIDEO_DIR__/xECIRjlxM3U.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,C
+2386,__VIDEO_DIR__/xECIRjlxM3U.mp4,entity recognition,D,C,C,C,C,D,C,C,D,C,C,D,C
+2387,__VIDEO_DIR__/xECIRjlxM3U.mp4,event understanding,C,C,C,C,C,C,C,D,D,C,C,C,C
+2390,__VIDEO_DIR__/xECIRjlxM3U.mp4,event understanding,C,C,C,C,C,D,C,C,D,C,C,D,C
+2391,__VIDEO_DIR__/xECIRjlxM3U.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+2392,__VIDEO_DIR__/o-gLbgpzCc8.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+2393,__VIDEO_DIR__/o-gLbgpzCc8.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+2394,__VIDEO_DIR__/o-gLbgpzCc8.mp4,entity recognition,D,D,D,D,D,D,B,D,D,B,D,D,B
+2395,__VIDEO_DIR__/o-gLbgpzCc8.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+2396,__VIDEO_DIR__/o-gLbgpzCc8.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+2398,__VIDEO_DIR__/o-gLbgpzCc8.mp4,entity recognition,C,A,A,A,B,A,A,B,A,B,B,D,B
+2400,__VIDEO_DIR__/o-gLbgpzCc8.mp4,entity recognition,C,C,D,D,D,D,B,D,D,B,D,D,B
+2401,__VIDEO_DIR__/o-gLbgpzCc8.mp4,event understanding,C,B,B,B,B,B,B,A,B,A,B,B,B
+2407,__VIDEO_DIR__/o-gLbgpzCc8.mp4,entity recognition,D,C,C,C,C,D,D,C,D,D,C,D,D
+2408,__VIDEO_DIR__/o-gLbgpzCc8.mp4,event understanding,A,C,C,C,A,A,A,A,A,A,C,A,A
+2411,__VIDEO_DIR__/o-gLbgpzCc8.mp4,entity recognition,B,C,C,C,A,A,A,A,A,A,A,A,A
+2413,__VIDEO_DIR__/o-gLbgpzCc8.mp4,event understanding,C,B,B,B,B,B,B,B,B,B,B,B,B
+2414,__VIDEO_DIR__/o-gLbgpzCc8.mp4,entity recognition,B,D,D,D,D,A,A,D,A,A,D,A,A
+2417,__VIDEO_DIR__/o-gLbgpzCc8.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+2453,__VIDEO_DIR__/QWXlvx1GoTY.mp4,entity recognition,A,C,D,C,B,C,B,B,C,B,B,C,B
+2454,__VIDEO_DIR__/QWXlvx1GoTY.mp4,temporal grounding,C,D,D,C,D,D,C,D,C,D,C,C,C
+2455,__VIDEO_DIR__/QWXlvx1GoTY.mp4,entity recognition,D,B,B,B,B,B,B,B,B,B,B,B,B
+2456,__VIDEO_DIR__/QWXlvx1GoTY.mp4,entity recognition,C,C,C,A,C,C,C,C,C,D,D,D,D
+2457,__VIDEO_DIR__/QWXlvx1GoTY.mp4,entity recognition,D,B,B,B,B,D,B,B,D,B,B,B,B
+2459,__VIDEO_DIR__/QWXlvx1GoTY.mp4,event understanding,D,C,C,C,D,A,A,D,B,D,C,C,C
+2463,__VIDEO_DIR__/QWXlvx1GoTY.mp4,event understanding,B,C,C,C,C,B,B,C,A,A,C,B,B
+2465,__VIDEO_DIR__/QWXlvx1GoTY.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+2466,__VIDEO_DIR__/QWXlvx1GoTY.mp4,temporal grounding,C,C,C,C,C,C,C,D,D,D,C,D,C
+2468,__VIDEO_DIR__/QWXlvx1GoTY.mp4,entity recognition,D,C,C,C,C,C,C,B,C,C,C,C,C
+2469,__VIDEO_DIR__/QWXlvx1GoTY.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,A,A
+2473,__VIDEO_DIR__/QWXlvx1GoTY.mp4,entity recognition,B,D,A,D,D,D,D,D,D,D,D,D,D
+2474,__VIDEO_DIR__/QWXlvx1GoTY.mp4,event understanding,D,D,D,D,D,D,D,B,D,D,C,D,D
+2475,__VIDEO_DIR__/QWXlvx1GoTY.mp4,key information retrieval,C,B,D,C,D,D,D,D,D,B,C,C,C
+2476,__VIDEO_DIR__/QWXlvx1GoTY.mp4,entity recognition,A,B,B,B,B,D,B,B,B,B,B,B,B
+2477,__VIDEO_DIR__/QWXlvx1GoTY.mp4,event understanding,A,B,B,B,A,A,A,A,B,A,A,A,A
+2479,__VIDEO_DIR__/QB7FoIpx8os.mp4,entity recognition,B,B,B,B,B,C,B,B,D,B,B,C,D
+2480,__VIDEO_DIR__/QB7FoIpx8os.mp4,key information retrieval,A,A,C,A,A,A,A,C,A,C,A,A,A
+2481,__VIDEO_DIR__/QB7FoIpx8os.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+2482,__VIDEO_DIR__/QB7FoIpx8os.mp4,event understanding,B,B,B,B,B,B,B,D,D,B,D,B,B
+2483,__VIDEO_DIR__/QB7FoIpx8os.mp4,reasoning,D,D,D,D,D,D,D,D,D,D,D,D,D
+2487,__VIDEO_DIR__/QB7FoIpx8os.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+2489,__VIDEO_DIR__/QB7FoIpx8os.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+2490,__VIDEO_DIR__/QB7FoIpx8os.mp4,entity recognition,C,B,B,B,B,B,B,D,D,B,B,B,B
+2491,__VIDEO_DIR__/QB7FoIpx8os.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+2492,__VIDEO_DIR__/QB7FoIpx8os.mp4,entity recognition,A,C,C,C,C,C,C,C,C,C,C,C,C
+2493,__VIDEO_DIR__/QB7FoIpx8os.mp4,entity recognition,D,D,B,A,D,D,D,D,D,B,D,D,B
+2494,__VIDEO_DIR__/QB7FoIpx8os.mp4,entity recognition,C,B,B,B,B,B,B,D,B,D,D,B,D
+2495,__VIDEO_DIR__/QB7FoIpx8os.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+2496,__VIDEO_DIR__/QB7FoIpx8os.mp4,entity recognition,A,B,D,B,A,B,B,D,B,D,A,B,B
+2498,__VIDEO_DIR__/QB7FoIpx8os.mp4,event understanding,A,B,B,B,C,A,B,B,B,B,C,B,B
+2501,__VIDEO_DIR__/QB7FoIpx8os.mp4,event understanding,D,D,D,D,D,D,B,D,D,A,D,D,D
+2502,__VIDEO_DIR__/QB7FoIpx8os.mp4,entity recognition,B,B,B,B,A,B,B,A,B,B,A,B,B
+2561,__VIDEO_DIR__/-hgaSElC3wU.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+2565,__VIDEO_DIR__/-hgaSElC3wU.mp4,entity recognition,B,C,C,C,C,D,B,B,D,D,C,C,B
+2567,__VIDEO_DIR__/-hgaSElC3wU.mp4,reasoning,B,B,B,C,B,B,B,C,B,B,C,B,B
+2568,__VIDEO_DIR__/-hgaSElC3wU.mp4,event understanding,D,A,A,A,A,A,A,A,A,A,A,A,A
+2573,__VIDEO_DIR__/-hgaSElC3wU.mp4,entity recognition,B,C,C,A,D,C,D,D,D,D,D,D,D
+2574,__VIDEO_DIR__/-hgaSElC3wU.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+2576,__VIDEO_DIR__/-hgaSElC3wU.mp4,entity recognition,A,B,B,B,B,A,B,C,A,B,C,A,B
+2580,__VIDEO_DIR__/-hgaSElC3wU.mp4,key information retrieval,A,D,A,A,A,A,A,D,A,A,A,A,A
+2584,__VIDEO_DIR__/KbahC-QCKU8.mp4,entity recognition,B,A,A,B,D,D,A,D,D,A,D,D,A
+2585,__VIDEO_DIR__/KbahC-QCKU8.mp4,event understanding,C,B,B,B,B,B,B,C,C,C,B,B,B
+2590,__VIDEO_DIR__/KbahC-QCKU8.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+2592,__VIDEO_DIR__/KbahC-QCKU8.mp4,entity recognition,B,C,C,C,C,C,B,C,C,B,C,C,B
+2593,__VIDEO_DIR__/KbahC-QCKU8.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,D,D,D,D
+2596,__VIDEO_DIR__/KbahC-QCKU8.mp4,event understanding,B,D,D,D,A,A,A,A,A,A,A,A,A
+2597,__VIDEO_DIR__/KbahC-QCKU8.mp4,temporal grounding,D,D,D,D,D,D,D,D,D,D,D,D,D
+2598,__VIDEO_DIR__/KbahC-QCKU8.mp4,entity recognition,C,C,C,C,C,C,A,C,C,C,C,C,A
+2599,__VIDEO_DIR__/KbahC-QCKU8.mp4,summarization,C,B,B,B,C,C,B,C,B,B,C,B,B
+2600,__VIDEO_DIR__/KbahC-QCKU8.mp4,event understanding,D,A,A,A,A,A,A,A,A,A,A,A,A
+2601,__VIDEO_DIR__/KbahC-QCKU8.mp4,reasoning,A,B,B,B,B,D,D,A,D,D,A,D,D
+2604,__VIDEO_DIR__/KbahC-QCKU8.mp4,event understanding,C,B,B,D,B,B,B,A,B,B,B,B,B
+2605,__VIDEO_DIR__/KbahC-QCKU8.mp4,event understanding,D,B,B,B,C,B,B,C,B,B,C,B,B
+2606,__VIDEO_DIR__/KbahC-QCKU8.mp4,event understanding,A,B,D,D,C,C,A,B,C,D,D,C,D
+2607,__VIDEO_DIR__/KbahC-QCKU8.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+2608,__VIDEO_DIR__/KbahC-QCKU8.mp4,entity recognition,B,C,D,C,D,D,C,D,D,D,D,D,C
+2641,__VIDEO_DIR__/hROKtPqktO8.mp4,event understanding,D,C,C,C,C,D,D,C,D,D,C,D,D
+2642,__VIDEO_DIR__/hROKtPqktO8.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+2646,__VIDEO_DIR__/hROKtPqktO8.mp4,entity recognition,D,C,C,C,D,D,C,D,C,D,D,C,C
+2647,__VIDEO_DIR__/hROKtPqktO8.mp4,key information retrieval,D,D,D,D,D,D,A,C,D,A,D,D,D
+2651,__VIDEO_DIR__/hROKtPqktO8.mp4,entity recognition,D,D,A,D,D,D,A,A,A,A,D,A,A
+2652,__VIDEO_DIR__/hROKtPqktO8.mp4,event understanding,D,C,B,C,C,C,C,C,C,B,C,C,B
+2654,__VIDEO_DIR__/hROKtPqktO8.mp4,key information retrieval,A,B,B,B,B,B,B,C,B,B,B,B,B
+2657,__VIDEO_DIR__/hROKtPqktO8.mp4,reasoning,B,B,B,A,A,A,B,A,A,B,A,A,A
+2658,__VIDEO_DIR__/hROKtPqktO8.mp4,summarization,C,C,C,C,C,C,C,C,C,A,C,C,A
+2664,__VIDEO_DIR__/tH_5YbklevQ.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+2665,__VIDEO_DIR__/tH_5YbklevQ.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+2672,__VIDEO_DIR__/tH_5YbklevQ.mp4,entity recognition,A,A,A,A,A,C,A,A,C,A,A,C,A
+2673,__VIDEO_DIR__/tH_5YbklevQ.mp4,entity recognition,C,C,C,C,C,C,C,D,D,C,C,C,C
+2674,__VIDEO_DIR__/tH_5YbklevQ.mp4,entity recognition,C,A,A,A,A,A,B,A,B,B,A,A,B
+2675,__VIDEO_DIR__/tH_5YbklevQ.mp4,reasoning,A,A,B,A,A,A,A,A,A,A,A,A,A
+2677,__VIDEO_DIR__/tH_5YbklevQ.mp4,event understanding,D,A,C,A,A,A,A,C,A,A,C,A,A
+2678,__VIDEO_DIR__/tH_5YbklevQ.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+2680,__VIDEO_DIR__/tH_5YbklevQ.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+2682,__VIDEO_DIR__/tH_5YbklevQ.mp4,event understanding,A,D,B,B,D,D,B,D,D,B,D,D,B
+2683,__VIDEO_DIR__/tH_5YbklevQ.mp4,entity recognition,C,D,D,B,D,D,B,D,B,B,D,B,B
+2684,__VIDEO_DIR__/tH_5YbklevQ.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+2685,__VIDEO_DIR__/tH_5YbklevQ.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+2689,__VIDEO_DIR__/tH_5YbklevQ.mp4,reasoning,D,D,D,D,D,D,D,D,D,D,D,D,D
+2692,__VIDEO_DIR__/tH_5YbklevQ.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+2723,__VIDEO_DIR__/USfvmoalqsw.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+2725,__VIDEO_DIR__/USfvmoalqsw.mp4,summarization,B,A,A,A,C,C,A,C,C,A,C,C,A
+2728,__VIDEO_DIR__/USfvmoalqsw.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+2729,__VIDEO_DIR__/USfvmoalqsw.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,D,C
+2731,__VIDEO_DIR__/USfvmoalqsw.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+2732,__VIDEO_DIR__/USfvmoalqsw.mp4,summarization,C,A,A,A,A,C,C,B,C,D,A,C,C
+2733,__VIDEO_DIR__/USfvmoalqsw.mp4,entity recognition,C,D,D,D,D,D,D,D,D,D,D,D,D
+2736,__VIDEO_DIR__/USfvmoalqsw.mp4,event understanding,C,A,A,A,D,D,A,D,D,A,D,D,A
+2739,__VIDEO_DIR__/USfvmoalqsw.mp4,summarization,B,A,A,A,B,C,B,B,C,B,B,C,B
+2741,__VIDEO_DIR__/USfvmoalqsw.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+2746,__VIDEO_DIR__/USfvmoalqsw.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+2747,__VIDEO_DIR__/USfvmoalqsw.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+2750,__VIDEO_DIR__/USfvmoalqsw.mp4,event understanding,A,A,A,B,A,A,A,D,D,A,D,A,A
+2751,__VIDEO_DIR__/USfvmoalqsw.mp4,event understanding,A,C,A,C,A,A,A,A,A,A,C,A,A
+2753,__VIDEO_DIR__/evYm0cELO3I.mp4,entity recognition,A,A,A,A,A,A,A,D,A,A,A,A,A
+2754,__VIDEO_DIR__/evYm0cELO3I.mp4,entity recognition,C,C,C,B,C,C,B,C,A,A,C,A,B
+2756,__VIDEO_DIR__/evYm0cELO3I.mp4,event understanding,D,C,C,C,C,C,C,D,D,D,C,C,C
+2757,__VIDEO_DIR__/evYm0cELO3I.mp4,event understanding,D,A,A,A,A,A,A,A,A,A,A,A,A
+2759,__VIDEO_DIR__/evYm0cELO3I.mp4,key information retrieval,A,C,C,C,C,C,B,A,C,A,A,A,A
+2762,__VIDEO_DIR__/evYm0cELO3I.mp4,summarization,D,B,B,B,B,B,D,B,B,D,B,D,D
+2763,__VIDEO_DIR__/evYm0cELO3I.mp4,temporal grounding,C,C,C,C,B,A,D,B,A,D,B,A,A
+2764,__VIDEO_DIR__/evYm0cELO3I.mp4,temporal grounding,D,C,A,A,C,A,D,B,A,D,C,A,D
+2766,__VIDEO_DIR__/evYm0cELO3I.mp4,entity recognition,D,C,C,C,D,A,A,D,D,A,D,D,A
+2767,__VIDEO_DIR__/evYm0cELO3I.mp4,entity recognition,B,D,D,D,C,B,B,B,B,D,B,B,D
+2768,__VIDEO_DIR__/evYm0cELO3I.mp4,reasoning,B,B,B,B,A,A,A,A,A,A,A,A,A
+2769,__VIDEO_DIR__/evYm0cELO3I.mp4,entity recognition,D,D,D,C,D,D,D,D,D,D,D,C,D
+2770,__VIDEO_DIR__/evYm0cELO3I.mp4,reasoning,D,A,A,A,D,A,A,C,A,A,C,A,A
+2771,__VIDEO_DIR__/evYm0cELO3I.mp4,event understanding,C,B,B,B,B,B,B,B,B,B,B,B,B
+2773,__VIDEO_DIR__/evYm0cELO3I.mp4,reasoning,D,A,A,A,A,A,C,A,A,A,A,A,A
+2776,__VIDEO_DIR__/evYm0cELO3I.mp4,temporal grounding,C,A,A,A,A,A,A,A,A,B,A,A,A
+2778,__VIDEO_DIR__/evYm0cELO3I.mp4,entity recognition,A,A,B,A,A,A,A,B,A,B,A,A,A
+2779,__VIDEO_DIR__/evYm0cELO3I.mp4,temporal grounding,A,B,B,B,B,B,B,B,B,B,B,B,B
+2780,__VIDEO_DIR__/evYm0cELO3I.mp4,key information retrieval,D,C,C,D,C,C,C,C,C,C,D,D,D
+2781,__VIDEO_DIR__/evYm0cELO3I.mp4,entity recognition,A,B,B,B,B,C,B,B,C,B,B,B,B
+2783,__VIDEO_DIR__/RbpKkvlHYTw.mp4,key information retrieval,A,A,B,A,A,A,A,D,B,B,D,D,A
+2786,__VIDEO_DIR__/RbpKkvlHYTw.mp4,entity recognition,B,C,B,C,C,C,C,B,B,B,C,C,C
+2787,__VIDEO_DIR__/RbpKkvlHYTw.mp4,event understanding,B,D,D,D,D,D,B,D,D,B,D,D,D
+2788,__VIDEO_DIR__/RbpKkvlHYTw.mp4,entity recognition,D,D,D,D,D,D,B,D,D,D,D,C,D
+2790,__VIDEO_DIR__/RbpKkvlHYTw.mp4,entity recognition,C,C,D,D,C,C,D,C,C,D,D,C,D
+2795,__VIDEO_DIR__/RbpKkvlHYTw.mp4,event understanding,A,C,C,C,B,B,B,B,C,C,B,B,C
+2804,__VIDEO_DIR__/RbpKkvlHYTw.mp4,key information retrieval,D,D,B,D,D,D,D,B,B,B,D,C,A
+2805,__VIDEO_DIR__/RbpKkvlHYTw.mp4,event understanding,B,B,C,B,B,B,B,C,C,B,C,B,B
+2806,__VIDEO_DIR__/RbpKkvlHYTw.mp4,entity recognition,B,B,C,B,C,B,B,C,B,B,C,B,B
+2807,__VIDEO_DIR__/RbpKkvlHYTw.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+2809,__VIDEO_DIR__/RbpKkvlHYTw.mp4,key information retrieval,B,D,D,D,D,B,B,D,B,D,D,B,B
+2810,__VIDEO_DIR__/RbpKkvlHYTw.mp4,key information retrieval,A,A,A,A,A,A,A,D,D,A,A,A,A
+2812,__VIDEO_DIR__/RbpKkvlHYTw.mp4,event understanding,A,A,A,A,A,A,A,A,C,A,A,A,A
+2815,__VIDEO_DIR__/Mcggugol2ts.mp4,event understanding,D,B,B,B,C,B,B,C,B,B,C,B,B
+2817,__VIDEO_DIR__/Mcggugol2ts.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,D,D,D,D
+2819,__VIDEO_DIR__/Mcggugol2ts.mp4,event understanding,B,B,D,B,D,D,B,D,D,B,D,D,B
+2821,__VIDEO_DIR__/Mcggugol2ts.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+2822,__VIDEO_DIR__/Mcggugol2ts.mp4,entity recognition,D,B,B,B,D,B,B,D,B,B,D,B,B
+2823,__VIDEO_DIR__/Mcggugol2ts.mp4,event understanding,B,C,B,B,C,C,B,C,C,B,C,C,B
+2824,__VIDEO_DIR__/Mcggugol2ts.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,B,D,D,D
+2825,__VIDEO_DIR__/Mcggugol2ts.mp4,key information retrieval,C,D,D,D,D,D,D,D,D,D,D,D,C
+2826,__VIDEO_DIR__/Mcggugol2ts.mp4,summarization,C,B,B,B,B,B,B,B,B,B,B,B,B
+2827,__VIDEO_DIR__/Mcggugol2ts.mp4,entity recognition,D,B,B,B,D,B,B,B,B,B,D,B,B
+2828,__VIDEO_DIR__/Mcggugol2ts.mp4,entity recognition,D,D,B,B,D,D,D,D,D,D,D,D,D
+2829,__VIDEO_DIR__/Mcggugol2ts.mp4,entity recognition,A,C,C,C,D,C,C,D,C,C,D,C,C
+2832,__VIDEO_DIR__/Mcggugol2ts.mp4,key information retrieval,A,A,A,A,A,A,A,B,D,B,A,A,A
+2833,__VIDEO_DIR__/Mcggugol2ts.mp4,key information retrieval,C,C,A,C,B,D,B,C,D,D,B,D,B
+2834,__VIDEO_DIR__/Mcggugol2ts.mp4,reasoning,C,C,C,C,C,B,B,C,B,B,C,B,B
+2837,__VIDEO_DIR__/Mcggugol2ts.mp4,event understanding,B,D,D,D,D,B,B,D,D,D,D,D,D
+2869,__VIDEO_DIR__/_T2Avd3tFHc.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+2871,__VIDEO_DIR__/_T2Avd3tFHc.mp4,event understanding,C,C,C,C,D,D,D,C,D,D,D,D,D
+2872,__VIDEO_DIR__/_T2Avd3tFHc.mp4,summarization,D,D,A,A,D,D,D,D,D,D,D,D,D
+2873,__VIDEO_DIR__/_T2Avd3tFHc.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+2876,__VIDEO_DIR__/_T2Avd3tFHc.mp4,event understanding,B,C,C,C,C,C,C,C,C,C,C,C,C
+2877,__VIDEO_DIR__/_T2Avd3tFHc.mp4,entity recognition,D,A,B,B,B,A,A,B,A,A,B,A,B
+2882,__VIDEO_DIR__/_T2Avd3tFHc.mp4,event understanding,A,B,B,A,A,A,B,A,A,B,A,A,C
+2883,__VIDEO_DIR__/_T2Avd3tFHc.mp4,entity recognition,B,C,C,C,A,C,C,C,C,C,D,C,C
+2884,__VIDEO_DIR__/_T2Avd3tFHc.mp4,reasoning,A,B,C,C,B,A,B,C,C,B,B,A,A
+2886,__VIDEO_DIR__/_T2Avd3tFHc.mp4,entity recognition,C,C,C,C,C,A,C,A,A,A,C,A,C
+2887,__VIDEO_DIR__/_T2Avd3tFHc.mp4,entity recognition,C,C,C,C,A,A,C,A,A,C,A,A,C
+2888,__VIDEO_DIR__/_T2Avd3tFHc.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+2890,__VIDEO_DIR__/_T2Avd3tFHc.mp4,reasoning,D,A,A,A,D,D,D,A,A,A,D,D,A
+2891,__VIDEO_DIR__/_T2Avd3tFHc.mp4,temporal grounding,D,D,D,D,D,D,B,D,D,D,D,D,B
+2893,__VIDEO_DIR__/_T2Avd3tFHc.mp4,event understanding,C,C,D,C,C,C,C,C,D,D,C,C,C
+2894,__VIDEO_DIR__/_T2Avd3tFHc.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+2896,__VIDEO_DIR__/_T2Avd3tFHc.mp4,key information retrieval,B,A,A,B,D,A,A,D,D,A,D,B,B
+2898,__VIDEO_DIR__/RCAqKnvu_P0.mp4,temporal grounding,D,C,C,C,C,C,D,C,C,D,D,D,D
+2899,__VIDEO_DIR__/RCAqKnvu_P0.mp4,key information retrieval,C,C,C,C,C,C,C,C,C,C,C,C,C
+2900,__VIDEO_DIR__/RCAqKnvu_P0.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+2901,__VIDEO_DIR__/RCAqKnvu_P0.mp4,temporal grounding,C,C,C,C,C,C,C,C,C,C,C,C,C
+2904,__VIDEO_DIR__/RCAqKnvu_P0.mp4,key information retrieval,D,A,A,B,C,C,B,B,D,D,C,D,B
+2906,__VIDEO_DIR__/RCAqKnvu_P0.mp4,key information retrieval,B,B,B,B,B,B,B,B,A,B,B,B,B
+2908,__VIDEO_DIR__/RCAqKnvu_P0.mp4,entity recognition,C,C,C,C,C,C,C,C,C,A,C,C,C
+2909,__VIDEO_DIR__/RCAqKnvu_P0.mp4,entity recognition,B,B,B,B,B,D,D,D,D,D,B,B,B
+2912,__VIDEO_DIR__/RCAqKnvu_P0.mp4,reasoning,A,A,D,A,A,A,A,D,A,A,A,A,A
+2913,__VIDEO_DIR__/RCAqKnvu_P0.mp4,event understanding,D,B,D,B,B,B,B,D,D,D,D,D,B
+2914,__VIDEO_DIR__/RCAqKnvu_P0.mp4,event understanding,B,B,B,B,A,A,A,D,A,A,A,A,A
+2915,__VIDEO_DIR__/RCAqKnvu_P0.mp4,event understanding,C,C,A,C,C,C,A,B,C,B,C,C,C
+2917,__VIDEO_DIR__/RCAqKnvu_P0.mp4,event understanding,B,B,C,B,B,B,B,A,A,A,B,B,B
+2919,__VIDEO_DIR__/RCAqKnvu_P0.mp4,event understanding,D,D,C,D,D,D,D,D,D,D,D,D,D
+2922,__VIDEO_DIR__/RCAqKnvu_P0.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+2958,__VIDEO_DIR__/JPPMz8fEml0.mp4,key information retrieval,D,B,B,C,C,C,C,C,C,C,C,C,D
+2963,__VIDEO_DIR__/JPPMz8fEml0.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,D,D,D,D
+2965,__VIDEO_DIR__/JPPMz8fEml0.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+2967,__VIDEO_DIR__/JPPMz8fEml0.mp4,reasoning,C,C,C,C,A,A,C,D,D,C,D,D,C
+2972,__VIDEO_DIR__/JPPMz8fEml0.mp4,event understanding,A,B,A,C,B,A,A,A,A,A,C,C,A
+2975,__VIDEO_DIR__/JPPMz8fEml0.mp4,reasoning,B,B,B,B,B,B,B,B,B,B,B,B,B
+2976,__VIDEO_DIR__/JPPMz8fEml0.mp4,reasoning,C,C,A,A,A,A,A,A,A,A,A,A,A
+2977,__VIDEO_DIR__/JPPMz8fEml0.mp4,key information retrieval,D,C,C,C,C,C,C,C,C,C,C,A,C
+2981,__VIDEO_DIR__/JPPMz8fEml0.mp4,reasoning,D,D,A,A,A,A,A,A,A,A,A,A,A
+2982,__VIDEO_DIR__/JPPMz8fEml0.mp4,entity recognition,B,C,C,C,B,C,C,C,C,C,C,C,C
+2983,__VIDEO_DIR__/JPPMz8fEml0.mp4,event understanding,C,B,C,B,B,B,B,B,A,B,B,B,B
+2984,__VIDEO_DIR__/JPPMz8fEml0.mp4,event understanding,C,D,D,D,D,D,D,D,D,D,D,D,D
+2987,__VIDEO_DIR__/JPPMz8fEml0.mp4,event understanding,D,C,C,C,C,C,C,C,C,C,C,C,C
+3019,__VIDEO_DIR__/iA_69g87Ilw.mp4,event understanding,B,B,B,B,B,B,D,B,B,B,B,B,A
+3021,__VIDEO_DIR__/iA_69g87Ilw.mp4,entity recognition,A,B,B,B,D,D,B,D,A,B,D,D,B
+3023,__VIDEO_DIR__/iA_69g87Ilw.mp4,entity recognition,D,A,B,D,D,D,A,B,A,B,D,D,A
+3025,__VIDEO_DIR__/iA_69g87Ilw.mp4,entity recognition,A,D,A,A,D,D,A,D,A,A,D,D,A
+3027,__VIDEO_DIR__/iA_69g87Ilw.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+3028,__VIDEO_DIR__/iA_69g87Ilw.mp4,event understanding,D,C,C,C,C,B,B,C,B,B,C,B,B
+3030,__VIDEO_DIR__/iA_69g87Ilw.mp4,event understanding,D,B,B,B,B,B,B,B,B,B,B,B,B
+3034,__VIDEO_DIR__/iA_69g87Ilw.mp4,event understanding,D,D,C,D,D,D,D,D,C,D,D,D,D
+3035,__VIDEO_DIR__/iA_69g87Ilw.mp4,entity recognition,B,D,D,D,D,D,D,D,D,D,D,D,D
+3036,__VIDEO_DIR__/iA_69g87Ilw.mp4,entity recognition,B,D,D,D,D,D,D,D,D,D,D,D,D
+3040,__VIDEO_DIR__/iA_69g87Ilw.mp4,entity recognition,C,C,C,C,C,C,B,D,C,B,C,C,B
+3044,__VIDEO_DIR__/iA_69g87Ilw.mp4,summarization,C,C,C,C,C,C,C,C,C,C,C,C,C
+3045,__VIDEO_DIR__/iA_69g87Ilw.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+3047,__VIDEO_DIR__/iA_69g87Ilw.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+3078,__VIDEO_DIR__/wgBlACG927Y.mp4,key information retrieval,D,D,D,B,D,D,D,D,D,D,D,D,D
+3080,__VIDEO_DIR__/wgBlACG927Y.mp4,entity recognition,A,C,C,C,C,A,C,C,A,C,C,A,C
+3082,__VIDEO_DIR__/wgBlACG927Y.mp4,summarization,D,C,C,C,C,C,C,C,C,C,C,C,C
+3084,__VIDEO_DIR__/wgBlACG927Y.mp4,entity recognition,B,B,B,B,B,B,B,D,B,B,D,B,B
+3087,__VIDEO_DIR__/wgBlACG927Y.mp4,entity recognition,C,B,B,A,A,B,B,A,B,B,B,B,B
+3088,__VIDEO_DIR__/wgBlACG927Y.mp4,event understanding,B,D,D,D,D,A,B,D,A,B,B,A,D
+3089,__VIDEO_DIR__/wgBlACG927Y.mp4,event understanding,B,C,C,C,C,C,C,B,C,C,B,C,C
+3092,__VIDEO_DIR__/wgBlACG927Y.mp4,entity recognition,C,C,C,C,D,D,C,D,D,C,D,D,C
+3093,__VIDEO_DIR__/wgBlACG927Y.mp4,event understanding,B,B,B,B,A,A,B,B,A,B,B,A,B
+3094,__VIDEO_DIR__/wgBlACG927Y.mp4,entity recognition,B,B,B,B,A,B,B,A,A,B,B,B,B
+3097,__VIDEO_DIR__/wgBlACG927Y.mp4,reasoning,D,B,D,D,D,D,D,D,D,D,D,D,D
+3098,__VIDEO_DIR__/wgBlACG927Y.mp4,entity recognition,B,B,B,B,A,A,B,A,A,A,A,A,B
+3102,__VIDEO_DIR__/wgBlACG927Y.mp4,entity recognition,B,D,D,D,D,B,D,D,B,D,D,B,D
+3103,__VIDEO_DIR__/wgBlACG927Y.mp4,event understanding,A,A,C,A,A,A,A,A,A,A,A,A,A
+3105,__VIDEO_DIR__/wgBlACG927Y.mp4,key information retrieval,D,B,B,B,B,A,B,C,B,B,B,A,B
+3108,__VIDEO_DIR__/2zkJFv-ro4A.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+3113,__VIDEO_DIR__/2zkJFv-ro4A.mp4,event understanding,A,A,A,A,A,A,D,A,A,D,A,A,A
+3118,__VIDEO_DIR__/2zkJFv-ro4A.mp4,entity recognition,A,C,C,C,D,D,C,D,D,D,D,D,D
+3119,__VIDEO_DIR__/2zkJFv-ro4A.mp4,entity recognition,C,C,A,C,A,A,B,A,A,B,A,A,B
+3122,__VIDEO_DIR__/2zkJFv-ro4A.mp4,entity recognition,D,C,C,C,D,D,C,C,D,C,D,D,C
+3123,__VIDEO_DIR__/2zkJFv-ro4A.mp4,entity recognition,C,B,B,B,D,B,B,B,B,B,D,B,B
+3124,__VIDEO_DIR__/2zkJFv-ro4A.mp4,event understanding,B,B,B,C,B,B,B,B,B,B,B,B,B
+3126,__VIDEO_DIR__/2zkJFv-ro4A.mp4,event understanding,C,A,A,A,A,A,A,A,A,A,A,A,A
+3128,__VIDEO_DIR__/2zkJFv-ro4A.mp4,event understanding,A,C,C,C,C,C,C,B,C,B,C,C,C
+3131,__VIDEO_DIR__/2zkJFv-ro4A.mp4,entity recognition,B,C,C,C,C,B,C,B,B,C,C,B,C
+3132,__VIDEO_DIR__/2zkJFv-ro4A.mp4,key information retrieval,A,B,B,B,B,B,B,B,B,B,B,B,B
+3166,__VIDEO_DIR__/uusf1qG_uZ4.mp4,entity recognition,D,C,C,C,C,D,C,C,C,C,C,C,C
+3167,__VIDEO_DIR__/uusf1qG_uZ4.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+3168,__VIDEO_DIR__/uusf1qG_uZ4.mp4,event understanding,A,C,A,A,A,A,A,A,A,A,A,A,A
+3171,__VIDEO_DIR__/uusf1qG_uZ4.mp4,event understanding,A,D,C,A,D,D,D,D,B,C,D,D,A
+3173,__VIDEO_DIR__/uusf1qG_uZ4.mp4,reasoning,B,C,C,C,C,C,C,C,C,C,C,C,C
+3174,__VIDEO_DIR__/uusf1qG_uZ4.mp4,entity recognition,B,C,C,C,D,D,B,D,D,B,D,D,B
+3176,__VIDEO_DIR__/uusf1qG_uZ4.mp4,entity recognition,A,B,A,B,B,B,B,B,C,B,B,B,B
+3177,__VIDEO_DIR__/uusf1qG_uZ4.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+3178,__VIDEO_DIR__/uusf1qG_uZ4.mp4,entity recognition,C,C,C,C,D,D,D,D,D,D,D,C,D
+3180,__VIDEO_DIR__/uusf1qG_uZ4.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+3181,__VIDEO_DIR__/uusf1qG_uZ4.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+3182,__VIDEO_DIR__/uusf1qG_uZ4.mp4,entity recognition,C,C,C,C,C,B,B,C,B,B,C,B,B
+3183,__VIDEO_DIR__/uusf1qG_uZ4.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+3184,__VIDEO_DIR__/uusf1qG_uZ4.mp4,temporal grounding,A,B,B,B,D,A,A,C,D,A,C,D,A
+3186,__VIDEO_DIR__/uusf1qG_uZ4.mp4,entity recognition,D,B,B,B,B,D,B,B,D,B,D,D,D
+3187,__VIDEO_DIR__/uusf1qG_uZ4.mp4,event understanding,A,B,D,B,D,D,B,D,D,D,D,D,B
+3188,__VIDEO_DIR__/uusf1qG_uZ4.mp4,entity recognition,C,A,A,A,C,C,A,A,C,C,C,C,C
+3189,__VIDEO_DIR__/uusf1qG_uZ4.mp4,entity recognition,A,B,B,B,C,C,B,B,D,B,C,B,B
+3221,__VIDEO_DIR__/LLSJrEgOOtw.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+3222,__VIDEO_DIR__/LLSJrEgOOtw.mp4,entity recognition,D,D,B,D,D,D,D,B,B,D,D,D,D
+3223,__VIDEO_DIR__/LLSJrEgOOtw.mp4,event understanding,C,B,B,B,B,B,B,B,B,B,B,B,B
+3224,__VIDEO_DIR__/LLSJrEgOOtw.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+3229,__VIDEO_DIR__/LLSJrEgOOtw.mp4,summarization,D,C,C,C,C,C,C,C,C,C,C,C,C
+3231,__VIDEO_DIR__/LLSJrEgOOtw.mp4,summarization,D,B,B,B,D,D,B,B,D,B,D,D,B
+3235,__VIDEO_DIR__/LLSJrEgOOtw.mp4,reasoning,B,C,B,B,C,C,B,B,C,B,B,C,B
+3237,__VIDEO_DIR__/LLSJrEgOOtw.mp4,entity recognition,C,A,A,A,A,A,A,A,A,A,A,A,A
+3238,__VIDEO_DIR__/LLSJrEgOOtw.mp4,entity recognition,D,D,C,D,D,D,D,D,D,D,D,D,D
+3241,__VIDEO_DIR__/LLSJrEgOOtw.mp4,event understanding,B,C,C,C,D,D,B,D,D,D,D,D,D
+3248,__VIDEO_DIR__/LLSJrEgOOtw.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+3305,__VIDEO_DIR__/Va_9Q6ekm60.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+3308,__VIDEO_DIR__/Va_9Q6ekm60.mp4,event understanding,D,D,C,D,D,D,D,D,D,D,D,D,D
+3311,__VIDEO_DIR__/Va_9Q6ekm60.mp4,entity recognition,C,A,A,A,A,A,C,A,A,C,A,A,C
+3312,__VIDEO_DIR__/Va_9Q6ekm60.mp4,entity recognition,D,C,D,D,D,D,D,D,A,D,C,A,A
+3313,__VIDEO_DIR__/Va_9Q6ekm60.mp4,event understanding,B,A,C,A,A,A,A,D,D,B,D,D,B
+3314,__VIDEO_DIR__/Va_9Q6ekm60.mp4,event understanding,D,A,C,B,D,A,B,D,D,B,D,D,B
+3317,__VIDEO_DIR__/Va_9Q6ekm60.mp4,event understanding,B,B,A,B,B,B,A,B,B,A,B,B,A
+3318,__VIDEO_DIR__/Va_9Q6ekm60.mp4,event understanding,A,A,B,B,A,A,B,A,A,B,B,A,B
+3320,__VIDEO_DIR__/Va_9Q6ekm60.mp4,entity recognition,A,B,B,B,A,B,B,A,B,B,A,B,B
+3321,__VIDEO_DIR__/Va_9Q6ekm60.mp4,event understanding,D,A,A,A,B,B,A,A,A,A,B,B,D
+3322,__VIDEO_DIR__/Va_9Q6ekm60.mp4,reasoning,C,D,D,D,D,D,D,D,D,D,D,D,C
+3323,__VIDEO_DIR__/Va_9Q6ekm60.mp4,entity recognition,A,A,A,A,A,A,B,A,C,A,A,A,C
+3325,__VIDEO_DIR__/Va_9Q6ekm60.mp4,entity recognition,A,D,D,D,D,D,D,D,D,D,D,D,D
+3326,__VIDEO_DIR__/Va_9Q6ekm60.mp4,entity recognition,B,A,A,A,C,A,A,C,A,A,C,A,A
+3329,__VIDEO_DIR__/Va_9Q6ekm60.mp4,summarization,A,A,A,A,B,B,D,B,B,D,B,B,B
+3330,__VIDEO_DIR__/Va_9Q6ekm60.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+3331,__VIDEO_DIR__/Va_9Q6ekm60.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+3332,__VIDEO_DIR__/Va_9Q6ekm60.mp4,entity recognition,B,A,A,A,C,A,A,C,C,A,C,A,A
+3335,__VIDEO_DIR__/O14bbpvy2x0.mp4,event understanding,C,C,C,C,C,D,D,C,D,D,C,D,C
+3336,__VIDEO_DIR__/O14bbpvy2x0.mp4,event understanding,B,B,B,B,B,A,B,A,A,B,B,A,B
+3339,__VIDEO_DIR__/O14bbpvy2x0.mp4,key information retrieval,C,C,C,C,C,A,C,C,A,C,C,A,C
+3341,__VIDEO_DIR__/O14bbpvy2x0.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+3343,__VIDEO_DIR__/O14bbpvy2x0.mp4,entity recognition,D,C,C,C,C,C,B,C,C,C,C,C,B
+3347,__VIDEO_DIR__/O14bbpvy2x0.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,A,B,B
+3350,__VIDEO_DIR__/O14bbpvy2x0.mp4,entity recognition,B,C,C,C,C,B,C,C,B,C,C,B,C
+3352,__VIDEO_DIR__/O14bbpvy2x0.mp4,event understanding,C,A,A,C,A,A,A,A,A,A,A,A,A
+3356,__VIDEO_DIR__/O14bbpvy2x0.mp4,event understanding,B,D,D,D,D,D,C,D,D,C,D,D,C
+3357,__VIDEO_DIR__/O14bbpvy2x0.mp4,entity recognition,B,C,C,C,B,C,B,B,C,C,B,C,B
+3358,__VIDEO_DIR__/O14bbpvy2x0.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+3361,__VIDEO_DIR__/O14bbpvy2x0.mp4,entity recognition,D,D,D,D,D,B,D,D,B,D,D,B,D
+3363,__VIDEO_DIR__/O14bbpvy2x0.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+3364,__VIDEO_DIR__/O14bbpvy2x0.mp4,reasoning,C,B,B,B,B,B,B,B,B,B,C,B,B
+3367,__VIDEO_DIR__/O14bbpvy2x0.mp4,reasoning,D,D,D,D,D,D,D,D,D,D,D,D,D
+3368,__VIDEO_DIR__/O14bbpvy2x0.mp4,summarization,B,C,C,C,C,C,C,C,C,C,C,C,C
+3369,__VIDEO_DIR__/O14bbpvy2x0.mp4,temporal grounding,C,B,B,B,A,A,A,A,A,A,A,A,A
+3370,__VIDEO_DIR__/O14bbpvy2x0.mp4,event understanding,B,C,C,C,C,A,C,D,A,D,D,C,C
+3371,__VIDEO_DIR__/3_upA09AntU.mp4,entity recognition,A,B,B,B,B,A,B,B,D,B,B,A,A
+3372,__VIDEO_DIR__/3_upA09AntU.mp4,event understanding,B,B,B,B,B,B,B,D,C,B,B,B,B
+3377,__VIDEO_DIR__/3_upA09AntU.mp4,key information retrieval,B,C,C,C,C,A,C,C,A,A,C,A,A
+3378,__VIDEO_DIR__/3_upA09AntU.mp4,temporal grounding,A,C,C,C,A,A,C,A,A,C,A,A,C
+3380,__VIDEO_DIR__/3_upA09AntU.mp4,entity recognition,C,C,C,C,C,C,C,B,C,B,C,C,B
+3382,__VIDEO_DIR__/3_upA09AntU.mp4,temporal grounding,D,C,C,C,A,D,C,A,A,C,A,D,C
+3383,__VIDEO_DIR__/3_upA09AntU.mp4,event understanding,A,B,B,B,B,B,B,B,B,B,B,B,B
+3385,__VIDEO_DIR__/3_upA09AntU.mp4,entity recognition,C,A,A,A,A,C,D,A,C,D,A,C,D
+3389,__VIDEO_DIR__/3_upA09AntU.mp4,event understanding,C,A,A,A,B,C,D,B,C,D,B,C,D
+3390,__VIDEO_DIR__/3_upA09AntU.mp4,reasoning,C,C,C,C,C,D,C,C,D,C,C,C,C
+3392,__VIDEO_DIR__/3_upA09AntU.mp4,key information retrieval,A,B,B,B,A,C,B,B,C,B,A,C,C
+3393,__VIDEO_DIR__/3_upA09AntU.mp4,event understanding,C,C,C,C,C,C,B,C,C,C,C,B,C
+3395,__VIDEO_DIR__/3_upA09AntU.mp4,reasoning,A,C,C,C,D,C,D,C,C,D,D,C,B
+3397,__VIDEO_DIR__/3_upA09AntU.mp4,reasoning,A,B,B,B,B,B,B,D,B,B,D,B,B
+3399,__VIDEO_DIR__/3_upA09AntU.mp4,reasoning,D,B,B,B,B,B,B,B,B,B,B,B,B
+3401,__VIDEO_DIR__/1FsiZgGZU70.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+3404,__VIDEO_DIR__/1FsiZgGZU70.mp4,entity recognition,C,B,B,B,B,C,B,B,D,D,B,C,D
+3409,__VIDEO_DIR__/1FsiZgGZU70.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+3413,__VIDEO_DIR__/1FsiZgGZU70.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+3415,__VIDEO_DIR__/1FsiZgGZU70.mp4,reasoning,C,C,C,C,D,A,A,D,A,A,D,A,D
+3416,__VIDEO_DIR__/1FsiZgGZU70.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+3417,__VIDEO_DIR__/1FsiZgGZU70.mp4,event understanding,A,C,C,C,C,A,A,A,A,A,C,A,A
+3419,__VIDEO_DIR__/1FsiZgGZU70.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+3420,__VIDEO_DIR__/1FsiZgGZU70.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+3421,__VIDEO_DIR__/1FsiZgGZU70.mp4,event understanding,C,D,D,D,A,D,D,D,D,D,A,D,D
+3422,__VIDEO_DIR__/1FsiZgGZU70.mp4,reasoning,A,A,A,A,D,D,D,D,D,D,D,D,D
+3424,__VIDEO_DIR__/1FsiZgGZU70.mp4,entity recognition,D,A,A,A,A,A,A,A,A,A,A,A,A
+3425,__VIDEO_DIR__/1FsiZgGZU70.mp4,entity recognition,D,C,C,C,C,C,C,C,C,C,C,C,C
+3428,__VIDEO_DIR__/1FsiZgGZU70.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+3431,__VIDEO_DIR__/1FsiZgGZU70.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+3432,__VIDEO_DIR__/1FsiZgGZU70.mp4,event understanding,D,D,D,D,D,D,C,D,D,C,D,D,C
+3436,__VIDEO_DIR__/gbDR39yIs3Y.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+3437,__VIDEO_DIR__/gbDR39yIs3Y.mp4,event understanding,B,C,C,C,C,C,C,C,C,C,C,C,C
+3438,__VIDEO_DIR__/gbDR39yIs3Y.mp4,entity recognition,B,B,B,B,D,A,D,A,A,A,D,D,B
+3439,__VIDEO_DIR__/gbDR39yIs3Y.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+3442,__VIDEO_DIR__/gbDR39yIs3Y.mp4,event understanding,D,A,A,A,D,D,A,D,D,A,D,A,A
+3443,__VIDEO_DIR__/gbDR39yIs3Y.mp4,key information retrieval,B,D,D,D,D,D,B,D,D,B,D,D,B
+3444,__VIDEO_DIR__/gbDR39yIs3Y.mp4,event understanding,D,A,D,A,D,A,D,A,A,D,A,A,D
+3446,__VIDEO_DIR__/gbDR39yIs3Y.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+3449,__VIDEO_DIR__/gbDR39yIs3Y.mp4,key information retrieval,D,C,C,C,C,C,A,C,C,C,C,C,A
+3451,__VIDEO_DIR__/gbDR39yIs3Y.mp4,reasoning,C,A,A,A,C,C,A,C,C,C,C,C,A
+3453,__VIDEO_DIR__/gbDR39yIs3Y.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+3454,__VIDEO_DIR__/gbDR39yIs3Y.mp4,event understanding,D,C,C,C,C,C,C,C,C,A,C,C,D
+3455,__VIDEO_DIR__/gbDR39yIs3Y.mp4,key information retrieval,A,A,A,A,C,A,A,C,A,A,A,A,A
+3457,__VIDEO_DIR__/gbDR39yIs3Y.mp4,key information retrieval,C,D,D,D,D,D,D,C,D,C,D,D,D
+3459,__VIDEO_DIR__/gbDR39yIs3Y.mp4,event understanding,A,A,B,B,A,A,A,A,A,A,A,A,A
+3462,__VIDEO_DIR__/jp2M1hIEtsk.mp4,entity recognition,B,C,C,C,C,C,C,C,C,C,C,C,C
+3463,__VIDEO_DIR__/jp2M1hIEtsk.mp4,key information retrieval,D,C,B,D,D,D,D,B,A,B,D,D,D
+3468,__VIDEO_DIR__/jp2M1hIEtsk.mp4,entity recognition,C,B,B,B,D,A,A,B,A,A,D,A,A
+3469,__VIDEO_DIR__/jp2M1hIEtsk.mp4,reasoning,D,C,C,C,C,D,D,C,D,C,C,D,D
+3472,__VIDEO_DIR__/jp2M1hIEtsk.mp4,summarization,C,C,C,C,C,C,D,C,C,D,C,C,D
+3473,__VIDEO_DIR__/jp2M1hIEtsk.mp4,entity recognition,C,D,D,D,D,D,A,D,D,D,D,A,A
+3474,__VIDEO_DIR__/jp2M1hIEtsk.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+3475,__VIDEO_DIR__/jp2M1hIEtsk.mp4,event understanding,A,B,B,B,A,B,B,B,B,B,A,B,B
+3476,__VIDEO_DIR__/jp2M1hIEtsk.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+3477,__VIDEO_DIR__/jp2M1hIEtsk.mp4,entity recognition,B,D,D,D,D,D,D,D,D,D,D,D,D
+3479,__VIDEO_DIR__/jp2M1hIEtsk.mp4,event understanding,D,D,D,D,D,D,D,D,D,C,D,D,D
+3480,__VIDEO_DIR__/jp2M1hIEtsk.mp4,entity recognition,B,D,D,D,D,D,D,D,D,D,D,D,D
+3481,__VIDEO_DIR__/jp2M1hIEtsk.mp4,key information retrieval,D,A,A,A,D,C,A,D,C,A,D,C,A
+3483,__VIDEO_DIR__/jp2M1hIEtsk.mp4,event understanding,A,C,A,A,A,A,A,A,A,A,A,A,A
+3485,__VIDEO_DIR__/jp2M1hIEtsk.mp4,key information retrieval,C,A,A,A,C,C,D,C,C,D,C,C,D
+3486,__VIDEO_DIR__/jp2M1hIEtsk.mp4,entity recognition,B,D,D,D,D,B,B,D,B,B,D,B,B
+3488,__VIDEO_DIR__/jp2M1hIEtsk.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+3490,__VIDEO_DIR__/jp2M1hIEtsk.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+3523,__VIDEO_DIR__/oZEVgDXJwCc.mp4,temporal grounding,C,A,A,A,A,A,A,A,A,A,D,A,A
+3524,__VIDEO_DIR__/oZEVgDXJwCc.mp4,temporal grounding,A,C,B,B,C,A,D,B,B,B,C,B,B
+3525,__VIDEO_DIR__/oZEVgDXJwCc.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+3528,__VIDEO_DIR__/oZEVgDXJwCc.mp4,entity recognition,B,B,B,B,B,B,B,D,D,B,B,B,B
+3529,__VIDEO_DIR__/oZEVgDXJwCc.mp4,reasoning,B,B,B,B,B,B,B,B,B,B,B,B,B
+3530,__VIDEO_DIR__/oZEVgDXJwCc.mp4,entity recognition,A,C,C,C,A,A,A,C,A,A,A,A,A
+3533,__VIDEO_DIR__/oZEVgDXJwCc.mp4,key information retrieval,C,D,D,D,C,A,A,A,A,A,C,A,A
+3534,__VIDEO_DIR__/oZEVgDXJwCc.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+3535,__VIDEO_DIR__/oZEVgDXJwCc.mp4,reasoning,B,A,A,A,B,C,B,D,C,B,B,C,B
+3539,__VIDEO_DIR__/oZEVgDXJwCc.mp4,event understanding,C,A,A,A,A,C,A,A,C,C,A,C,B
+3540,__VIDEO_DIR__/oZEVgDXJwCc.mp4,key information retrieval,C,B,B,B,B,A,B,B,B,B,B,B,B
+3541,__VIDEO_DIR__/oZEVgDXJwCc.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+3542,__VIDEO_DIR__/oZEVgDXJwCc.mp4,event understanding,A,A,A,A,B,A,A,B,A,D,B,A,A
+3543,__VIDEO_DIR__/oZEVgDXJwCc.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+3544,__VIDEO_DIR__/oZEVgDXJwCc.mp4,event understanding,B,B,B,B,C,B,B,C,B,B,C,B,B
+3628,__VIDEO_DIR__/rSE2YPcv89U.mp4,key information retrieval,B,B,A,B,D,A,D,A,A,A,D,A,D
+3629,__VIDEO_DIR__/rSE2YPcv89U.mp4,summarization,B,B,B,B,B,B,B,B,B,B,B,B,B
+3630,__VIDEO_DIR__/rSE2YPcv89U.mp4,summarization,C,A,A,A,B,C,A,B,C,D,C,C,A
+3632,__VIDEO_DIR__/rSE2YPcv89U.mp4,event understanding,C,A,B,A,A,A,A,A,A,A,A,A,A
+3633,__VIDEO_DIR__/rSE2YPcv89U.mp4,key information retrieval,C,B,B,C,C,C,B,C,C,B,D,D,B
+3634,__VIDEO_DIR__/rSE2YPcv89U.mp4,event understanding,B,B,B,B,B,B,B,D,B,B,B,B,B
+3637,__VIDEO_DIR__/rSE2YPcv89U.mp4,entity recognition,D,C,C,C,C,D,C,D,D,C,C,D,C
+3638,__VIDEO_DIR__/rSE2YPcv89U.mp4,temporal grounding,C,D,D,D,D,D,D,D,D,D,D,D,D
+3640,__VIDEO_DIR__/rSE2YPcv89U.mp4,key information retrieval,A,A,D,A,A,A,A,A,A,A,A,A,A
+3641,__VIDEO_DIR__/rSE2YPcv89U.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+3642,__VIDEO_DIR__/rSE2YPcv89U.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+3646,__VIDEO_DIR__/rSE2YPcv89U.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+3649,__VIDEO_DIR__/rSE2YPcv89U.mp4,event understanding,B,D,D,D,D,D,D,D,D,D,D,D,D
+3773,__VIDEO_DIR__/T1yhBv1ytzw.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+3774,__VIDEO_DIR__/T1yhBv1ytzw.mp4,event understanding,A,A,A,A,B,A,D,B,D,D,B,D,D
+3777,__VIDEO_DIR__/T1yhBv1ytzw.mp4,temporal grounding,D,C,A,D,D,A,D,D,A,B,D,D,D
+3779,__VIDEO_DIR__/T1yhBv1ytzw.mp4,entity recognition,A,B,C,B,B,B,B,C,B,B,B,B,B
+3782,__VIDEO_DIR__/T1yhBv1ytzw.mp4,event understanding,A,C,C,C,C,D,B,C,D,B,C,D,B
+3783,__VIDEO_DIR__/T1yhBv1ytzw.mp4,entity recognition,D,A,C,A,D,D,B,D,D,D,D,D,D
+3785,__VIDEO_DIR__/T1yhBv1ytzw.mp4,entity recognition,C,C,C,C,C,A,C,C,A,C,C,A,C
+3786,__VIDEO_DIR__/T1yhBv1ytzw.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+3787,__VIDEO_DIR__/T1yhBv1ytzw.mp4,entity recognition,A,C,C,C,C,C,C,C,C,C,C,C,C
+3789,__VIDEO_DIR__/T1yhBv1ytzw.mp4,event understanding,C,B,D,B,A,A,A,D,A,A,A,A,A
+3790,__VIDEO_DIR__/T1yhBv1ytzw.mp4,key information retrieval,B,B,B,B,A,A,C,A,D,C,A,D,C
+3791,__VIDEO_DIR__/T1yhBv1ytzw.mp4,key information retrieval,C,C,C,C,C,C,B,C,C,C,C,C,C
+3792,__VIDEO_DIR__/T1yhBv1ytzw.mp4,entity recognition,B,D,D,D,D,D,D,D,D,D,D,D,D
+3793,__VIDEO_DIR__/T1yhBv1ytzw.mp4,reasoning,D,D,D,D,C,C,A,C,C,A,C,C,A
+3794,__VIDEO_DIR__/T1yhBv1ytzw.mp4,entity recognition,C,D,B,D,D,D,B,D,B,B,D,D,B
+3796,__VIDEO_DIR__/T1yhBv1ytzw.mp4,temporal grounding,D,A,C,A,D,A,D,D,A,D,D,A,D
+3798,__VIDEO_DIR__/T1yhBv1ytzw.mp4,temporal grounding,A,C,C,C,C,C,C,C,C,C,C,C,C
+3799,__VIDEO_DIR__/T1yhBv1ytzw.mp4,event understanding,B,C,C,C,C,C,C,C,C,C,C,A,C
+3801,__VIDEO_DIR__/T1yhBv1ytzw.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+3802,__VIDEO_DIR__/T1yhBv1ytzw.mp4,event understanding,A,A,D,A,A,A,A,D,A,D,A,A,A
+3919,__VIDEO_DIR__/Hf-n1yfd8II.mp4,event understanding,C,C,C,C,C,C,B,C,C,C,C,C,B
+3921,__VIDEO_DIR__/Hf-n1yfd8II.mp4,event understanding,C,D,D,D,D,D,D,D,D,D,D,D,D
+3924,__VIDEO_DIR__/Hf-n1yfd8II.mp4,event understanding,D,A,A,A,D,D,D,D,D,D,D,D,D
+3925,__VIDEO_DIR__/Hf-n1yfd8II.mp4,temporal grounding,B,C,C,C,C,B,B,C,B,B,C,B,B
+3927,__VIDEO_DIR__/Hf-n1yfd8II.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+3928,__VIDEO_DIR__/Hf-n1yfd8II.mp4,reasoning,B,A,A,A,A,A,A,A,A,A,A,A,A
+3929,__VIDEO_DIR__/Hf-n1yfd8II.mp4,key information retrieval,C,A,A,A,A,A,A,A,A,A,A,A,A
+3930,__VIDEO_DIR__/Hf-n1yfd8II.mp4,key information retrieval,D,C,C,C,B,C,D,B,C,D,B,C,D
+3931,__VIDEO_DIR__/Hf-n1yfd8II.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+3932,__VIDEO_DIR__/Hf-n1yfd8II.mp4,key information retrieval,C,C,C,C,C,C,C,C,C,C,C,C,C
+3934,__VIDEO_DIR__/Hf-n1yfd8II.mp4,temporal grounding,A,D,D,D,D,D,C,D,D,C,D,D,D
+3935,__VIDEO_DIR__/Hf-n1yfd8II.mp4,summarization,B,C,B,C,C,C,C,C,C,C,C,C,C
+3936,__VIDEO_DIR__/Hf-n1yfd8II.mp4,summarization,C,A,A,A,C,A,A,C,A,A,C,A,A
+3937,__VIDEO_DIR__/Hf-n1yfd8II.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+3938,__VIDEO_DIR__/Hf-n1yfd8II.mp4,reasoning,C,B,B,B,C,B,B,C,B,C,C,B,B
+3939,__VIDEO_DIR__/Hf-n1yfd8II.mp4,entity recognition,D,D,B,C,D,D,A,D,D,A,D,D,A
+3941,__VIDEO_DIR__/Hf-n1yfd8II.mp4,event understanding,A,C,C,C,C,C,C,C,C,C,C,C,C
+3944,__VIDEO_DIR__/Hf-n1yfd8II.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,D,D,D,D
+3946,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,event understanding,B,D,D,D,D,D,B,D,D,B,D,D,B
+3948,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,reasoning,D,D,D,D,D,D,D,D,D,D,D,D,D
+3955,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,event understanding,D,C,C,D,C,C,D,C,C,C,D,C,D
+3959,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,reasoning,A,C,A,C,A,A,A,A,C,A,A,A,A
+3960,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,temporal grounding,D,A,D,A,D,B,B,B,B,B,D,B,B
+3961,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,reasoning,C,C,C,C,A,A,C,A,A,C,A,A,C
+3962,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,reasoning,B,B,B,B,B,B,B,B,B,B,B,B,B
+3963,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,reasoning,B,B,B,B,B,B,C,B,B,B,B,B,C
+3964,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+3966,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,entity recognition,C,C,A,A,A,C,C,C,C,A,A,C,A
+3968,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,entity recognition,D,D,B,D,D,B,B,D,D,D,D,B,B
+3970,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,event understanding,B,B,A,B,D,A,B,D,D,D,D,A,B
+3974,__VIDEO_DIR__/Xjf5N9S3jAA.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+3976,__VIDEO_DIR__/tKIFQI9cH2c.mp4,event understanding,C,B,B,B,B,B,B,B,B,B,B,B,B
+3977,__VIDEO_DIR__/tKIFQI9cH2c.mp4,summarization,D,D,D,D,D,D,D,D,D,D,D,D,D
+3978,__VIDEO_DIR__/tKIFQI9cH2c.mp4,event understanding,C,C,C,C,C,A,C,A,A,C,C,A,C
+3979,__VIDEO_DIR__/tKIFQI9cH2c.mp4,summarization,C,A,A,A,A,A,A,A,A,A,A,A,A
+3982,__VIDEO_DIR__/tKIFQI9cH2c.mp4,event understanding,D,A,A,A,A,A,A,A,A,B,A,A,A
+3984,__VIDEO_DIR__/tKIFQI9cH2c.mp4,event understanding,A,B,D,B,B,B,B,B,B,B,B,B,B
+3986,__VIDEO_DIR__/tKIFQI9cH2c.mp4,reasoning,B,B,B,B,B,B,B,B,B,B,B,B,B
+3988,__VIDEO_DIR__/tKIFQI9cH2c.mp4,event understanding,D,B,B,B,C,B,B,C,B,B,C,B,B
+3989,__VIDEO_DIR__/tKIFQI9cH2c.mp4,summarization,B,B,B,C,B,B,B,B,B,B,B,B,B
+3990,__VIDEO_DIR__/tKIFQI9cH2c.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+3994,__VIDEO_DIR__/tKIFQI9cH2c.mp4,reasoning,B,C,C,C,C,D,C,C,D,C,C,D,C
+3997,__VIDEO_DIR__/tKIFQI9cH2c.mp4,key information retrieval,D,A,A,A,D,D,D,A,A,B,A,D,D
+3998,__VIDEO_DIR__/tKIFQI9cH2c.mp4,event understanding,C,B,B,B,A,C,B,B,B,B,A,C,A
+3999,__VIDEO_DIR__/tKIFQI9cH2c.mp4,summarization,D,D,D,D,D,D,D,D,D,D,D,D,D
+4003,__VIDEO_DIR__/JlrzSvCsIjE.mp4,summarization,D,A,A,A,C,C,B,B,C,B,C,C,B
+4004,__VIDEO_DIR__/JlrzSvCsIjE.mp4,event understanding,C,B,B,B,C,B,B,C,B,B,C,B,B
+4005,__VIDEO_DIR__/JlrzSvCsIjE.mp4,summarization,D,A,A,A,A,A,D,A,A,D,A,A,D
+4007,__VIDEO_DIR__/JlrzSvCsIjE.mp4,key information retrieval,D,A,A,A,B,C,D,B,C,D,B,C,D
+4009,__VIDEO_DIR__/JlrzSvCsIjE.mp4,reasoning,A,B,B,B,A,B,B,A,B,B,A,B,B
+4010,__VIDEO_DIR__/JlrzSvCsIjE.mp4,summarization,D,B,B,B,B,B,A,A,B,A,B,B,A
+4011,__VIDEO_DIR__/JlrzSvCsIjE.mp4,key information retrieval,B,B,B,B,B,C,B,B,B,B,B,B,B
+4012,__VIDEO_DIR__/JlrzSvCsIjE.mp4,key information retrieval,A,C,B,C,C,C,B,B,B,B,C,C,B
+4015,__VIDEO_DIR__/JlrzSvCsIjE.mp4,summarization,A,C,C,C,B,A,C,B,A,D,B,A,C
+4021,__VIDEO_DIR__/JlrzSvCsIjE.mp4,reasoning,A,B,B,B,B,B,B,B,B,B,B,B,B
+4023,__VIDEO_DIR__/JlrzSvCsIjE.mp4,reasoning,A,C,A,C,A,A,A,A,A,A,A,A,A
+4024,__VIDEO_DIR__/JlrzSvCsIjE.mp4,summarization,A,A,A,A,D,C,B,D,C,B,D,C,B
+4025,__VIDEO_DIR__/JlrzSvCsIjE.mp4,reasoning,C,C,C,C,C,C,C,C,C,D,C,C,A
+4026,__VIDEO_DIR__/JlrzSvCsIjE.mp4,summarization,D,A,A,A,D,B,D,D,B,B,D,B,D
+4027,__VIDEO_DIR__/JlrzSvCsIjE.mp4,summarization,B,D,D,D,B,D,D,B,B,D,B,B,D
+4028,__VIDEO_DIR__/JlrzSvCsIjE.mp4,entity recognition,C,C,C,C,C,C,C,D,C,C,C,C,C
+4029,__VIDEO_DIR__/JlrzSvCsIjE.mp4,event understanding,A,A,A,A,A,A,A,A,C,C,A,A,A
+4039,__VIDEO_DIR__/cXDT44zT8JY.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+4040,__VIDEO_DIR__/cXDT44zT8JY.mp4,key information retrieval,C,C,C,C,C,C,C,C,C,C,C,C,C
+4041,__VIDEO_DIR__/cXDT44zT8JY.mp4,entity recognition,B,C,C,C,C,C,B,C,C,C,C,C,B
+4042,__VIDEO_DIR__/cXDT44zT8JY.mp4,event understanding,A,D,D,D,D,D,D,D,D,B,D,D,D
+4043,__VIDEO_DIR__/cXDT44zT8JY.mp4,temporal grounding,C,B,B,B,B,B,B,B,B,B,B,B,B
+4050,__VIDEO_DIR__/cXDT44zT8JY.mp4,event understanding,D,B,B,B,B,B,B,B,B,B,B,B,B
+4052,__VIDEO_DIR__/cXDT44zT8JY.mp4,event understanding,A,A,A,A,A,A,A,A,D,A,A,D,A
+4054,__VIDEO_DIR__/cXDT44zT8JY.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+4055,__VIDEO_DIR__/cXDT44zT8JY.mp4,reasoning,A,B,B,B,B,C,A,B,B,B,B,A,A
+4056,__VIDEO_DIR__/cXDT44zT8JY.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+4058,__VIDEO_DIR__/cWEnogdsW78.mp4,entity recognition,A,C,C,C,C,C,C,C,C,C,C,C,C
+4062,__VIDEO_DIR__/cWEnogdsW78.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+4063,__VIDEO_DIR__/cWEnogdsW78.mp4,event understanding,A,A,A,C,C,A,A,C,A,A,C,A,A
+4065,__VIDEO_DIR__/cWEnogdsW78.mp4,event understanding,C,D,D,D,D,D,D,D,D,D,D,D,D
+4067,__VIDEO_DIR__/cWEnogdsW78.mp4,entity recognition,D,C,C,C,C,C,C,B,B,D,C,C,C
+4071,__VIDEO_DIR__/cWEnogdsW78.mp4,entity recognition,D,B,D,B,D,B,B,B,B,B,D,B,B
+4075,__VIDEO_DIR__/cWEnogdsW78.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+4081,__VIDEO_DIR__/cWEnogdsW78.mp4,reasoning,B,B,B,B,B,B,B,B,B,B,B,B,B
+4083,__VIDEO_DIR__/VTCDQYYKA9o.mp4,entity recognition,A,C,C,C,A,A,A,C,A,A,C,A,A
+4086,__VIDEO_DIR__/VTCDQYYKA9o.mp4,temporal grounding,B,C,C,C,C,C,C,C,C,C,C,C,C
+4089,__VIDEO_DIR__/VTCDQYYKA9o.mp4,entity recognition,D,A,D,A,A,A,A,A,A,A,A,A,A
+4090,__VIDEO_DIR__/VTCDQYYKA9o.mp4,event understanding,C,C,A,C,C,C,C,C,C,A,C,C,C
+4092,__VIDEO_DIR__/VTCDQYYKA9o.mp4,key information retrieval,C,A,A,A,B,D,D,C,D,D,B,D,D
+4098,__VIDEO_DIR__/VTCDQYYKA9o.mp4,entity recognition,A,B,B,B,B,B,B,B,B,B,B,B,B
+4104,__VIDEO_DIR__/VTCDQYYKA9o.mp4,entity recognition,A,A,B,A,A,A,A,A,A,A,A,A,A
+4107,__VIDEO_DIR__/rp4NKWb7dXk.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+4108,__VIDEO_DIR__/rp4NKWb7dXk.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+4109,__VIDEO_DIR__/rp4NKWb7dXk.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+4110,__VIDEO_DIR__/rp4NKWb7dXk.mp4,key information retrieval,C,C,C,C,C,C,C,C,C,C,C,C,C
+4114,__VIDEO_DIR__/rp4NKWb7dXk.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+4118,__VIDEO_DIR__/rp4NKWb7dXk.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+4119,__VIDEO_DIR__/rp4NKWb7dXk.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+4120,__VIDEO_DIR__/rp4NKWb7dXk.mp4,key information retrieval,A,A,A,A,A,A,A,B,D,A,A,A,A
+4121,__VIDEO_DIR__/rp4NKWb7dXk.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+4125,__VIDEO_DIR__/rp4NKWb7dXk.mp4,key information retrieval,C,B,B,B,A,A,B,D,B,B,B,A,B
+4126,__VIDEO_DIR__/rp4NKWb7dXk.mp4,key information retrieval,D,A,A,A,A,A,A,A,A,A,A,A,A
+4128,__VIDEO_DIR__/rp4NKWb7dXk.mp4,entity recognition,D,A,A,A,A,A,A,A,A,A,A,A,A
+4129,__VIDEO_DIR__/rp4NKWb7dXk.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+4130,__VIDEO_DIR__/rp4NKWb7dXk.mp4,event understanding,A,A,A,A,A,D,D,A,A,A,A,A,A
+4131,__VIDEO_DIR__/rp4NKWb7dXk.mp4,key information retrieval,A,A,A,A,A,A,B,A,A,A,B,B,B
+4132,__VIDEO_DIR__/rp4NKWb7dXk.mp4,entity recognition,C,B,B,B,C,C,A,C,C,A,C,C,A
+4133,__VIDEO_DIR__/rp4NKWb7dXk.mp4,event understanding,A,C,C,C,C,C,C,C,C,C,C,C,C
+4134,__VIDEO_DIR__/rp4NKWb7dXk.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+4135,__VIDEO_DIR__/rp4NKWb7dXk.mp4,event understanding,C,B,B,B,B,D,B,D,D,D,B,D,D
+4144,__VIDEO_DIR__/Aiem1w_TvaA.mp4,key information retrieval,A,A,A,A,A,C,A,C,C,A,A,C,A
+4145,__VIDEO_DIR__/Aiem1w_TvaA.mp4,event understanding,B,C,C,C,C,D,C,C,D,C,C,D,C
+4146,__VIDEO_DIR__/Aiem1w_TvaA.mp4,event understanding,C,C,A,C,A,A,B,A,A,B,A,A,B
+4148,__VIDEO_DIR__/Aiem1w_TvaA.mp4,event understanding,C,D,A,A,D,D,D,D,D,D,D,D,D
+4151,__VIDEO_DIR__/Aiem1w_TvaA.mp4,event understanding,A,C,C,C,C,C,C,C,C,C,C,C,C
+4152,__VIDEO_DIR__/Aiem1w_TvaA.mp4,reasoning,B,C,C,D,D,D,D,D,D,D,D,D,D
+4153,__VIDEO_DIR__/Aiem1w_TvaA.mp4,entity recognition,B,C,C,C,D,A,A,D,A,A,D,A,A
+4155,__VIDEO_DIR__/Aiem1w_TvaA.mp4,key information retrieval,D,D,A,D,D,D,D,D,D,D,D,D,D
+4158,__VIDEO_DIR__/Aiem1w_TvaA.mp4,summarization,B,D,D,B,B,B,B,A,A,A,B,B,B
+4160,__VIDEO_DIR__/Aiem1w_TvaA.mp4,summarization,B,A,B,B,B,B,B,B,B,B,B,B,B
+4161,__VIDEO_DIR__/Aiem1w_TvaA.mp4,reasoning,C,D,C,C,D,D,D,D,D,C,D,D,A
+4162,__VIDEO_DIR__/Aiem1w_TvaA.mp4,reasoning,C,B,B,B,C,C,B,B,C,A,C,A,A
+4166,__VIDEO_DIR__/Aiem1w_TvaA.mp4,key information retrieval,D,B,B,B,B,B,B,B,B,B,B,B,B
+4167,__VIDEO_DIR__/KLIa2UaE2KE.mp4,summarization,D,B,B,B,B,D,D,B,D,D,B,D,D
+4169,__VIDEO_DIR__/KLIa2UaE2KE.mp4,key information retrieval,A,C,C,C,A,A,A,C,C,C,A,A,A
+4172,__VIDEO_DIR__/KLIa2UaE2KE.mp4,entity recognition,C,C,C,C,C,A,D,B,D,D,C,C,D
+4174,__VIDEO_DIR__/KLIa2UaE2KE.mp4,event understanding,B,D,B,B,D,B,B,D,B,B,D,B,B
+4177,__VIDEO_DIR__/KLIa2UaE2KE.mp4,entity recognition,C,C,A,C,C,C,C,D,D,D,C,C,C
+4178,__VIDEO_DIR__/KLIa2UaE2KE.mp4,key information retrieval,C,C,C,C,C,C,C,D,D,D,D,D,C
+4182,__VIDEO_DIR__/KLIa2UaE2KE.mp4,key information retrieval,C,C,C,C,C,B,B,C,C,C,C,B,B
+4187,__VIDEO_DIR__/KLIa2UaE2KE.mp4,entity recognition,D,A,A,A,D,A,A,B,A,D,B,C,D
+4188,__VIDEO_DIR__/KLIa2UaE2KE.mp4,event understanding,D,C,C,D,D,D,D,D,D,D,D,D,D
+4189,__VIDEO_DIR__/KLIa2UaE2KE.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+4190,__VIDEO_DIR__/KLIa2UaE2KE.mp4,entity recognition,B,C,C,C,A,A,B,C,A,B,A,A,C
+4192,__VIDEO_DIR__/Z86xysw5Ncc.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+4193,__VIDEO_DIR__/Z86xysw5Ncc.mp4,key information retrieval,C,C,C,C,C,C,C,C,C,C,C,C,C
+4195,__VIDEO_DIR__/Z86xysw5Ncc.mp4,key information retrieval,C,A,C,A,C,C,C,C,C,C,C,C,C
+4197,__VIDEO_DIR__/Z86xysw5Ncc.mp4,key information retrieval,D,A,C,D,A,A,D,A,A,D,D,D,A
+4198,__VIDEO_DIR__/Z86xysw5Ncc.mp4,event understanding,C,C,C,C,B,A,D,B,A,D,D,A,D
+4199,__VIDEO_DIR__/Z86xysw5Ncc.mp4,key information retrieval,A,A,A,A,A,A,A,D,A,D,A,A,A
+4200,__VIDEO_DIR__/Z86xysw5Ncc.mp4,event understanding,C,C,B,B,B,B,C,B,B,B,B,B,C
+4201,__VIDEO_DIR__/Z86xysw5Ncc.mp4,event understanding,C,B,B,C,D,A,B,A,A,A,A,A,B
+4202,__VIDEO_DIR__/Z86xysw5Ncc.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+4203,__VIDEO_DIR__/Z86xysw5Ncc.mp4,key information retrieval,B,B,C,B,B,B,B,B,D,D,B,B,B
+4207,__VIDEO_DIR__/Z86xysw5Ncc.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,D,D,C,D
+4209,__VIDEO_DIR__/Z86xysw5Ncc.mp4,event understanding,B,A,D,A,D,C,D,D,D,C,D,C,D
+4212,__VIDEO_DIR__/Z86xysw5Ncc.mp4,event understanding,C,B,B,B,B,C,B,B,B,B,C,C,B
+4213,__VIDEO_DIR__/Z86xysw5Ncc.mp4,event understanding,D,A,A,A,B,A,D,B,C,A,B,A,D
+4215,__VIDEO_DIR__/Z86xysw5Ncc.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+4216,__VIDEO_DIR__/Z86xysw5Ncc.mp4,event understanding,C,A,A,B,B,A,A,D,D,D,A,A,A
+4221,__VIDEO_DIR__/Z86xysw5Ncc.mp4,event understanding,B,C,B,C,D,B,B,D,B,B,D,B,B
+4222,__VIDEO_DIR__/hjoDzK0siaM.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+4223,__VIDEO_DIR__/hjoDzK0siaM.mp4,key information retrieval,B,C,C,C,C,B,B,C,B,B,C,C,B
+4226,__VIDEO_DIR__/hjoDzK0siaM.mp4,event understanding,B,D,D,D,D,B,B,D,B,D,D,B,B
+4227,__VIDEO_DIR__/hjoDzK0siaM.mp4,entity recognition,A,C,C,C,C,D,C,C,C,C,C,C,C
+4234,__VIDEO_DIR__/hjoDzK0siaM.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+4238,__VIDEO_DIR__/hjoDzK0siaM.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+4239,__VIDEO_DIR__/hjoDzK0siaM.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+4241,__VIDEO_DIR__/hjoDzK0siaM.mp4,event understanding,C,B,B,B,B,A,A,C,A,A,C,A,A
+4242,__VIDEO_DIR__/hjoDzK0siaM.mp4,entity recognition,D,D,D,D,D,D,A,D,D,D,D,D,A
+4243,__VIDEO_DIR__/hjoDzK0siaM.mp4,event understanding,B,B,B,B,D,B,B,D,D,B,B,B,B
+4246,__VIDEO_DIR__/hjoDzK0siaM.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+4301,__VIDEO_DIR__/2LH3JCGkEBU.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+4303,__VIDEO_DIR__/2LH3JCGkEBU.mp4,key information retrieval,C,C,C,C,C,C,C,C,C,C,C,C,C
+4304,__VIDEO_DIR__/2LH3JCGkEBU.mp4,key information retrieval,D,D,C,D,D,D,D,C,A,A,D,D,D
+4305,__VIDEO_DIR__/2LH3JCGkEBU.mp4,event understanding,B,A,C,C,A,A,A,C,A,C,A,A,A
+4306,__VIDEO_DIR__/2LH3JCGkEBU.mp4,event understanding,D,D,B,D,D,C,D,D,C,D,D,D,D
+4307,__VIDEO_DIR__/2LH3JCGkEBU.mp4,event understanding,A,C,C,C,C,A,D,C,C,D,C,D,D
+4310,__VIDEO_DIR__/2LH3JCGkEBU.mp4,event understanding,D,C,D,C,D,D,D,D,D,D,D,D,D
+4312,__VIDEO_DIR__/2LH3JCGkEBU.mp4,entity recognition,C,B,B,C,B,C,B,B,C,B,C,C,B
+4315,__VIDEO_DIR__/2LH3JCGkEBU.mp4,entity recognition,B,B,B,B,D,D,D,D,B,D,D,A,D
+4319,__VIDEO_DIR__/2LH3JCGkEBU.mp4,event understanding,B,A,B,A,B,B,B,B,B,B,B,A,B
+4320,__VIDEO_DIR__/2LH3JCGkEBU.mp4,event understanding,D,A,A,A,A,A,A,A,A,A,A,A,A
+4321,__VIDEO_DIR__/2LH3JCGkEBU.mp4,entity recognition,B,D,D,D,D,C,D,D,C,D,B,C,C
+4322,__VIDEO_DIR__/2LH3JCGkEBU.mp4,entity recognition,C,C,B,A,A,A,C,C,C,C,A,A,C
+4323,__VIDEO_DIR__/2LH3JCGkEBU.mp4,entity recognition,C,B,B,B,B,B,B,B,B,B,B,B,B
+4324,__VIDEO_DIR__/2LH3JCGkEBU.mp4,entity recognition,B,A,A,A,B,C,D,B,C,B,B,C,D
+4325,__VIDEO_DIR__/2LH3JCGkEBU.mp4,event understanding,A,A,A,A,A,A,B,A,A,B,C,B,B
+4329,__VIDEO_DIR__/2LH3JCGkEBU.mp4,event understanding,B,C,C,C,C,C,C,C,C,C,C,C,C
+4330,__VIDEO_DIR__/9-gOCOu_KGU.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+4331,__VIDEO_DIR__/9-gOCOu_KGU.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,D,D,D,D
+4332,__VIDEO_DIR__/9-gOCOu_KGU.mp4,reasoning,C,C,C,C,C,C,C,C,C,C,C,C,C
+4333,__VIDEO_DIR__/9-gOCOu_KGU.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+4334,__VIDEO_DIR__/9-gOCOu_KGU.mp4,temporal grounding,C,C,C,C,C,C,C,C,C,C,C,C,C
+4335,__VIDEO_DIR__/9-gOCOu_KGU.mp4,temporal grounding,B,D,D,D,D,D,D,D,D,D,D,D,D
+4337,__VIDEO_DIR__/9-gOCOu_KGU.mp4,reasoning,A,C,A,C,A,A,C,C,A,A,C,C,C
+4338,__VIDEO_DIR__/9-gOCOu_KGU.mp4,entity recognition,C,B,B,B,B,B,B,C,B,B,B,B,B
+4339,__VIDEO_DIR__/9-gOCOu_KGU.mp4,entity recognition,B,C,C,C,C,A,C,A,A,B,A,A,C
+4341,__VIDEO_DIR__/9-gOCOu_KGU.mp4,entity recognition,C,B,B,D,D,A,B,B,C,B,D,A,B
+4343,__VIDEO_DIR__/9-gOCOu_KGU.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+4345,__VIDEO_DIR__/9-gOCOu_KGU.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,D,A,A
+4350,__VIDEO_DIR__/9-gOCOu_KGU.mp4,reasoning,A,A,A,A,A,A,B,D,A,D,A,A,A
+4351,__VIDEO_DIR__/9-gOCOu_KGU.mp4,reasoning,A,C,C,A,A,A,A,A,A,A,A,A,A
+4352,__VIDEO_DIR__/9-gOCOu_KGU.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+4356,__VIDEO_DIR__/9-gOCOu_KGU.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+4358,__VIDEO_DIR__/9-gOCOu_KGU.mp4,key information retrieval,A,A,A,A,A,A,A,B,D,D,A,A,A
+4450,__VIDEO_DIR__/CgvJqGxzRfE.mp4,event understanding,D,D,D,D,D,D,D,D,D,D,D,D,D
+4452,__VIDEO_DIR__/CgvJqGxzRfE.mp4,key information retrieval,D,B,B,B,C,D,A,C,D,A,C,D,A
+4454,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,A,C,C,C,C,A,C,C,C,C,C,A,A
+4455,__VIDEO_DIR__/CgvJqGxzRfE.mp4,event understanding,A,D,B,D,D,B,D,D,B,D,D,B,D
+4458,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,C,C,C,C,D,A,A,D,A,A,D,A,A
+4459,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,B,B,A,B,B,A,B,A,A,A,B,B,B
+4461,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,D,C,C,C,C,C,C,C,C,C,C,C,C
+4462,__VIDEO_DIR__/CgvJqGxzRfE.mp4,event understanding,B,C,D,D,C,C,C,A,C,C,D,D,C
+4463,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,A,C,C,C,C,C,C,C,C,C,C,C,C
+4467,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,A,A,A,A,D,C,C,A,C,A,A,B,C
+4469,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,C,B,B,B,C,B,B,C,B,B,C,B,B
+4470,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,C,D,A,B,D,D,A,B,C,A,B,A,A
+4471,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,C,A,C,A,A,A,A,C,A,A,A,A,A
+4472,__VIDEO_DIR__/CgvJqGxzRfE.mp4,key information retrieval,D,B,B,B,D,D,D,D,D,D,D,D,D
+4473,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+4476,__VIDEO_DIR__/CgvJqGxzRfE.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+4477,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,D,B,B,B,B,B,B,B,B,B,B,B,B
+4478,__VIDEO_DIR__/CgvJqGxzRfE.mp4,entity recognition,D,B,B,B,A,A,A,B,B,B,A,A,A
+4482,__VIDEO_DIR__/EwskdNETNx8.mp4,entity recognition,D,A,A,D,C,D,D,A,D,A,D,D,D
+4490,__VIDEO_DIR__/EwskdNETNx8.mp4,entity recognition,D,C,C,A,D,C,A,C,C,C,D,D,D
+4491,__VIDEO_DIR__/EwskdNETNx8.mp4,entity recognition,D,C,C,C,C,C,C,C,C,C,C,C,C
+4492,__VIDEO_DIR__/EwskdNETNx8.mp4,entity recognition,B,B,B,B,A,A,B,A,A,B,A,A,A
+4495,__VIDEO_DIR__/EwskdNETNx8.mp4,entity recognition,A,A,A,A,A,C,D,A,C,D,A,C,D
+4496,__VIDEO_DIR__/EwskdNETNx8.mp4,event understanding,D,A,A,A,B,A,A,B,A,D,B,A,A
+4497,__VIDEO_DIR__/EwskdNETNx8.mp4,reasoning,C,C,C,C,D,D,C,D,D,C,D,D,C
+4498,__VIDEO_DIR__/EwskdNETNx8.mp4,event understanding,C,C,A,A,C,C,A,B,C,A,C,C,A
+4500,__VIDEO_DIR__/EwskdNETNx8.mp4,key information retrieval,B,A,A,A,A,A,A,A,A,A,A,A,A
+4502,__VIDEO_DIR__/EwskdNETNx8.mp4,key information retrieval,A,C,C,C,D,C,B,C,C,B,D,C,D
+4503,__VIDEO_DIR__/EwskdNETNx8.mp4,key information retrieval,A,C,A,C,A,A,A,A,A,A,A,A,A
+4505,__VIDEO_DIR__/EwskdNETNx8.mp4,key information retrieval,A,A,A,C,D,D,D,C,A,A,C,A,A
+4506,__VIDEO_DIR__/EwskdNETNx8.mp4,summarization,C,D,C,D,D,D,B,D,D,B,D,D,B
+4594,__VIDEO_DIR__/9tBsMSDoDqk.mp4,key information retrieval,C,C,C,C,C,C,C,C,C,C,C,C,C
+4599,__VIDEO_DIR__/9tBsMSDoDqk.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+4600,__VIDEO_DIR__/9tBsMSDoDqk.mp4,key information retrieval,B,A,A,B,D,C,B,D,C,B,D,D,B
+4603,__VIDEO_DIR__/9tBsMSDoDqk.mp4,reasoning,D,A,A,A,D,D,A,D,D,A,D,D,A
+4607,__VIDEO_DIR__/9tBsMSDoDqk.mp4,temporal grounding,A,C,C,C,C,A,C,B,B,C,B,A,A
+4608,__VIDEO_DIR__/9tBsMSDoDqk.mp4,summarization,C,C,C,C,C,C,C,C,C,C,C,C,C
+4613,__VIDEO_DIR__/9tBsMSDoDqk.mp4,entity recognition,C,C,C,C,B,D,C,B,C,C,B,D,D
+4678,__VIDEO_DIR__/vZV2WCKMsKs.mp4,event understanding,A,D,D,D,D,D,A,D,D,B,D,D,A
+4680,__VIDEO_DIR__/vZV2WCKMsKs.mp4,key information retrieval,A,B,A,B,B,A,A,B,D,A,B,A,A
+4682,__VIDEO_DIR__/vZV2WCKMsKs.mp4,entity recognition,B,C,B,B,A,A,A,D,B,B,B,A,B
+4683,__VIDEO_DIR__/vZV2WCKMsKs.mp4,entity recognition,A,C,C,C,D,A,A,C,D,C,D,A,A
+4684,__VIDEO_DIR__/vZV2WCKMsKs.mp4,reasoning,D,A,A,A,D,A,A,D,A,A,A,A,A
+4686,__VIDEO_DIR__/vZV2WCKMsKs.mp4,event understanding,B,D,D,D,C,C,D,D,C,A,D,C,A
+4689,__VIDEO_DIR__/vZV2WCKMsKs.mp4,key information retrieval,B,C,C,C,C,A,C,C,A,C,C,D,C
+4691,__VIDEO_DIR__/vZV2WCKMsKs.mp4,entity recognition,C,B,B,B,B,C,A,B,D,D,C,A,A
+4692,__VIDEO_DIR__/vZV2WCKMsKs.mp4,key information retrieval,A,D,C,D,D,C,A,C,C,A,D,C,A
+4693,__VIDEO_DIR__/vZV2WCKMsKs.mp4,entity recognition,B,B,B,B,B,B,B,B,B,A,B,B,B
+4694,__VIDEO_DIR__/vZV2WCKMsKs.mp4,event understanding,A,C,C,C,C,C,C,C,C,C,C,C,C
+4697,__VIDEO_DIR__/vZV2WCKMsKs.mp4,event understanding,A,B,B,B,A,A,A,B,A,A,A,A,A
+4698,__VIDEO_DIR__/vZV2WCKMsKs.mp4,event understanding,C,D,D,D,D,D,D,D,D,D,D,D,D
+4699,__VIDEO_DIR__/vZV2WCKMsKs.mp4,reasoning,D,D,A,D,D,D,D,D,C,D,D,D,D
+4702,__VIDEO_DIR__/vZV2WCKMsKs.mp4,event understanding,A,A,A,A,A,C,A,C,C,C,A,C,A
+4703,__VIDEO_DIR__/vZV2WCKMsKs.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,D
+4704,__VIDEO_DIR__/vZV2WCKMsKs.mp4,event understanding,B,C,A,B,A,A,A,A,A,A,B,A,A
+4705,__VIDEO_DIR__/vZV2WCKMsKs.mp4,key information retrieval,B,C,C,C,B,A,B,D,A,C,B,A,B
+4706,__VIDEO_DIR__/vZV2WCKMsKs.mp4,entity recognition,D,D,C,C,D,D,B,D,D,D,D,D,D
+4707,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,B,B,A,B,B,A,B,A,A,A,B,A,D
+4708,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+4714,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,D,B,B,B,C,D,A,B,D,A,C,D,A
+4717,__VIDEO_DIR__/k2FIFQIYBvA.mp4,event understanding,A,C,C,C,D,D,B,D,D,B,D,D,B
+4719,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,B,D,D,D,D,D,D,D,D,D,D,D,D
+4721,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,D,C,C,C,C,D,C,C,C,C,C,D,C
+4722,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,D,A,A,A,D,C,D,D,C,B,D,D,D
+4724,__VIDEO_DIR__/k2FIFQIYBvA.mp4,key information retrieval,A,A,D,A,A,A,A,A,A,A,A,A,A
+4725,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,B,B,B,B,C,B,B,B,B,B,C,B,B
+4729,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,C,B,B,B,B,B,B,B,B,B,B,B,B
+4730,__VIDEO_DIR__/k2FIFQIYBvA.mp4,event understanding,B,D,D,D,D,D,D,D,D,B,D,D,D
+4731,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+4732,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,D,C,C,C,C,A,A,C,A,C,C,A,A
+4734,__VIDEO_DIR__/k2FIFQIYBvA.mp4,event understanding,A,A,A,A,D,A,B,D,A,A,D,A,B
+4735,__VIDEO_DIR__/k2FIFQIYBvA.mp4,event understanding,C,C,C,C,C,C,B,C,C,B,C,C,B
+4737,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,C,C,C,C,B,C,B,B,C,D,B,C,B
+4738,__VIDEO_DIR__/k2FIFQIYBvA.mp4,entity recognition,A,A,A,A,A,D,D,A,A,C,A,D,D
+4739,__VIDEO_DIR__/sk00epALZps.mp4,event understanding,B,D,D,B,D,B,B,D,D,B,D,B,B
+4741,__VIDEO_DIR__/sk00epALZps.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+4742,__VIDEO_DIR__/sk00epALZps.mp4,key information retrieval,D,D,A,D,D,D,D,B,D,D,D,D,D
+4744,__VIDEO_DIR__/sk00epALZps.mp4,key information retrieval,C,C,C,C,D,A,D,D,D,D,D,A,A
+4745,__VIDEO_DIR__/sk00epALZps.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+4747,__VIDEO_DIR__/sk00epALZps.mp4,reasoning,B,C,B,C,C,C,B,B,C,B,B,C,B
+4748,__VIDEO_DIR__/sk00epALZps.mp4,entity recognition,A,A,A,D,D,D,D,D,D,A,D,D,D
+4750,__VIDEO_DIR__/sk00epALZps.mp4,entity recognition,A,B,A,B,D,D,B,D,A,A,B,C,B
+4751,__VIDEO_DIR__/sk00epALZps.mp4,entity recognition,D,D,D,D,D,D,D,D,D,D,D,D,D
+4753,__VIDEO_DIR__/sk00epALZps.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+4754,__VIDEO_DIR__/sk00epALZps.mp4,entity recognition,C,C,C,C,C,C,D,C,C,D,C,C,A
+4757,__VIDEO_DIR__/sk00epALZps.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+4759,__VIDEO_DIR__/sk00epALZps.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+4760,__VIDEO_DIR__/sk00epALZps.mp4,key information retrieval,D,D,B,D,D,D,D,B,D,B,D,D,D
+4762,__VIDEO_DIR__/sk00epALZps.mp4,event understanding,C,C,C,C,C,C,B,C,B,B,C,C,B
+4764,__VIDEO_DIR__/sk00epALZps.mp4,event understanding,A,D,D,D,D,A,A,D,D,A,D,A,A
+4765,__VIDEO_DIR__/sk00epALZps.mp4,entity recognition,B,A,A,D,B,A,A,B,A,A,B,A,A
+4769,__VIDEO_DIR__/sk00epALZps.mp4,summarization,A,A,A,A,A,A,A,A,C,A,A,A,A
+4771,__VIDEO_DIR__/AeEYQ62t8hA.mp4,temporal grounding,C,C,C,C,C,A,A,C,A,A,A,A,A
+4777,__VIDEO_DIR__/AeEYQ62t8hA.mp4,entity recognition,C,C,B,B,A,A,C,B,B,C,C,B,C
+4783,__VIDEO_DIR__/AeEYQ62t8hA.mp4,event understanding,D,C,C,C,D,D,C,C,A,C,C,A,C
+4784,__VIDEO_DIR__/AeEYQ62t8hA.mp4,reasoning,C,B,B,B,B,D,D,B,D,D,B,D,D
+4789,__VIDEO_DIR__/AeEYQ62t8hA.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+4791,__VIDEO_DIR__/AeEYQ62t8hA.mp4,event understanding,A,A,A,A,A,A,A,D,A,D,D,A,A
+4792,__VIDEO_DIR__/AeEYQ62t8hA.mp4,event understanding,B,B,B,B,A,B,B,B,B,B,A,B,B
+4793,__VIDEO_DIR__/AeEYQ62t8hA.mp4,entity recognition,D,B,A,B,D,A,B,D,A,A,B,A,B
+4794,__VIDEO_DIR__/AeEYQ62t8hA.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+4797,__VIDEO_DIR__/AeEYQ62t8hA.mp4,entity recognition,A,C,D,C,D,A,A,D,C,A,D,C,A
+4798,__VIDEO_DIR__/AeEYQ62t8hA.mp4,entity recognition,D,D,D,B,D,D,D,D,D,D,D,D,D
+4799,__VIDEO_DIR__/AeEYQ62t8hA.mp4,temporal grounding,B,A,A,A,B,C,B,D,C,B,D,C,D
+4831,__VIDEO_DIR__/NzCO0G8AGLU.mp4,reasoning,C,A,C,C,A,C,A,D,D,D,C,C,C
+4833,__VIDEO_DIR__/NzCO0G8AGLU.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+4834,__VIDEO_DIR__/NzCO0G8AGLU.mp4,event understanding,A,B,B,B,B,B,B,B,B,B,B,B,B
+4838,__VIDEO_DIR__/NzCO0G8AGLU.mp4,temporal grounding,A,B,A,A,A,D,A,A,A,A,A,A,A
+4840,__VIDEO_DIR__/NzCO0G8AGLU.mp4,reasoning,D,D,D,D,D,D,D,D,D,B,D,D,B
+4841,__VIDEO_DIR__/NzCO0G8AGLU.mp4,entity recognition,B,B,C,B,B,B,B,B,C,B,B,B,B
+4845,__VIDEO_DIR__/NzCO0G8AGLU.mp4,entity recognition,C,C,A,C,C,A,C,A,A,A,C,A,C
+4846,__VIDEO_DIR__/NzCO0G8AGLU.mp4,reasoning,D,C,D,D,D,D,D,D,D,D,D,D,D
+4847,__VIDEO_DIR__/NzCO0G8AGLU.mp4,entity recognition,B,C,C,C,C,C,A,C,C,A,C,A,A
+4849,__VIDEO_DIR__/NzCO0G8AGLU.mp4,event understanding,D,D,D,D,D,D,D,D,D,A,D,D,D
+4852,__VIDEO_DIR__/NzCO0G8AGLU.mp4,event understanding,A,C,A,C,C,A,A,C,A,A,C,A,A
+4853,__VIDEO_DIR__/NzCO0G8AGLU.mp4,entity recognition,B,D,D,A,B,B,B,D,D,D,D,D,A
+4854,__VIDEO_DIR__/NzCO0G8AGLU.mp4,event understanding,A,B,B,B,B,B,B,B,B,B,B,B,B
+4855,__VIDEO_DIR__/NzCO0G8AGLU.mp4,summarization,D,C,C,C,C,C,D,C,C,D,C,C,D
+4956,__VIDEO_DIR__/W-BnDvXXfOs.mp4,entity recognition,C,D,D,D,A,A,A,D,D,A,A,A,A
+4957,__VIDEO_DIR__/W-BnDvXXfOs.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,A,D,D,A
+4958,__VIDEO_DIR__/W-BnDvXXfOs.mp4,event understanding,A,A,A,A,A,D,D,A,A,A,A,D,A
+4959,__VIDEO_DIR__/W-BnDvXXfOs.mp4,key information retrieval,D,B,B,B,B,B,B,B,B,B,B,B,B
+4961,__VIDEO_DIR__/W-BnDvXXfOs.mp4,key information retrieval,D,C,C,C,C,C,C,C,C,C,C,C,C
+4962,__VIDEO_DIR__/W-BnDvXXfOs.mp4,event understanding,C,D,D,D,D,B,B,D,B,B,D,B,B
+4963,__VIDEO_DIR__/W-BnDvXXfOs.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,D,C,C
+4964,__VIDEO_DIR__/W-BnDvXXfOs.mp4,temporal grounding,A,B,B,B,B,B,B,B,B,B,B,B,B
+4965,__VIDEO_DIR__/W-BnDvXXfOs.mp4,entity recognition,B,D,D,D,B,B,B,B,C,D,B,B,B
+4966,__VIDEO_DIR__/W-BnDvXXfOs.mp4,entity recognition,C,A,A,A,C,A,D,C,A,D,A,A,D
+4968,__VIDEO_DIR__/W-BnDvXXfOs.mp4,key information retrieval,D,A,A,A,A,A,A,A,A,A,A,A,A
+4969,__VIDEO_DIR__/W-BnDvXXfOs.mp4,event understanding,B,B,B,B,C,B,B,B,B,B,C,B,B
+4971,__VIDEO_DIR__/W-BnDvXXfOs.mp4,event understanding,B,A,A,A,A,A,A,A,A,A,A,A,A
+4972,__VIDEO_DIR__/W-BnDvXXfOs.mp4,key information retrieval,A,C,C,C,C,B,C,C,B,C,C,B,C
+4975,__VIDEO_DIR__/W-BnDvXXfOs.mp4,temporal grounding,C,C,C,C,C,C,C,C,A,C,C,C,C
+4976,__VIDEO_DIR__/W-BnDvXXfOs.mp4,entity recognition,D,D,B,D,D,D,D,D,D,D,D,D,D
+4977,__VIDEO_DIR__/W-BnDvXXfOs.mp4,entity recognition,A,A,C,C,A,C,C,A,C,C,A,C,C
+4978,__VIDEO_DIR__/W-BnDvXXfOs.mp4,key information retrieval,A,A,A,A,A,A,A,D,A,A,A,A,A
+4980,__VIDEO_DIR__/W-BnDvXXfOs.mp4,event understanding,B,D,D,D,D,C,D,D,C,D,D,B,D
+4981,__VIDEO_DIR__/4LA_tH-VSnQ.mp4,event understanding,D,C,C,C,D,D,D,D,D,D,D,D,D
+4982,__VIDEO_DIR__/4LA_tH-VSnQ.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,D,D,B
+4985,__VIDEO_DIR__/4LA_tH-VSnQ.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+4989,__VIDEO_DIR__/4LA_tH-VSnQ.mp4,temporal grounding,A,A,C,A,A,A,A,A,A,A,A,A,A
+4992,__VIDEO_DIR__/4LA_tH-VSnQ.mp4,event understanding,A,C,C,C,C,C,C,C,C,C,C,C,C
+4993,__VIDEO_DIR__/4LA_tH-VSnQ.mp4,entity recognition,A,B,B,B,A,D,A,A,D,A,A,A,A
+5000,__VIDEO_DIR__/4LA_tH-VSnQ.mp4,temporal grounding,D,C,C,C,C,D,D,C,D,D,C,D,D
+5002,__VIDEO_DIR__/4LA_tH-VSnQ.mp4,reasoning,D,D,A,D,D,D,D,D,D,D,D,D,D
+5003,__VIDEO_DIR__/4LA_tH-VSnQ.mp4,reasoning,B,B,B,B,B,B,B,B,B,B,B,B,B
+5004,__VIDEO_DIR__/4LA_tH-VSnQ.mp4,entity recognition,A,C,A,C,A,A,A,A,A,A,A,A,A
+5005,__VIDEO_DIR__/4LA_tH-VSnQ.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+5038,__VIDEO_DIR__/Vk_Af0htZGU.mp4,event understanding,D,B,B,B,B,B,B,B,B,B,B,B,B
+5044,__VIDEO_DIR__/Vk_Af0htZGU.mp4,event understanding,D,D,B,B,D,D,D,D,A,B,D,D,D
+5048,__VIDEO_DIR__/Vk_Af0htZGU.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,A,B
+5049,__VIDEO_DIR__/Vk_Af0htZGU.mp4,entity recognition,C,A,B,B,B,A,B,B,B,B,B,B,B
+5050,__VIDEO_DIR__/Vk_Af0htZGU.mp4,reasoning,B,C,C,C,C,C,C,C,C,C,C,C,C
+5052,__VIDEO_DIR__/Vk_Af0htZGU.mp4,reasoning,D,D,D,D,D,A,A,A,A,A,D,A,A
+5054,__VIDEO_DIR__/Vk_Af0htZGU.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+5058,__VIDEO_DIR__/Vk_Af0htZGU.mp4,reasoning,B,B,B,B,B,B,B,B,B,B,B,B,B
+5061,__VIDEO_DIR__/Vk_Af0htZGU.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+5063,__VIDEO_DIR__/Vk_Af0htZGU.mp4,key information retrieval,C,C,C,B,C,C,B,C,C,C,C,C,B
+5064,__VIDEO_DIR__/vHlSoxg8WHo.mp4,temporal grounding,D,D,C,D,D,D,D,D,D,D,D,D,D
+5067,__VIDEO_DIR__/vHlSoxg8WHo.mp4,entity recognition,C,C,A,C,C,C,C,A,A,A,C,C,C
+5068,__VIDEO_DIR__/vHlSoxg8WHo.mp4,entity recognition,C,C,C,C,C,C,C,A,A,C,C,C,C
+5069,__VIDEO_DIR__/vHlSoxg8WHo.mp4,event understanding,C,C,A,C,D,C,C,D,D,C,D,D,C
+5070,__VIDEO_DIR__/vHlSoxg8WHo.mp4,reasoning,B,C,C,C,B,B,B,C,C,C,B,B,B
+5071,__VIDEO_DIR__/vHlSoxg8WHo.mp4,event understanding,C,B,B,B,B,B,B,B,B,B,B,D,B
+5073,__VIDEO_DIR__/vHlSoxg8WHo.mp4,event understanding,C,D,D,C,D,D,D,D,D,D,D,D,D
+5075,__VIDEO_DIR__/vHlSoxg8WHo.mp4,temporal grounding,B,B,B,B,B,B,B,B,B,B,B,B,B
+5078,__VIDEO_DIR__/vHlSoxg8WHo.mp4,reasoning,A,C,D,B,C,C,B,D,C,D,C,C,B
+5080,__VIDEO_DIR__/vHlSoxg8WHo.mp4,event understanding,B,C,C,C,C,C,C,B,C,C,C,B,C
+5083,__VIDEO_DIR__/vHlSoxg8WHo.mp4,event understanding,B,B,B,B,B,D,B,D,D,B,B,D,B
+5085,__VIDEO_DIR__/vHlSoxg8WHo.mp4,event understanding,C,D,D,D,D,D,D,D,D,D,D,D,D
+5086,__VIDEO_DIR__/vHlSoxg8WHo.mp4,key information retrieval,A,A,C,A,A,A,A,C,C,C,A,A,A
+5087,__VIDEO_DIR__/vHlSoxg8WHo.mp4,entity recognition,A,C,C,A,A,A,C,A,A,C,A,A,A
+5088,__VIDEO_DIR__/vHlSoxg8WHo.mp4,event understanding,B,B,A,B,B,B,B,B,B,B,B,B,B
+5089,__VIDEO_DIR__/vHlSoxg8WHo.mp4,reasoning,D,D,C,C,D,D,D,D,B,B,D,D,B
+5091,__VIDEO_DIR__/vHlSoxg8WHo.mp4,event understanding,B,C,C,C,C,C,D,A,C,C,C,C,D
+5093,__VIDEO_DIR__/vHlSoxg8WHo.mp4,entity recognition,C,A,A,A,D,D,D,D,A,D,D,D,D
+5094,__VIDEO_DIR__/vHlSoxg8WHo.mp4,summarization,C,C,C,C,C,C,C,C,C,C,C,C,C
+5095,__VIDEO_DIR__/pe_LddfHAUU.mp4,event understanding,B,B,B,B,B,B,B,B,B,B,B,B,B
+5102,__VIDEO_DIR__/pe_LddfHAUU.mp4,reasoning,A,A,A,A,A,A,A,A,A,A,A,A,A
+5104,__VIDEO_DIR__/pe_LddfHAUU.mp4,entity recognition,A,B,B,B,B,A,B,B,B,D,B,B,D
+5105,__VIDEO_DIR__/pe_LddfHAUU.mp4,entity recognition,B,A,A,D,D,A,B,D,A,B,D,A,B
+5110,__VIDEO_DIR__/pe_LddfHAUU.mp4,key information retrieval,D,A,A,D,D,D,D,D,D,A,D,D,D
+5113,__VIDEO_DIR__/pe_LddfHAUU.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+5114,__VIDEO_DIR__/pe_LddfHAUU.mp4,key information retrieval,B,B,A,B,B,B,B,B,D,A,B,B,B
+5116,__VIDEO_DIR__/pe_LddfHAUU.mp4,key information retrieval,C,C,C,C,C,C,C,C,C,B,C,C,C
+5117,__VIDEO_DIR__/pe_LddfHAUU.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+5118,__VIDEO_DIR__/pe_LddfHAUU.mp4,key information retrieval,A,A,D,A,D,D,D,D,D,D,D,A,A
+5120,__VIDEO_DIR__/pe_LddfHAUU.mp4,entity recognition,B,B,B,B,B,B,B,B,B,B,B,B,B
+5122,__VIDEO_DIR__/pe_LddfHAUU.mp4,entity recognition,B,A,A,B,A,A,B,D,A,A,A,A,B
+5123,__VIDEO_DIR__/pe_LddfHAUU.mp4,event understanding,C,D,C,D,C,D,D,C,C,D,C,C,D
+5124,__VIDEO_DIR__/pe_LddfHAUU.mp4,key information retrieval,B,C,C,C,D,D,D,D,C,C,D,D,D
+5125,__VIDEO_DIR__/pe_LddfHAUU.mp4,summarization,A,A,A,A,A,A,D,A,A,D,A,A,D
+5127,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,key information retrieval,D,D,D,D,D,D,D,D,D,D,D,D,D
+5129,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,entity recognition,A,A,A,A,A,A,A,A,A,A,A,A,A
+5130,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+5131,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,entity recognition,D,B,A,B,C,C,A,C,C,A,C,C,D
+5132,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+5134,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+5135,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,key information retrieval,D,D,C,D,D,D,D,A,A,B,D,D,D
+5137,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,key information retrieval,B,B,B,B,B,B,B,B,B,B,B,B,B
+5138,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+5139,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,event understanding,B,A,A,A,B,A,A,C,A,A,C,A,A
+5140,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,key information retrieval,A,A,B,A,D,D,D,B,C,B,D,D,D
+5142,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,event understanding,A,B,D,B,A,B,B,A,C,B,A,B,B
+5143,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,entity recognition,A,B,B,B,B,B,B,B,B,B,B,B,B
+5145,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,key information retrieval,B,A,B,B,C,A,B,C,B,B,C,C,B
+5146,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,event understanding,B,B,B,B,C,C,B,C,C,B,C,C,B
+5147,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,event understanding,B,D,A,D,A,A,A,A,A,B,A,A,A
+5148,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,event understanding,A,D,D,C,D,A,C,D,A,B,A,A,C
+5149,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,key information retrieval,B,B,D,D,D,B,B,D,D,D,D,D,D
+5150,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,key information retrieval,D,B,C,D,D,D,D,B,C,B,D,D,D
+5151,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,entity recognition,D,A,C,C,D,D,A,C,A,A,D,D,A
+5153,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,event understanding,B,B,A,B,A,A,B,A,A,B,A,A,B
+5154,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,entity recognition,D,D,A,A,D,D,D,D,D,D,D,A,D
+5155,__VIDEO_DIR__/JTa_Ue2MSwc.mp4,event understanding,A,A,A,A,A,A,A,B,A,A,A,A,A
+5157,__VIDEO_DIR__/20lTg3yUrO4.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+5158,__VIDEO_DIR__/20lTg3yUrO4.mp4,event understanding,D,A,D,D,A,A,A,A,A,A,A,A,A
+5161,__VIDEO_DIR__/20lTg3yUrO4.mp4,event understanding,A,A,A,A,A,A,A,A,A,A,A,A,A
+5162,__VIDEO_DIR__/20lTg3yUrO4.mp4,key information retrieval,D,C,C,C,C,C,C,D,D,C,C,C,C
+5163,__VIDEO_DIR__/20lTg3yUrO4.mp4,event understanding,A,A,A,C,A,A,A,C,A,A,A,A,A
+5165,__VIDEO_DIR__/20lTg3yUrO4.mp4,event understanding,C,B,C,B,B,B,B,B,A,B,B,B,B
+5168,__VIDEO_DIR__/20lTg3yUrO4.mp4,key information retrieval,A,A,B,C,C,A,A,C,C,A,C,C,A
+5169,__VIDEO_DIR__/20lTg3yUrO4.mp4,entity recognition,C,C,C,C,C,C,C,C,C,C,C,C,C
+5170,__VIDEO_DIR__/20lTg3yUrO4.mp4,event understanding,C,C,C,C,C,C,C,C,C,A,C,C,C
+5171,__VIDEO_DIR__/20lTg3yUrO4.mp4,event understanding,D,D,A,D,D,D,D,D,D,D,D,D,D
+5172,__VIDEO_DIR__/20lTg3yUrO4.mp4,event understanding,D,D,D,D,D,D,D,D,D,C,D,D,D
+5173,__VIDEO_DIR__/20lTg3yUrO4.mp4,event understanding,C,C,A,C,C,C,C,A,A,A,A,C,A
+5177,__VIDEO_DIR__/20lTg3yUrO4.mp4,event understanding,A,C,A,C,D,D,D,D,A,A,D,A,A
+5180,__VIDEO_DIR__/20lTg3yUrO4.mp4,event understanding,B,B,C,B,B,B,B,B,B,B,B,A,B
+5183,__VIDEO_DIR__/20lTg3yUrO4.mp4,entity recognition,C,C,C,C,D,A,B,D,D,C,C,A,C
+5185,__VIDEO_DIR__/20lTg3yUrO4.mp4,entity recognition,B,B,C,B,B,B,B,D,D,D,B,B,B
+5186,__VIDEO_DIR__/20lTg3yUrO4.mp4,summarization,C,D,D,D,C,D,D,C,D,D,C,D,D
+5253,__VIDEO_DIR__/moALQl818ZY.mp4,entity recognition,B,C,C,C,B,A,C,B,A,C,B,A,C
+5254,__VIDEO_DIR__/moALQl818ZY.mp4,event understanding,C,C,C,C,D,D,D,D,D,D,D,D,D
+5256,__VIDEO_DIR__/moALQl818ZY.mp4,entity recognition,D,C,C,C,A,A,A,A,A,A,A,A,A
+5257,__VIDEO_DIR__/moALQl818ZY.mp4,key information retrieval,D,D,D,D,D,A,A,D,A,A,D,A,A
+5258,__VIDEO_DIR__/moALQl818ZY.mp4,event understanding,A,A,A,B,A,A,A,A,A,A,A,A,A
+5259,__VIDEO_DIR__/moALQl818ZY.mp4,event understanding,D,B,B,B,B,A,B,A,B,B,B,D,B
+5260,__VIDEO_DIR__/moALQl818ZY.mp4,event understanding,D,C,B,B,C,C,B,B,B,B,C,C,C
+5261,__VIDEO_DIR__/moALQl818ZY.mp4,event understanding,D,C,D,B,D,D,D,D,D,D,C,D,D
+5262,__VIDEO_DIR__/moALQl818ZY.mp4,event understanding,D,C,C,C,C,C,C,C,C,C,C,C,C
+5263,__VIDEO_DIR__/moALQl818ZY.mp4,event understanding,C,C,C,C,C,C,C,C,C,C,C,C,C
+5267,__VIDEO_DIR__/moALQl818ZY.mp4,key information retrieval,A,A,A,A,A,A,A,A,A,A,A,A,A
+5268,__VIDEO_DIR__/moALQl818ZY.mp4,temporal grounding,B,C,C,C,B,C,B,C,B,C,B,B,B
+5270,__VIDEO_DIR__/moALQl818ZY.mp4,entity recognition,A,C,C,C,C,C,C,C,C,C,C,C,C
+5272,__VIDEO_DIR__/moALQl818ZY.mp4,entity recognition,A,D,D,D,D,D,B,D,D,D,D,D,B
+5274,__VIDEO_DIR__/moALQl818ZY.mp4,entity recognition,A,C,C,C,C,C,C,C,C,C,C,C,C
+5275,__VIDEO_DIR__/moALQl818ZY.mp4,key information retrieval,D,B,B,B,B,C,D,B,D,B,B,B,B
+5277,__VIDEO_DIR__/moALQl818ZY.mp4,entity recognition,A,B,B,B,D,B,B,D,B,B,D,B,B
+5279,__VIDEO_DIR__/moALQl818ZY.mp4,summarization,D,D,D,D,C,D,D,A,D,D,C,D,D

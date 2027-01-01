@@ -1,7 +1,7 @@
 """Domain-agnostic KV-cache retention methods for stream100 / stream157.
 
 Five same-budget algorithms using the exact same total KV memory budget as
-Later-Use (`base`). They are selected by ``RETS['kv_algo']`` and installed as
+First-Impression (`base`). They are selected by ``RETS['kv_algo']`` and installed as
 optional hooks in a patched copy of the stream loop. When the hooks are unset,
 the patched loop is a no-op around the original top-C eviction, so ``base`` /
 ``Brand`` / ``Brec`` stay bitwise identical to the paper path.
@@ -17,10 +17,10 @@ the patched loop is a no-op around the original top-C eviction, so ``base`` /
                  sinks are down-weighted. Same cap C.
 
   ada_budget     Keep total store slots exactly equal to sum_j H * C_j (the
-                 Later-Use total, L_store * H * C under the default FACL).
+                 First-Impression total, L_store * H * C under the default FACL).
                  Only store layers (FACL>0) receive budget; non-store layers
                  stay prefix+recent. Per-layer caps are proportional to the
-                 mean per-head mass-normalized entropy of the current later-use
+                 mean per-head mass-normalized entropy of the current first-impression
                  scores (higher entropy / lower concentration -> more slots),
                  clamped to [ada_lo*C, ada_hi*C] (defaults 0.5, 1.5) and
                  exact-summed with a greedy deficit fill. All heads in a
@@ -38,7 +38,7 @@ the patched loop is a no-op around the original top-C eviction, so ``base`` /
                  (``ids != VTOK``, scaled by ``nonvis_scale``, default 0.0)
                  while pinning the first ``sink_tokens`` stream tokens
                  (default 8; 8-16 pin the opening prompt header when P=0),
-                 and (by default, ``shared_all=True``) sum leaving later-use
+                 and (by default, ``shared_all=True``) sum leaving first-impression
                  scores ``u_j`` across all active store layers and KV heads so
                  every unit selects the same aligned tokens. Optionally accepts:
                  - ``facl`` (e.g. ``2:3:1:0:0:0``) with the exact same total sum
@@ -140,10 +140,10 @@ def safe_normalize(x, eps=1e-8):
 
 
 def score_entropy(cscr):
-    """Mean per-head mass-normalized entropy of later-use scores, in [0, 1].
+    """Mean per-head mass-normalized entropy of first-impression scores, in [0, 1].
 
     Uses non-negative mass ``p_j = relu(u_j) / sum(relu(u))``, not
-    ``softmax(u)``. Cumulative later-use scores ``u_j`` can be tens or
+    ``softmax(u)``. Cumulative first-impression scores ``u_j`` can be tens or
     hundreds; softmax then overflows into a one-hot and entropy collapses
     to ~0, so every layer looks equally concentrated and ada_budget cannot
     reallocate. Mass normalization is scale-invariant. Entropy is divided
@@ -423,7 +423,7 @@ def build_kf_skeleton_maps(spans, ids, vtok_id, delim_ids, k_vis=DEFAULT_KF_VIS)
 
 
 def select_kf_skeleton(cscr, ctok, cap, chunk_of, kf_skel_mask, skel_frac=0.15, k_vis=DEFAULT_KF_VIS, share_heads=False):
-    """Causal Timestamped Keyframe Skeleton + Later-Use detail retention (100% GPU vectorized).
+    """Causal Timestamped Keyframe Skeleton + First-Impression detail retention (100% GPU vectorized).
 
     Protects up to floor(skel_frac * cap) slots across uniform causal temporal bins
     (one intact timestamped keyframe per bin), then fills remaining slots by top-u score.
@@ -819,7 +819,7 @@ def _self_check():
     check('alloc concentrates on high-entropy layer', out[1] == 15 and out[1] > out[0] and out[1] > out[2] and out[0] >= 5 and out[2] >= 5, out)
 
     # --- score_entropy: mass-normalized, scale-invariant, in [0, 1] ---
-    # Large cumulative u_j (the real later-use regime) must not collapse
+    # Large cumulative u_j (the real first-impression regime) must not collapse
     # to a one-hot softmax / near-zero entropy.
     torch.manual_seed(0)
     u_large = 100.0 + torch.rand(4, 128) * 50.0  # values in [100, 150]
@@ -1308,7 +1308,7 @@ def _stream100_source():
     here = os.path.dirname(os.path.abspath(__file__))
     text = open(os.path.join(here, 'm100lib.py')).read()
     start = text.index('def stream100(')
-    end = text.index('\nclass Proj100')
+    end = text.index('\n# ---- end of stream100')
     return text[start:end]
 
 

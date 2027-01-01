@@ -1,12 +1,7 @@
 # Third-party notices
 
-## Models and benchmarks
+The code downloads and runs, but does not include, the Qwen3.5, Qwen3-VL, Gemma 4 and MiniMax-H3 checkpoints and the videos of LVBench, Video-MME,
+LongVideoBench and OVO-Bench. Each is subject to its own license and terms of use.
 
-The code downloads and runs, but does not include, [Qwen/Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) and
-[tencent/WeMM-Embedding-2B](https://huggingface.co/tencent/WeMM-Embedding-2B), and the LVBench, Video-MME, OVO-Bench, Vript and
-VideoMarathon datasets. Each is subject to its own license and terms of use.
-
-## Demo frames
-
-The demo in `docs/demo/` and `docs/assets/later_use_demo.gif` shows reduced frames of one LVBench video (YouTube id `28CIeC8cZks`)
-for research illustration. The frames remain the property of their owners.
+`experiments/ovo_bench/question_files/lvb_full_stream.template.jsonl` contains the questions, options, answers and evidence times of LVBench in the format read by the
+scripts. The result files repeat question ids, video ids and answer letters of the benchmarks. They remain under the terms of the respective benchmarks.

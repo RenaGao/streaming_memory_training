@@ -2,7 +2,7 @@
 
 Combines the exact Video-MME prompt/scoring protocol of m171.py (no subtitles, question at video end,
 5-letter scorer m90lib.lscore5, 4 cyclic option rotations, seed 0) with the exact same-budget KV
-retention engine of m157.py / kv_algo.py (visual_shared, delim_only, asym_l3, kf_skel, vnorm).
+retention engine of m157ck.py / kv_algo.py (visual_shared, delim_only, asym_l3, kf_skel, vnorm).
 
 Decodes each video and runs vision_all ONCE per video, then evaluates all selected retention streams
 on the same GPU tensors with strict bitwise stream100 check on first video and exact same-budget parity.
@@ -59,7 +59,7 @@ VALL = sorted({QALL[i]['video_rel'] for i in QALL})
 need = {v: max(nvis(QALL[i]['realtime']) for i in QALL if QALL[i]['video_rel'] == v) for v in VALL}
 qof = lambda v: sorted(i for i in QALL if QALL[i]['video_rel'] == v)
 
-# Patch stream100 -> stream157 identically to m157.py
+# Patch stream100 -> stream157 identically to m157ck.py
 _src = kv_algo.patch_stream_kv(kv_algo.patch_stream_source(inspect.getsource(m100lib.stream100)))
 m100lib.RETS = kv_algo.RETS
 m100lib.RETSC = kv_algo.RETSC

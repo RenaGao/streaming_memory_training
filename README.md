@@ -1,167 +1,139 @@
-# Later-Use Memory
+# First-Impression Memory for Streaming Video Models
 
-**Bounded streaming video memory with stream-written segment tokens**
-
-<p align="center"><a href="https://renagao.github.io/streaming_memory_training/#demo"><img src="docs/assets/buttons/btn_demo.png" height="36" alt="Demo"></a> <a href="https://renagao.github.io/streaming_memory_training/#method"><img src="docs/assets/buttons/btn_method.png" height="36" alt="Method"></a> <a href="https://renagao.github.io/streaming_memory_training/#results"><img src="docs/assets/buttons/btn_results.png" height="36" alt="Results"></a> <a href="https://renagao.github.io/streaming_memory_training/#explore"><img src="docs/assets/buttons/btn_explore.png" height="36" alt="Explore"></a> <a href="https://renagao.github.io/streaming_memory_training/#memory"><img src="docs/assets/buttons/btn_memory.png" height="36" alt="Memory size"></a> <a href="https://renagao.github.io/streaming_memory_training/#start"><img src="docs/assets/buttons/btn_start.png" height="36" alt="Get started"></a></p>
+Code and results for the submission *Seconds to Judge, an Hour to Remember: First-Impression Memory for Streaming Video Models*.
 
 <p align="center">
-  <a href="https://renagao.github.io/streaming_memory_training/#demo">
-    <img src="docs/assets/later_use_demo.gif" width="720" alt="A 64-minute video streams past three memories of the same size; at the end each is asked the kids' hair colour">
-  </a>
+  <img src="docs/assets/first_impression_demo.gif" width="720" alt="A 64-minute video streams past three memories of the same size; at the end each is asked the hair colour of two kids">
   <br>
-  <sub>One LVBench video (63.8 min), three memories with the same budget. Asked at the end what colour the two kids' hair is
-  (shown at 01:12), Later-Use Memory answers Green (correct); Random and Keep newest answer Black.
-  The <a href="https://renagao.github.io/streaming_memory_training/">project page</a> has the interactive version of every section below.</sub>
+  <sub>One LVBench video (63.8 min), Qwen3.5-2B, three memories of the same size. Asked at the end about a detail shown at 01:12, First-Impression Memory
+  answers correctly; Random and Keep newest do not. <a href="docs/index.html">docs/index.html</a> is the interactive project page: open it in a browser.</sub>
 </p>
 
-A frozen video-language model watches a long video once, in order, and must answer questions that arrive only afterwards.
-Its key/value (KV) cache cannot grow with the video, so something has to decide which visual entries to keep, before any
-question is known. **Later-Use Memory** keeps the entries that the model itself keeps looking back at.
+A pretrained vision-language model watches a video once, in order, and answers questions that arrive only afterwards. Its key-value (KV) cache has a
+fixed budget, so most visual tokens must be discarded before any question is known. First-Impression Memory protects each token for a short window
+after it arrives, adds up the attention it receives from the chunks that follow, and freezes that score when the window closes. Each storing layer and
+KV head then keeps its highest-scoring tokens. Nothing is trained.
 
-<details open>
-<summary><b>Method</b> — score each token by how much later frames read it</summary>
+The selection rule is `stream100` in `experiments/ovo_bench/m100lib.py`.
 
-<br>
+## Layout
 
-The video is processed in one-second chunks. While a visual KV entry $j$ sits in the recent window, every later chunk $k$
-attends to it with the model's ordinary attention weights $A_{q\to j}$. Later-Use Memory adds these weights up:
+| Path | Contents |
+|---|---|
+| `experiments/ovo_bench/m*lib.py`, `experiments/memory_splice/` | shared code: model loading, video input, streaming loop, question pass |
+| `experiments/ovo_bench/m*.py`, `gemma*.py`, `ovo_stream*.py` | evaluation scripts (GPU) |
+| `experiments/ovo_bench/an*.py` | analysis scripts that print the tables (CPU) |
+| `scripts/acl27/` | scoring schedules, screen recall, video generation, and the 4B / 27B / Gemma / Qwen3-VL runs |
+| `experiments/ovo_bench/question_files/` | LVBench questions in the streaming format, with a placeholder for the video folder |
+| `experiments/ovo_bench/results/` | per-question answers and summaries; see its [README](experiments/ovo_bench/results/README.md) |
+| `docs/` | project page with the demo (`index.html`, no server needed) |
 
-$$
-u_j \;=\; \sum_{k\,:\,j \in \mathcal{W}_k} \;\sum_{q \in \mathcal{Q}_k} A_{q\to j}
-$$
+Names used in the scripts: `base` (also `ours`, `b1`, `r0`) = First-Impression Memory, `Brand` / `rand` = Random, `Brec` / `recent` = Recent,
+`DSorig` / `DS` = DeltaS (our implementation), `full` = Full KV, `Q` = question only, `other` = another video's memory. `@o0` to `@o3` are the four
+cyclic answer orders, `@o0` being the original one.
 
-where $\mathcal{Q}_k$ are the queries of chunk $k$ and $\mathcal{W}_k$ is the recent window chunk $k$ sees. When the entry
-leaves the window its score is frozen, and each layer and KV head keeps its top-$C$ entries by $u_j$. Nothing is trained, and
-the kept entries are read by plain attention. The same-budget baselines change only the score: a uniform random number
-(Random) or the token position (Recent, keeps the newest entries).
+## Which script produces which result
 
-**Segment section (optional).** The detail store is exact but holds only about 3% of the video. The segment section adds
-one short summary of every 30 seconds (WeMM-Embedding-2B vector → trained projector → ten K/V entries per layer), at most 51
-groups taken from the store's bytes; when it is full, neighbouring summaries are averaged. Each layer reads it in a second
-softmax that only adds to the original read:
-
-$$
-o \;=\; \mathrm{Attn}(q;\,\mathcal{C}) \;+\; g\,\mathrm{Attn}(q;\,\mathcal{S}), \qquad g = 0.2
-$$
-
-<a href="https://renagao.github.io/streaming_memory_training/#method">Animated version →</a>
-</details>
-
-<details open>
-<summary><b>Results</b> — same memory budget, different rule for what to keep</summary>
-
-<br>
-
-Qwen3.5-2B, all bounded methods at the same 8K memory budget. Accuracy in %.
-
-| Method | LVBench | Video-MME all | long | medium | short |
-|---|---:|---:|---:|---:|---:|
-| Full KV (unbounded, reference) | 37.6 | 59.2 | 41.6 | 62.7 | 73.3 |
-| Recent | 32.9 | 56.1 | 41.9 | 52.9 | 73.7 |
-| Random | 39.5 | 61.2 | 46.6 | 63.4 | 73.7 |
-| DeltaS (2B, our implementation) | 38.7 | 60.1 | 47.2 | 60.1 | 73.1 |
-| **Later-Use Memory (store)** | **44.6** | 61.4 | 48.1 | 62.8 | 73.4 |
-| Later-Use Memory (store + segments) | 51.5 | 62.0 | 51.3 | 60.8 | 73.8 |
-
-On LVBench the store is ahead of Recent by 11.7 points (95% CI 9.1 to 14.5), of Random by 5.1 (3.0 to 7.2) and of DeltaS
-by 5.9 (3.7 to 8.1). The segment path adds 6.3 points on LVBench (4.1 to 8.6); our controls show that this gain does not
-depend on the content of the segments, so we treat segments as an optional module.
-
-<a href="https://renagao.github.io/streaming_memory_training/#results">Interactive charts →</a>
-</details>
-
-<details>
-<summary><b>Explore</b> and <b>Memory size</b> — on the project page</summary>
-
-<br>
-
-- [Explore](https://renagao.github.io/streaming_memory_training/#explore): drag through the hour and see which of the 84 patches of 01:12 each memory still holds.
-- [Memory size](https://renagao.github.io/streaming_memory_training/#memory): KV cache of Full KV against video length; Later-Use Memory stays at 101 MB
-  (5.79 GB for Full KV on the 63.8-min demo video).
-</details>
-
-<details>
-<summary><b>Code</b> — which script produces which number</summary>
-
-<br>
-
-All scripts are in `experiments/ovo_bench/`; model loading is in `experiments/memory_splice/memc.py`.
+Scripts are in `experiments/ovo_bench/` unless a path is given.
 
 | Paper item | Evaluation | Analysis |
 |---|---|---|
-| LVBench: Recent, Random, Later-Use Memory (store) | `m150.py` | `an150.py` |
-| LVBench: store + segments | `m151.py` | `an151.py` |
-| LVBench: Full KV | `m115a.py` | – |
-| LVBench: DeltaS (2B) | `m156.py` | `an156.py` |
-| Video-MME: all rows except DeltaS | `m153.py` | `an153.py` |
-| Video-MME: DeltaS (2B) | `m160.py` | `an160.py` |
-| Option-preference analysis | – | `analysis_option_bias_20261121.py`, `analysis_pickA_20261121.py` |
+| **Main comparison** | | |
+| Qwen3.5-9B, LVBench: Recent, Random, DeltaS, ours, another video's memory, question only | `m161.py` | |
+| Qwen3.5-9B, LVBench: Full KV (1,533 questions) | `ovo_stream6.py --cond full` | `an115.py` |
+| Qwen3.5-9B, Video-MME: Recent, Random, ours | `m171.py` | `an_main_rows.py 171` |
+| Qwen3.5-9B, Video-MME: Full KV | `m171.py --streams full` | `an181.py` |
+| Qwen3.5-9B, Video-MME: DeltaS | `scripts/acl27/run_final.sh 12` | |
+| Gemma 4 E4B, LVBench and Video-MME | `gemma1.py` | `an_main_rows.py 179`, `180` |
+| **Other models, LVBench** | | |
+| Qwen3.5-2B: Recent, Random, ours | `m150.py` | `an150.py` |
+| Qwen3.5-2B: DeltaS | `m156.py` | `an156.py` |
+| Qwen3.5-2B and 4B: Full KV; 4B: ours | `m115a.py` | `an115.py` |
+| Qwen3.5-4B: Random, Arrival | `scripts/acl27/run_final.sh 6a` | |
+| Qwen3.5-27B | `scripts/acl27/run_final.sh 6b` | |
+| Qwen3-VL-8B | `scripts/acl27/run_final.sh 11` | |
+| **Assessment timing** | | |
+| Qwen3.5-2B: Arrival, Running sum, Latest rescoring, fixed and adaptive windows | `m162.py` | `an162.py` |
+| Qwen3.5-9B: same schedules, 1 s and 4 s windows, retention by age, attention fade | `scripts/acl27/run.sh 4` | `scripts/acl27/team.py ... job4` |
+| Gemma 4 E4B: Arrival, Running sum, Latest rescoring | `scripts/acl27/run_final.sh 10` | |
+| Salience weighting, shuffled weights, salient and random quarter | `m173.py` | `an173.py` |
+| Sum divided by age, sum with half-life | 2B `m155.py`; 9B `ovo_stream9.py`; Gemma `gemma2b.py` | `an155.py`, `analyze_unfreeze.py`, `an_gemma2.py` |
+| **Storage layout and controls** | | |
+| 2B: all layers, late half, score also biases reading | `m150.py` | `an150.py` |
+| 2B: early or late store hidden from the question | `m155.py` | `an155.py` |
+| 2B: one ranking for all layers | `m157.py` | `an157.py` |
+| 9B: early or late store hidden | `m67.py` | `an67.py` |
+| 9B: all layers, single share in the early half | `m70.py` | `an70.py` |
+| Gemma: first two layers, middle two layers, one ranking, another video's memory | `gemma2b.py` | `an_gemma2.py` |
+| Only visual tokens stored | Qwen `m157ck.py --kv-algo visual_shared --kv-no-shared-all`; Gemma `gemma_rc.py` (`rc_nonvis0`) | `an157ck.py` |
+| Same storage layers for all rules, 9B | `ovo_stream6.py` | |
+| Same storage layers for DeltaS and ours, 2B | `m156.py` | `an156.py` |
+| Reading the store twice | 9B `m175.py`, `m177.py`; Gemma `gemma3r.py` | `an174.py`, `an177.py`, `an_gemma3r.py`, `an190.py` |
+| **Memory size and cost** | | |
+| 9B at 8,192 / 4,096 / 2,048, and the separate reruns on LVBench | `m157ck.py --mbud` | `an157ck.py` |
+| Separate reruns on Video-MME | `run_vmme_suite.py` | |
+| 2B at three sizes | `m158.py` | `an158.py` |
+| LongVideoBench at three sizes | `m165.py` | `an_main_rows.py 165b` |
+| Time and GPU memory | `m164.py` | `an164.py` |
+| **Other benchmarks, Qwen3.5-2B** | | |
+| Video-MME | `m153.py`; DeltaS `m160.py` | `an153.py`, `an160.py` |
+| LongVideoBench | `m165.py` (question file: `m165q.py`) | `an_main_rows.py 165` |
+| OVO-Bench | `m152.py`; Recent and Random `m154g.py` (question file: `prep_ovo.py`) | `an154g.py` |
+| **Applications** | | |
+| Screen recall | `scripts/acl27/run.sh 9`; activity swapped `scripts/acl27/run_final.sh 9c` | `scripts/acl27/team.py ... job9` |
+| Screen sessions | `scripts/acl27/stimuli.py`, rendered in `scripts/acl27/screens.zip` | |
+| Video generation | `scripts/acl27/h3.py` (`scripts/acl27/run.sh 8`) | `scripts/acl27/audit_job8.py` |
 
-Shared code: `m100lib.py` (streaming loop with the detail store, `stream100`), `m90lib.py` (segment schedule, question
-read), `m38lib.py` (frame reader, prompt), `m104lib.py`, `m110lora.py` (K/V adapters), `m111g.py` (gated segment read).
-Segment path: WeMM segment vectors `m149w.py` (LVBench) / `m153w.py` (Video-MME); stage 1 projector training
-[`tasks/T002_code/`](tasks/T002_code/); stage 2 K/V adapter training `m145.py`. Each script's docstring says what it changes
-relative to its parent script.
+## Setup
 
-The development history, experiment reports and notes are on the [`dev`](https://github.com/RenaGao/streaming_memory_training/tree/dev) branch.
-</details>
-
-<details>
-<summary><b>Get started</b></summary>
-
-<br>
-
-Python 3.10 and one CUDA GPU (our runs used L40S 48 GB, A100 and H100). Pinned versions are in
-[`tasks/T002_code/requirements.txt`](tasks/T002_code/requirements.txt):
+Python 3.10 and one CUDA GPU per process. Peak memory for bounded runs is about 21 GB on Qwen3.5-9B; Full KV needs up to 80 GB. Videos are decoded into
+host memory, so allow about 120 GB of RAM for the longest ones.
 
 ```bash
 pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cu128
-pip install transformers==5.5.4 accelerate==1.13.0 flash-attn==2.8.3 flash-linear-attention==0.5.2 \
-            qwen-vl-utils==0.0.14 decord==0.6.0 numpy==1.26.3 pillow==10.2.0 imageio-ffmpeg==0.5.1
-huggingface-cli download Qwen/Qwen3.5-2B --local-dir models/Qwen3.5-2B
-huggingface-cli download tencent/WeMM-Embedding-2B --local-dir models/WeMM-Embedding-2B   # segment path only
+pip install -r requirements.txt
 ```
 
-Benchmarks (not included): [LVBench](https://github.com/THUDM/LVBench), [Video-MME](https://huggingface.co/datasets/lmms-lab/Video-MME). The scripts read one question file per benchmark from
-`experiments/ovo_bench/data/` (`lvb_full_stream.jsonl`, `videomme/vmme_stream.jsonl`; one row per
-question with its video path and question time).
+Models: `Qwen/Qwen3.5-2B`, `-4B`, `-9B`, `-27B`, `google/gemma-4-E4B-it`, `Qwen/Qwen3-VL-8B-Instruct`. The video-generation study also needs
+MiniMax-H3 and a streaming-cache package for it (`h3_stream_kv`), which is not included here.
+
+Videos are not included. For LVBench, put the files `<video id>.mp4` in one folder and run
 
 ```bash
-export SMT_ROOT=$PWD                              # repository root (scripts default to the authors' cluster path)
-export MEMC_MODEL=$SMT_ROOT/models/Qwen3.5-2B
-export WEMM_MODEL=$SMT_ROOT/models/WeMM-Embedding-2B
+bash scripts/prepare_lvbench.sh /path/to/lvbench_videos
+```
+
+Video-MME, LongVideoBench and OVO-Bench use one JSON row per question in `experiments/ovo_bench/data/` (`videomme/vmme_stream.jsonl`,
+`longvideobench/lvb_stream.jsonl`, `ovo_mcq_rtbt.jsonl`) with the fields of the LVBench file.
+
+## Running
+
+```bash
+export SMT_ROOT=$PWD MEMC_MODEL=/path/to/Qwen3.5-9B GEMMA_MODEL=/path/to/gemma-4-E4B-it
 export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 cd experiments/ovo_bench
-python m150.py --smoke 3                          # shortest video, 3 questions, bitwise self-checks
-python m150.py --part 0 --nparts 1                # full LVBench: Later-Use / Random / Recent stores
-python an150.py                                   # prints the table
+python m161.py --smoke 3 --outdir results/r161_smoke/lvb   # one short video, with built-in equality checks
+python m161.py --part 0 --nparts 32                        # one of 32 parts
 ```
 
-Each evaluation script writes one `<video>.jsonl` per video and skips videos that are already done, so long runs can be
-split with `--part i --nparts n` and resumed. The `.slurm` files are for the authors' cluster.
-</details>
+Every script writes one file per video and skips finished videos, so a run can be split over GPUs and resumed. Set `MEMC_MODEL` to the checkpoint of the
+size in the table above. The scripts in `scripts/acl27/` run from the repository root; `run_final.sh` takes its checkpoint from `QWEN_VL_MODEL`,
+`GEMMA_MODEL`, `QWEN_4B_MODEL`, `QWEN_9B_MODEL` or `QWEN_27B_MODEL` (absolute paths), and both write to `ACL_OUTPUT`. Run the `smoke` stage before `main`:
 
-<details>
-<summary><b>Citation</b></summary>
-
-<br>
-
-```bibtex
-@misc{laterusememory2026,
-  title  = {Later-Use Memory: Bounded Streaming Video Memory with Stream-Written Segment Tokens},
-  author = {The Later-Use Memory authors},
-  year   = {2026},
-  note   = {Preprint}
-}
+```bash
+export ACL_OUTPUT=/path/to/output QWEN_VL_MODEL=/path/to/Qwen3-VL-8B-Instruct
+bash scripts/acl27/run_final.sh 11 smoke 0
+bash scripts/acl27/run_final.sh 11 main 0      # parts 0-31
+bash scripts/acl27/run.sh 4 smoke 0            # needs MEMC_MODEL
+bash scripts/acl27/run.sh 4 main 0             # parts 0-31
 ```
-</details>
 
-## Demo
+Checks that need no GPU or checkpoint:
 
-The demo shows one LVBench video (YouTube id `28CIeC8cZks`) with the actual scores and retention decisions of the three
-same-budget rules (Keep newest = Recent in the table). Frames are shown for research illustration.
-The project page is [`docs/index.html`](docs/index.html); the demo alone is [`docs/demo/index.html`](docs/demo/index.html).
-Both run offline.
+```bash
+(cd experiments/ovo_bench && python kv_algo.py && python gemma_rc.py --unit-test)
+PYTHONPATH=$PWD STREAMMEM_ROOT=$PWD python scripts/acl27/test_final.py
+```
 
 ## License
 
