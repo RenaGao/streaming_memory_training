@@ -1,22 +1,79 @@
-# First-Impression Memory for Streaming Video Models
+# First-Impression Memory
 
-Code and results for the submission *Seconds to Judge, an Hour to Remember: First-Impression Memory for Streaming Video Models*.
+**Seconds to Judge, an Hour to Remember: First-Impression Memory for Streaming Video Models**
+
+<p align="center"><a href="https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html#demo"><img src="docs/assets/buttons/btn_demo.png" height="36" alt="Demo"></a> <a href="https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html#method"><img src="docs/assets/buttons/btn_method.png" height="36" alt="Method"></a> <a href="https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html#results"><img src="docs/assets/buttons/btn_results.png" height="36" alt="Results"></a> <a href="https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html#explore"><img src="docs/assets/buttons/btn_explore.png" height="36" alt="Explore"></a> <a href="https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html#memory"><img src="docs/assets/buttons/btn_memory.png" height="36" alt="Memory size"></a> <a href="https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html#start"><img src="docs/assets/buttons/btn_start.png" height="36" alt="Get started"></a></p>
 
 <p align="center">
-  <img src="docs/assets/first_impression_demo.gif" width="720" alt="A 64-minute video streams past three memories of the same size; at the end each is asked the hair colour of two kids">
+  <a href="https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html#demo">
+    <img src="docs/assets/first_impression_demo.gif" width="720" alt="A 64-minute video streams past three memories of the same size; at the end each is asked the kids' hair colour">
+  </a>
   <br>
-  <sub>One LVBench video (63.8 min), Qwen3.5-2B, three memories of the same size. Asked at the end about a detail shown at 01:12, First-Impression Memory
-  answers correctly; Random and Keep newest do not. <a href="docs/index.html">docs/index.html</a> is the interactive project page: open it in a browser.</sub>
+  <sub>One LVBench video (63.8 min), Qwen3.5-2B, three memories with the same budget. Asked at the end what colour the two kids' hair is
+  (shown at 01:12), First-Impression Memory answers Green (correct); Random and Keep newest answer Black.
+  The <a href="https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html">project page</a> has the interactive version of every section below.</sub>
 </p>
 
-A pretrained vision-language model watches a video once, in order, and answers questions that arrive only afterwards. Its key-value (KV) cache has a
-fixed budget, so most visual tokens must be discarded before any question is known. First-Impression Memory protects each token for a short window
-after it arrives, adds up the attention it receives from the chunks that follow, and freezes that score when the window closes. Each storing layer and
-KV head then keeps its highest-scoring tokens. Nothing is trained.
+A pretrained video-language model watches a long video once, in order, and must answer questions that arrive only afterwards.
+Its key/value (KV) cache has a fixed budget, so most visual tokens must be discarded before any question is known.
+**First-Impression Memory** judges each token in the few seconds after it arrives, freezes that score, and keeps the highest-scoring tokens.
 
-The selection rule is `stream100` in `experiments/ovo_bench/m100lib.py`.
+<details open>
+<summary><b>Method</b> — judge each token by the attention it receives just after it arrives</summary>
 
-## Layout
+<br>
+
+The video is processed in one-second chunks. While a visual KV entry $j$ sits in the protected recent window, every new chunk $k$
+attends to it with the model's ordinary attention weights $A_{q\to j}$. First-Impression Memory adds these weights up:
+
+$$
+u_j \;=\; \sum_{k\,:\,j \in \mathcal{W}_k} \;\sum_{q \in \mathcal{Q}_k} A_{q\to j}
+$$
+
+where $\mathcal{Q}_k$ are the queries of chunk $k$ and $\mathcal{W}_k$ is the recent window chunk $k$ sees. When the entry
+leaves the window its score is frozen, and each storing layer and KV head keeps its top-$C$ entries by $u_j$. Nothing is trained, and
+the kept entries are read by plain attention. Random and Recent change only the score: a uniform random number, or the token
+position (keeps the newest entries). The selection rule is `stream100` in `experiments/ovo_bench/m100lib.py`.
+
+<a href="https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html#method">Animated version →</a>
+</details>
+
+<details open>
+<summary><b>Results</b> — same memory budget, different rule for what to keep</summary>
+
+<br>
+
+Accuracy in %. All bounded methods average 8,192 entries per cache-owning layer.
+
+| Model | Method | LVBench | Video-MME all | long | medium | short |
+|---|---|---:|---:|---:|---:|---:|
+| Qwen3.5-9B | Full KV (unbounded, reference) | 59.6 | 74.9 | 67.2 | 74.9 | 82.4 |
+| | Recent | 38.2 | 65.0 | 51.8 | 61.4 | 81.7 |
+| | Random | 48.7 | 71.4 | 59.8 | 72.8 | 81.7 |
+| | DeltaS (our implementation) | 47.6 | 71.1 | 61.3 | 70.3 | 81.8 |
+| | **First-Impression Memory** | **56.6** | **73.6** | **64.3** | **74.7** | 81.7 |
+| Gemma 4 E4B | Full KV (unbounded, reference) | 40.4 | 55.7 | 47.0 | 53.6 | 66.7 |
+| | Recent | 28.7 | 50.6 | 39.9 | 45.6 | 66.2 |
+| | Random | 34.3 | 54.1 | 44.2 | 51.6 | 66.4 |
+| | **First-Impression Memory** | **42.5** | **56.6** | **48.8** | **54.3** | **66.6** |
+
+On LVBench with Qwen3.5-9B, First-Impression Memory is ahead of Random by 7.8 points (95% CI 5.8 to 9.9), of DeltaS by 8.9 (6.5 to 11.3) and
+of Recent by 18.4 (15.4 to 21.4). Full KV on Qwen3.5-9B covers 1,533 of the 1,549 LVBench questions.
+
+<a href="https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html#results">Interactive charts, six models and scoring schedules →</a>
+</details>
+
+<details open>
+<summary><b>Explore</b> and <b>Memory size</b> — on the project page</summary>
+
+<br>
+
+- [Explore](https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html#explore): drag through the hour and see which of the 84 patches of 01:12 each memory still holds.
+- [Memory size](https://anonymous.4open.science/w/streaming_memory_training-ACL-2027/index.html#memory): KV cache against video length on Qwen3.5-9B. First-Impression Memory stays at 268 MB; Full KV reaches 15.4 GB
+  on the 63.8-min demo video.
+</details>
+
+## Code
 
 | Path | Contents |
 |---|---|
@@ -134,6 +191,24 @@ Checks that need no GPU or checkpoint:
 (cd experiments/ovo_bench && python kv_algo.py && python gemma_rc.py --unit-test)
 PYTHONPATH=$PWD STREAMMEM_ROOT=$PWD python scripts/acl27/test_final.py
 ```
+
+## Citation
+
+```bibtex
+@misc{firstimpression2027,
+  title  = {Seconds to Judge, an Hour to Remember: First-Impression Memory for Streaming Video Models},
+  author = {Anonymous},
+  year   = {2027},
+  note   = {Under review}
+}
+```
+
+## Demo
+
+The demo shows one LVBench video (YouTube id `28CIeC8cZks`) with the actual scores and retention decisions of the three
+same-budget rules (Keep newest = Recent in the table). Frames are shown for research illustration.
+The project page is [`docs/index.html`](docs/index.html); the demo alone is [`docs/demo/index.html`](docs/demo/index.html).
+Both run offline.
 
 ## License
 
